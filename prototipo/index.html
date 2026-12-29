@@ -460,7 +460,7 @@ function valueField(k){
   case 'clima': return field('Cidade', input('São Paulo')) + '<p class="mut">Temperatura agora e chance de chuva hoje, do Open-Meteo. Só o nome da cidade é enviado.</p>';
   case 'ping': return field('Endereço medido', input('1.1.1.1')) + '<p class="mut">Verde até 59 ms, amarelo até 119 ms, vermelho acima. Pode ser o endereço de um servidor de jogo.</p>';
   case 'pomodoro': return field('Minutos de foco / pausa', input('25/5')) + '<p class="mut">Toque inicia e pausa. Dois toques seguidos zeram. A tecla pisca quando a pausa começa.</p>';
-  case 'clipe': return field('Atalho que salva o clipe', input('Alt+F10')) + '<div class="row"><button id="record">Gravar atalho</button></div><p class="mut"><b>NVIDIA:</b> Alt+F10, com a Repetição instantânea ligada no app da NVIDIA. <b>Windows:</b> Win+Alt+G, com a gravação em segundo plano ligada em Configurações → Jogos → Capturas.</p>';
+  case 'clipe': return `<label for="clipsel">Quem grava o clipe</label><select id="clipsel"><option value="Alt+F10">NVIDIA (Alt+F10)</option><option value="Win+Alt+G">Windows, Barra de Jogo (Win+Alt+G)</option><option value="">Outro atalho</option></select>` + field('Atalho enviado', input('Alt+F10')) + '<div class="row"><button id="record">Gravar outro atalho</button></div><p class="mut"><b>NVIDIA:</b> Alt+F10, com a Repetição instantânea ligada no app da NVIDIA. <b>Windows:</b> Win+Alt+G, com a gravação em segundo plano ligada em Configurações → Jogos → Capturas.</p>';
   case 'sp.link': return field('Link do Spotify', input('https://open.spotify.com/playlist/…'));
   case 'claude.perguntar': return field('Seu pedido (o texto selecionado vai junto)', area('Responda este e-mail de forma educada:'));
   case 'jogo': return `<label for="gq">Jogo instalado</label><input type="text" id="gq" placeholder="Buscar jogo…"><div class="list" id="games"><p class="mut">Procurando jogos…</p></div>`;
@@ -509,6 +509,11 @@ function renderInspector(){
  }
  if ($('#pi')) fetch(`/plugin-tela/${k.ctx}`).then(r => r.json()).then(d => { const f=$('#pi'); if (f && d.url && sel===i) { f.src = d.url; f.hidden = false; } });
  if ($('#record')) $('#record').onclick = record;
+ if ($('#clipsel')) {
+  const box = $('#clipsel');
+  box.value = [...box.options].some(o => o.value===k.value) ? k.value : '';
+  box.onchange = () => box.value ? change(()=>{ keys()[i].value = box.value; }) : $('#value').select();
+ }
  if ($('#programs')) showPrograms(i);
  if ($('#games')) showGames(i);
  if ($('#snd')) showSound(i);
@@ -653,6 +658,8 @@ async function showPrograms(i){
 }
 function record(){
  $('#record').textContent = 'Aperte o atalho… (Esc cancela)';
+ // o Windows fica com os atalhos da tecla Windows: eles não chegam aqui
+ if (!$('#winhint')) $('#record').parentElement.insertAdjacentHTML('afterend', '<p class="mut" id="winhint">Atalhos com a tecla Windows não podem ser gravados: digite no campo, por exemplo Win+Alt+G.</p>');
  const names = {' ':'Espaco', ArrowLeft:'Esquerda', ArrowUp:'Cima', ArrowRight:'Direita', ArrowDown:'Baixo', Escape:'Esc'};
  const listen = e => {
   e.preventDefault(); e.stopPropagation();
