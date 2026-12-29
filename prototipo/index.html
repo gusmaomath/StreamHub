@@ -680,17 +680,26 @@ async function send(url, data){
  if (!r.ok) throw new Error(r.status);
  return r.status===204 ? null : r.json();
 }
-async function checkUpdate(){
+let skipped = '', checking = false;
+// `asked`: a pessoa clicou em procurar, então sempre responde alguma coisa
+async function checkUpdate(asked){
+ if (checking || (!asked && document.querySelector('dialog'))) return;
+ checking = true;
  try {
-  const u = await fetch('/atualizacao').then(r => r.json());
-  if (!u.nova) return;
-  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Baixar e abrir o instalador agora? O Stream Hub será fechado.`, ok:'Atualizar'})) return;
+  const u = await fetch('/atualizacao' + (asked?'?agora=1':'')).then(r => r.json());
+  if (!u.nova) { if (asked) toast(u.consultou ? `Você já tem a versão mais nova (${u.atual})` : 'Não consegui consultar o GitHub agora'); return; }
+  if (!asked && u.nova===skipped) return;
+  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Baixar e abrir o instalador agora? O Stream Hub será fechado.`, ok:'Atualizar'})) { skipped = u.nova; return; }
   toast('Baixando a atualização…');
   const r = await send('/atualizar', {});
   if (r.erro) toast(r.erro);
- } catch { /* sem internet: tenta na próxima abertura */ }
+ } catch { if (asked) toast('Não consegui procurar atualizações'); }
+ finally { checking = false; }
 }
+// o app fica dias aberto perto do relógio: checa ao abrir, de hora em hora e ao voltar para a janela
 setTimeout(checkUpdate, 4000);
+setInterval(checkUpdate, 3600000);
+addEventListener('focus', () => checkUpdate());
 $('#assist').onclick = () => send('/ia/abrir', {}).catch(() => toast('Não consegui abrir o assistente'));
 $('#settings').onclick = async () => {
  const [a, windows] = await Promise.all(['/ajustes','/janelas'].map(u => fetch(u).then(r => r.json())));
@@ -717,6 +726,7 @@ $('#settings').onclick = async () => {
   <label for="ptint">Cor do ícone</label><input type="color" id="ptint" value="${pad.iconColor}">
   <label><input type="checkbox" id="pall"> Aplicar também às teclas que já existem</label>
   </fieldset>
+  <div class="row" style="justify-content:flex-start"><button type="button" id="supd">Procurar atualizações</button></div>
   <label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
   <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`;
@@ -738,6 +748,7 @@ $('#settings').onclick = async () => {
  $('#pico').oninput = e => { pad.icoTam = +e.target.value; $('#picov').textContent = pad.icoTam+'%'; turnOn(); };
  $('#pcor').oninput = e => { pad.color = e.target.value; delete pad.cor2; turnOn(); };
  $('#ptint').oninput = e => { pad.iconColor = e.target.value; turnOn(); };
+ $('#supd').onclick = () => { document.querySelector('dialog').close('no'); checkUpdate(true); };
  $('#sexp').onclick = async () => { await saved(); const r = await send('/exportar', {}); $('#sexp').textContent = 'Exportado ✓'; toast(r.arquivo); };
  if (!await done) return;
  if (picked.copy) {

@@ -82,6 +82,7 @@ def main():
     import pystray
     import webview
 
+    import atualizacao
     import servidor
 
     try:
@@ -148,6 +149,21 @@ def main():
                          checked=lambda _: extras.inicia_com_windows()),
         pystray.MenuItem("Sair", sair)))
     icone.run_detached()
+
+    def vigiar():  # com a janela escondida, o aviso sai pelo ícone perto do relógio
+        avisada = ""
+        espera = 30
+        while not saindo.wait(espera):
+            espera = 6 * 3600
+            try:
+                nova = atualizacao.situacao()["nova"]
+                if nova and nova != avisada:
+                    icone.notify(f"Versão {nova} disponível. Abra o Stream Hub para atualizar.", "Stream Hub")
+                    avisada = nova
+            except Exception as erro:  # o aviso nunca derruba o programa
+                print(f"atualização: {erro}", flush=True)
+
+    threading.Thread(target=vigiar, daemon=True).start()
     webview.start(private_mode=False, storage_path=str(BASE / "dados" / "janela"))
     icone.stop()
 

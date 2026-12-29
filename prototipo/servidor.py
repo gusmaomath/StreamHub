@@ -556,7 +556,7 @@ class Pagina(BaseHTTPRequestHandler):
                 return self.responder(404)
             return self.responder(200, "image/svg+xml", desenho.encode())
         if url.path == "/atualizacao":
-            return self.json(atualizacao.situacao())
+            return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
             return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
         if url.path == "/ia/config":

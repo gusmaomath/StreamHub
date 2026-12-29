@@ -37,8 +37,8 @@ def _pedir(url, prazo=15):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "StreamHub"}), timeout=prazo)
 
 
-def ultimo_release(repo):
-    if time.time() - _cache["quando"] > 3600:  # no máximo uma consulta por hora
+def ultimo_release(repo, agora=False):
+    if agora or time.time() - _cache["quando"] > 3600:  # sozinho, no máximo uma consulta por hora
         _cache["quando"] = time.time()
         try:
             with _pedir(f"https://api.github.com/repos/{repo}/releases/latest") as r:
@@ -48,11 +48,12 @@ def ultimo_release(repo):
     return _cache["release"]
 
 
-def situacao():
+def situacao(agora=False):
+    """`agora` ignora a resposta guardada (botão "Procurar atualizações")."""
     atual, repo = versao()
-    release = ultimo_release(repo) if repo else None
+    release = ultimo_release(repo, agora) if repo else None
     nova = str(release.get("tag_name", "")) if release else ""
-    return {"atual": atual, "nova": nova.lstrip("vV") if numeros(nova) > numeros(atual) else "",
+    return {"consultou": release is not None, "atual": atual, "nova": nova.lstrip("vV") if numeros(nova) > numeros(atual) else "",
             "pagina": f"https://github.com/{repo}/releases/latest" if repo else ""}
 
 
