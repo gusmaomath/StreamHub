@@ -4,7 +4,7 @@ Versão 1.0
 Ao instalar ou usar o Stream Hub, você concorda com estes termos. Se não concordar, cancele a instalação.
 
 1. Licença de uso
-Você pode instalar e usar o Stream Hub gratuitamente nos seus computadores. O programa não pode ser vendido nem apresentado como obra de outra pessoa sem autorização do autor.
+O Stream Hub é um programa gratuito e de código aberto, sob a licença MIT: você pode usar, copiar, modificar e distribuir, mantendo o aviso de direitos autorais e a licença.
 
 2. Programa independente
 O suporte a outros modelos além do fifine D6 é experimental.
@@ -20,6 +20,7 @@ Algumas funções usam serviços de terceiros pela internet:
 - Mercado: consulta cotações e índices em serviços públicos.
 - Atualizações: o programa consulta o GitHub para saber se há versão nova e só baixa se você aceitar.
 Cada serviço tem os seus próprios termos e política de privacidade.
+Política completa: https://github.com/gusmaomath/StreamHub/blob/main/PRIVACY.md
 
 5. Chaves de API e custos
 A chave é sua e fica criptografada no seu usuário do Windows. O uso dos serviços de IA pode ser cobrado pelo fornecedor. Os custos são de sua responsabilidade.

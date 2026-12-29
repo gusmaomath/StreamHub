@@ -5,10 +5,15 @@ com interface própria, milhares de ícones e um assistente de IA com a sua pró
 
 Projeto independente, sem vínculo com fifine, MiraBox, Elgato ou as marcas citadas.
 
+*English: Stream Hub is an open source Windows app for LCD macro keypads (fifine D6 tested; Elgato,
+Ajazz and Mirabox models experimental), with custom actions, per-app sound control, thousands of
+icons and an AI assistant that uses your own key.*
+
 ## Instalar
 
 Baixe o `StreamHub-Instalar.exe` na página de [Releases](../../releases/latest) e siga as etapas.
 O Windows pode avisar que o editor é desconhecido, porque o programa não é assinado.
+Para remover: Configurações do Windows, Aplicativos.
 
 ## Aparelhos
 
@@ -42,8 +47,12 @@ Conferido o arquivo, clique em **Mais informações** e **Executar assim mesmo**
 - Assistente de IA (Claude, OpenAI, Gemini, Groq, OpenRouter, Ollama ou compatível)
 - Funções de plugins antigos dependem do programa da fifine instalado no PC
 
-Os [termos de uso](prototipo/termos.txt) valem para o programa. Os pacotes de ícones têm licenças
+O código é aberto sob a [licença MIT](LICENSE). Veja também os [termos de uso](prototipo/termos.txt). Os pacotes de ícones têm licenças
 próprias, listadas em [CREDITOS.md](prototipo/icones/CREDITOS.md).
+
+## Code signing policy
+
+Veja a [Code signing policy](CODE_SIGNING.md) e a [política de privacidade](PRIVACY.md).
 
 ## Para desenvolver
 
