@@ -178,7 +178,17 @@ const iconUrl = (id, color) => `/icone/${id}?cor=${color.slice(1)}`;
 const post = (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
 const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
-const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value:'', name: INFO[type]?.name ?? 'Pasta', image:'', ...extra});
+// campos de aparência que podem virar o padrão das teclas novas (state.padrao)
+const LOOK = ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor'];
+const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value:'', name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...extra});
+const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || v?.[1]));
+function restyle(list, look){
+ for (const k of list) {
+  if (!k) continue;
+  for (const f of LOOK) if (look[f]!==undefined) k[f] = look[f];
+  if (k.keys) restyle(k.keys, look);
+ }
+}
 let deck = {modelo:'fifine D6', colunas:5, linhas:3};
 const total = () => deck.colunas * deck.linhas;
 const folder = () => mk('folder','Pasta',{keys: [mk('back'), ...Array(total()-1).fill(null)]});
@@ -288,7 +298,7 @@ function renderDevice(){
  dev.style.gridTemplateColumns = `repeat(${deck.colunas},minmax(0,${deck.colunas>6?70:88}px))`;
  keys().slice(0,total()).forEach((k,i) => {
   const b = document.createElement('button');
-  b.className = 'key' + (k?'':' empty') + (sel===i?' sel':'') + (k?.keys?' folder':'') + (k?.title||values[i]?.[1]?' titled':'') + (k?.type==='pendente'?' off':'');
+  b.className = 'key' + (k?'':' empty') + (sel===i?' sel':'') + (k?.keys?' folder':'') + (shown(k,values[i])?' titled':'') + (k?.type==='pendente'?' off':'');
   b.style.background = k ? (k.cor2 ? `linear-gradient(${k.color},${k.cor2})` : k.color) : '';
   b.style.boxShadow = k?.borda ? `inset 0 0 0 4px ${k.borda}` : '';
   b.style.setProperty('--ico', (k?.icoTam||100)/100);
@@ -462,7 +472,7 @@ function lookPanel(k){
   ${color('color','Cor do fundo (livre)','#181b22')}${color('cor2','Degradê: segunda cor','#3452c7')}${color('borda','Borda','#6e8bff')}
   <label for="tpos">Posição do título</label><select id="tpos" data-look="titPos">${[['','Embaixo'],['meio','No meio'],['cima','Em cima'],['oculto','Escondido']].map(([v,n])=>`<option value="${v}"${(k.titPos||'')===v?' selected':''}>${n}</option>`).join('')}</select>
   ${color('titCor','Cor do título','#ffffff')}${range('titTam','Tamanho do título',10,26,15)}${range('icoTam','Tamanho do ícone',40,140,100)}
-  <div class="row"><button type="button" id="lookall">Usar este estilo na pasta toda</button></div></details>`;
+  <div class="row"><button type="button" id="lookall">Usar este estilo na pasta toda</button><button type="button" id="lookdef">Tornar padrão</button></div></details>`;
 }
 function bindLook(i){
  const box = $('#look'); if (!box) return;
@@ -473,10 +483,14 @@ function bindLook(i){
  box.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => change(() => {
   const f = b.dataset.clear; if (f==='color') keys()[i].color = '#181b22'; else delete keys()[i][f];
  }));
+ $('#lookdef').onclick = () => {
+  change(() => { const from = keys()[i]; state.padrao = Object.fromEntries(LOOK.filter(f => from[f]!==undefined).map(f => [f, from[f]])); });
+  toast('As próximas teclas terão este estilo');
+ };
  $('#lookall').onclick = () => change(() => {
   const from = keys()[i];
   for (const k of keys()) if (k && k!==from)
-   for (const f of ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor']) { if (from[f]===undefined) delete k[f]; else k[f] = from[f]; }
+   for (const f of LOOK) { if (from[f]===undefined) delete k[f]; else k[f] = from[f]; }
   toast('Estilo aplicado à pasta');
  });
 }
@@ -533,7 +547,7 @@ async function showGames(i){
   box.innerHTML = hits.map((g,n) => `<button data-n="${n}" aria-pressed="${g.valor===keys()[i].value}">${esc(g.nome)} <span class="mut">${g.loja}</span></button>`).join('') || '<p class="mut">Nenhum jogo encontrado.</p>';
   box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
    const g = hits[b.dataset.n];
-   change(()=>{ Object.assign(keys()[i], {value:g.valor, name:g.nome, image:g.imagem, icon:g.icone, iconColor:'#ffffff', title:g.imagem?'':g.nome}); });
+   change(()=>{ Object.assign(keys()[i], {value:g.valor, name:g.nome, image:g.imagem, icon:g.icone, iconColor:state.padrao?.iconColor || '#ffffff', title:g.imagem?'':g.nome}); });
   });
  };
  $('#gq').oninput = draw; draw();
@@ -628,7 +642,7 @@ function connect(){
    if (JSON.stringify(m.valores)===JSON.stringify(values)) return;
    values = m.valores;
    // troca só o conteúdo, para não atrapalhar cliques
-   Object.entries(values).forEach(([i,v]) => { const el=$('#device').children[i], k=keys()[i]; if (el && k) { el.innerHTML = face(k,i); el.classList.toggle('titled', !!(k.title||v[1])); } });
+   Object.entries(values).forEach(([i,v]) => { const el=$('#device').children[i], k=keys()[i]; if (el && k) { el.innerHTML = face(k,i); el.classList.toggle('titled', shown(k,v)); } });
   }
   else if (m.nav) {
    if (m.nav.perfil===profile && String(m.nav.caminho)===String(path)) return;
@@ -682,6 +696,7 @@ $('#settings').onclick = async () => {
  const [a, windows] = await Promise.all(['/ajustes','/janelas'].map(u => fetch(u).then(r => r.json())));
  const p = state.perfis[profile], apps = [...new Set([...windows, p.app].filter(Boolean))];
  const options = (list, chosen) => list.map(([v,n]) => `<option value="${esc2(v)}"${String(v)===String(chosen)?' selected':''}>${esc2(n)}</option>`).join('');
+ const pad = {titPos:'', icoTam:100, color:'#181b22', iconColor:'#ffffff', ...state.padrao};
  const body = `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
   <select id="sapp">${options([['','Nunca'], ...apps.map(x => [x,x])], p.app||'')}</select>
   <label for="sdim">Apagar a tela do aparelho com o PC parado</label>
@@ -691,6 +706,17 @@ $('#settings').onclick = async () => {
   <label><input type="checkbox" id="sboot"${a.inicio?' checked':''}> Iniciar junto com o Windows</label>
   <label><input type="checkbox" id="shide"${a.escondido?' checked':''}> Ao iniciar, ficar só no ícone perto do relógio</label>
   ${a.fifine===null ? '' : `<label><input type="checkbox" id="sfif"${a.fifine?' checked':''}> Deixar o fifine Control Deck iniciar com o Windows (ele disputa o fifine D6)</label>`}
+  <fieldset style="border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:4px 10px 10px">
+  <legend>Padrão das teclas</legend>
+  <label><input type="checkbox" id="pon"${state.padrao?' checked':''}> Usar este padrão em tudo que eu colocar</label>
+  <label for="ptit">Título</label>
+  <select id="ptit">${options([['','Embaixo'],['meio','No meio'],['cima','Em cima'],['oculto','Sem título']], pad.titPos)}</select>
+  <label for="pico">Tamanho do ícone: <b id="picov">${pad.icoTam}%</b></label>
+  <input type="range" id="pico" min="40" max="140" value="${pad.icoTam}" style="width:100%">
+  <label for="pcor">Cor do fundo</label><input type="color" id="pcor" value="${pad.color}">
+  <label for="ptint">Cor do ícone</label><input type="color" id="ptint" value="${pad.iconColor}">
+  <label><input type="checkbox" id="pall"> Aplicar também às teclas que já existem</label>
+  </fieldset>
   <label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
   <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`;
@@ -704,6 +730,14 @@ $('#settings').onclick = async () => {
  $('#shide').onchange = e => picked.hide = e.target.checked;
  if ($('#sfif')) $('#sfif').onchange = e => picked.fif = e.target.checked;
  $('#scopy').onchange = e => picked.copy = e.target.value;
+ let use = !!state.padrao, all = false, touched = false;
+ const turnOn = () => { touched = true; use = $('#pon').checked = true; };
+ $('#pon').onchange = e => { touched = true; use = e.target.checked; };
+ $('#pall').onchange = e => { all = e.target.checked; if (all) turnOn(); };
+ $('#ptit').onchange = e => { pad.titPos = e.target.value; turnOn(); };
+ $('#pico').oninput = e => { pad.icoTam = +e.target.value; $('#picov').textContent = pad.icoTam+'%'; turnOn(); };
+ $('#pcor').oninput = e => { pad.color = e.target.value; delete pad.cor2; turnOn(); };
+ $('#ptint').oninput = e => { pad.iconColor = e.target.value; turnOn(); };
  $('#sexp').onclick = async () => { await saved(); const r = await send('/exportar', {}); $('#sexp').textContent = 'Exportado ✓'; toast(r.arquivo); };
  if (!await done) return;
  if (picked.copy) {
@@ -715,6 +749,14 @@ $('#settings').onclick = async () => {
  }
  if (picked.app!==(p.app||'') || picked.dim!==(state.escurecer||0) || picked.acc!==(state.tema||''))
   change(() => { state.perfis[profile].app = picked.app; state.escurecer = picked.dim; state.tema = picked.acc; });
+ if (touched) {
+  change(() => {
+   if (!use) { delete state.padrao; return; }
+   state.padrao = pad;
+   if (all) for (const x of Object.values(state.perfis)) restyle(x.keys, pad);
+  });
+  if (use) toast(all ? 'Padrão aplicado a todas as teclas' : 'Padrão salvo');
+ }
  if (picked.fif!==a.fifine) send('/inicio', {fifine:picked.fif}).catch(() => toast('Não consegui mudar a inicialização do fifine'));
  if (picked.boot!==a.inicio || (picked.boot && picked.hide!==a.escondido)) send('/inicio', {ligado:picked.boot, escondido:picked.hide}).catch(() => toast('Iniciar com o Windows só funciona no programa instalado'));
 };

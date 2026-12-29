@@ -95,6 +95,12 @@ def validar(estado):
     if not re.fullmatch(r"(#[0-9a-fA-F]{6})?", estado.get("tema", "")):
         raise ValueError("tema")
     estado["escurecer"] = max(0, min(120, int(estado.get("escurecer", 0))))
+    if "padrao" in estado:  # aparência das teclas novas: valida como se fosse uma tecla
+        padrao = estado["padrao"]
+        campos = {"color", "cor2", "borda", "titPos", "titCor", "titTam", "icoTam", "iconColor"}
+        if not isinstance(padrao, dict) or not set(padrao) <= campos:
+            raise ValueError("padrão")
+        validar_teclas([{"type": "", "title": "", "icon": "", "value": "", "color": "#000000", **padrao}] + [None] * 5)
     return estado
 
 
@@ -359,6 +365,8 @@ def desenhar(tecla, vivo=None):
     img = fundo(tecla)
     d = ImageDraw.Draw(img)
     titulo = tecla["title"] or titulo_plugin or (vivo[1] if vivo else "")
+    if tecla.get("titPos") == "oculto":
+        titulo = ""  # sem título, a imagem e o valor usam a tecla toda
     meio = 42 if titulo else 50
     if vivo:
         if "\n" in titulo:
