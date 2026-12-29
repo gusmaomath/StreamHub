@@ -255,6 +255,11 @@ def vivos():
     return achados
 
 
+def recado_de_valores(valores):
+    """Os valores dizem de que pasta são, para a tela não pintar os de uma na outra."""
+    return {"valores": valores, "onde": [app["perfil"], list(app["caminho"])]}
+
+
 def teclas_atuais():
     """Teclas da pasta aberta; encurta o caminho se a pasta deixou de existir."""
     if app["perfil"] not in app["estado"]["perfis"]:
@@ -304,7 +309,7 @@ def apertar(indice):
             return avisar(navegacao())
         if tecla["type"] == "timer":
             cronometrar(tecla, indice)
-            return avisar({"valores": vivos()})
+            return avisar(recado_de_valores(vivos()))
         if not tecla["type"].startswith(APERTAVEIS) and valor_da_tecla(tecla, indice):
             return
         if tecla["type"] in ("deck.mais", "deck.menos"):
@@ -333,7 +338,7 @@ def apertar(indice):
         print(f"ação {tecla['type']}: {frase}", flush=True)
         if tecla["type"].startswith(APERTAVEIS):
             with trava:
-                avisar({"valores": vivos()})
+                avisar(recado_de_valores(vivos()))
         if frase:
             avisar({"aviso": frase})
 
@@ -455,6 +460,7 @@ def mudar_situacao(ok, motivo=""):
 def cuidar_do_aparelho():
     """Única thread que fala com o aparelho."""
     dev, enviadas, brilho, marca = None, [], None, None
+    pagina, repintar = None, 0.0
     ultimo_sinal = ultima_checagem = ultimo_toque = 0.0
     parado = 0.0
     while True:
@@ -487,6 +493,12 @@ def cuidar_do_aparelho():
             with trava:
                 teclas = teclas_atuais()
                 valores = vivos()
+                # o aparelho não avisa quando perde uma imagem: ao trocar de pasta vão todas,
+                # e mais uma vez logo depois, para não sobrar figura da pasta anterior
+                aqui = (app["perfil"], tuple(app["caminho"]))
+                if aqui != pagina or (repintar and agora >= repintar):
+                    repintar = agora + 0.6 if aqui != pagina else 0.0
+                    pagina, marca, enviadas = aqui, None, [None] * len(enviadas)
                 bordas = {i: piscando[chave(i)][0] for i in range(len(enviadas))
                           if chave(i) in piscando and piscando[chave(i)][1] > agora}
                 nova_marca = (app["versao"], app["perfil"], tuple(app["caminho"]), str(valores), str(bordas), getattr(plugin_mudou, "contador", 0))
@@ -781,7 +793,7 @@ def ajustes_do_plugin(ctx, ajustes):
 def plugin_mudou(ctx):
     with trava:
         plugin_mudou.contador = getattr(plugin_mudou, "contador", 0) + 1
-        avisar({"valores": vivos()})
+        avisar(recado_de_valores(vivos()))
 
 
 def plugin_avisou(ctx, ok):
@@ -836,10 +848,10 @@ def atualizar_pagina():
     anterior = None
     while True:
         time.sleep(1)
-        with trava:
+        with trava:  # junto, para a pasta não mudar entre ler e avisar
             atual = vivos()
-        if (atual or anterior) and clientes:
-            avisar({"valores": atual})
+            if (atual or anterior) and clientes:
+                avisar(recado_de_valores(atual))
         anterior = atual
 
 

@@ -689,6 +689,7 @@ function connect(){
   const m = JSON.parse(e.data);
   if (m.aviso) toast(m.aviso);
   else if (m.valores) {
+   if (m.onde && (m.onde[0]!==profile || String(m.onde[1])!==String(path))) return; // são da pasta anterior
    if (JSON.stringify(m.valores)===JSON.stringify(values)) return;
    const before = values;
    values = m.valores;
