@@ -280,7 +280,7 @@ def valor_vivo(tipo):
         return f"{uso_memoria()}%", "RAM"
     if tipo == "mon.disk":
         d = shutil.disk_usage(os.environ.get("SystemDrive", "C:") + "\\")
-        return f"{d.free // 2**30}", "GB livres"
+        return f"{d.free // 2**30}GB", "Livre"
     return metricas.valor(tipo)
 
 

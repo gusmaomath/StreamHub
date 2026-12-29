@@ -28,8 +28,10 @@ import ia
 import icones
 import logi
 import mercado
+import metricas
 import plugins
 import som
+import visor
 
 AQUI = Path(__file__).parent
 sys.path.insert(0, str(AQUI.parent / "d6-teste"))
@@ -63,6 +65,8 @@ def validar_teclas(teclas, nivel=0):
             raise ValueError("cor do ícone")
         if not re.fullmatch(r"#[0-9a-fA-F]{6}", t["color"]):
             raise ValueError("cor")
+        if not re.fullmatch(r"[a-z0-9]{0,10}", str(t.get("formato", ""))):
+            raise ValueError("formato")
         for campo in ("cor2", "borda", "titCor"):
             if t.get(campo) and not re.fullmatch(r"#[0-9a-fA-F]{6}", t[campo]):
                 raise ValueError(campo)
@@ -239,6 +243,10 @@ def vivos():
     achados = {}
     for i, t in enumerate(teclas_atuais()):
         v = t and valor_da_tecla(t, i)
+        if v and visor.cuida(t["type"]):  # a tela mostra o mesmo desenho do aparelho
+            png = io.BytesIO()
+            imagem_final(t, v).save(png, "PNG")
+            v = (v[0], v[1], "data:image/png;base64," + base64.b64encode(png.getvalue()).decode())
         if v:
             achados[i] = v
     return achados
@@ -374,6 +382,8 @@ def desenhar(tecla, vivo=None):
             if img.size == (100, 100):
                 return img.convert("RGB")
     img = fundo(tecla)
+    if vivo and visor.cuida(tecla["type"]):
+        return visor.desenhar(tecla, vivo, img, metricas.fracao(tecla["type"], vivo[0]))
     d = ImageDraw.Draw(img)
     titulo = tecla["title"] or titulo_plugin or (vivo[1] if vivo else "")
     if tecla.get("titPos") == "oculto":

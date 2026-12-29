@@ -153,7 +153,10 @@ def placa():
     ler("clock_memoria", lib.nvmlDeviceGetClockInfo, C.c_uint(), 2)
     ler("consumo", lib.nvmlDeviceGetPowerUsage, C.c_uint())
     ler("ventoinha", lib.nvmlDeviceGetFanSpeed, C.c_uint())
-    return {n: (v.gpu if n == "uso" else v.usada if n == "memoria" else v.value) for n, v in achados.items()}
+    resposta = {n: (v.gpu if n == "uso" else v.usada if n == "memoria" else v.value) for n, v in achados.items()}
+    if "memoria" in achados:
+        resposta["memoria_total"] = achados["memoria"].total
+    return resposta
 
 
 # ---------- memória, SSD e processador ----------
@@ -186,13 +189,21 @@ def memoria_mts():
 
 
 @_guardado(1)
-def memoria_usada():
+def memoria():
     class Estado(C.Structure):
         _fields_ = [("tamanho", W.DWORD), ("carga", W.DWORD), ("total", C.c_ulonglong), ("livre", C.c_ulonglong),
                     ("resto", C.c_ulonglong * 5)]
     e = Estado(tamanho=C.sizeof(Estado))
     C.windll.kernel32.GlobalMemoryStatusEx(C.byref(e))
-    return e.total - e.livre
+    return e.total - e.livre, e.total
+
+
+def memoria_usada():
+    return memoria()[0]
+
+
+def memoria_total():
+    return memoria()[1]
 
 
 @_guardado(5)
@@ -264,20 +275,20 @@ def cpu_temperatura():
         return None
 
 
-# ---------- o que cada tecla mostra ----------
+# ---------- o que cada tecla mostra: (número com unidade, legenda) ----------
 
-def _curto(n):
-    return f"{n:.1f}" if n < 10 else f"{n:.0f}"
+def _br(n):
+    return (f"{n:.1f}" if n < 100 else f"{n:.0f}").replace(".", ",")
 
 
-def _rede(nome, legenda):
+def _taxa(nome, legenda, vezes, unidade):
     n = contadores().get(nome)
-    return ("…", legenda) if n is None else (_curto(n * 8 / 1e6), legenda)
-
-
-def _disco(nome, legenda):
-    n = contadores().get(nome)
-    return ("…", legenda) if n is None else (_curto(n / 1e6), legenda)
+    if n is None:
+        return "…", legenda
+    n *= vezes
+    if n >= 1e6:
+        return f"{_br(n / 1e6)}M{unidade}", legenda
+    return f"{n / 1e3:.0f}K{unidade}", legenda
 
 
 def _gpu(nome, legenda, formato):
@@ -291,45 +302,60 @@ def _contagem(nome, legenda):
 
 
 def _temperatura(graus, legenda, sem):
-    return ("—", sem) if graus is None else (f"{graus:.0f}°", legenda)
+    return ("—", sem) if graus is None else (f"{graus:.0f}°C", legenda)
 
 
 def _clock():
     n = contadores().get("cpu_desempenho")
-    return ("…" if n is None else f"{clock_base() * n / 100000:.1f}"), "CPU GHz"
+    return ("…" if n is None else f"{_br(clock_base() * n / 100000)}GHz"), "CPU"
+
+
+def _disco_ativo():
+    n = contadores().get("disco_parado")
+    return ("…" if n is None else f"{max(0, min(100, 100 - n)):.0f}%"), "Disco"
 
 
 def _ligado():
     s = contadores().get("ligado")
     if s is None:
-        return "…", "ligado"
+        return "…", "Ligado"
     horas, minutos = int(s) // 3600, int(s) // 60 % 60
-    return (f"{horas // 24}d{horas % 24}h" if horas >= 24 else f"{horas}h{minutos:02}"), "ligado"
+    return (f"{horas // 24}d{horas % 24}h" if horas >= 24 else f"{horas}h{minutos:02}"), "Ligado"
 
 
 LEITURAS = {
     "mon.cpu.clock": _clock,
     "mon.cpu.temp": lambda: _temperatura(cpu_temperatura(), "CPU", "abra o LHM"),
-    "mon.ram.gb": lambda: (_curto(memoria_usada() / 2**30), "RAM GB"),
-    "mon.ram.mhz": lambda: (str(memoria_mts() or "—"), "RAM MT/s"),
-    "mon.gpu.temp": lambda: _gpu("temp", "GPU", lambda n: f"{n}°"),
+    "mon.ram.gb": lambda: (f"{_br(memoria_usada() / 2**30)}GB", "RAM"),
+    "mon.ram.mhz": lambda: (f"{memoria_mts()}MT/s" if memoria_mts() else "—", "RAM"),
+    "mon.gpu.temp": lambda: _gpu("temp", "GPU", lambda n: f"{n}°C"),
     "mon.gpu.uso": lambda: _gpu("uso", "GPU", lambda n: f"{n}%"),
-    "mon.gpu.vram": lambda: _gpu("memoria", "VRAM GB", lambda n: _curto(n / 2**30)),
-    "mon.gpu.clock": lambda: _gpu("clock", "GPU MHz", str),
-    "mon.gpu.memclock": lambda: _gpu("clock_memoria", "VRAM MHz", str),
+    "mon.gpu.vram": lambda: _gpu("memoria", "VRAM", lambda n: f"{_br(n / 2**30)}GB"),
+    "mon.gpu.clock": lambda: _gpu("clock", "GPU", lambda n: f"{n}MHz"),
+    "mon.gpu.memclock": lambda: _gpu("clock_memoria", "VRAM", lambda n: f"{n}MHz"),
     "mon.gpu.watts": lambda: _gpu("consumo", "GPU", lambda n: f"{n / 1000:.0f}W"),
-    "mon.gpu.fan": lambda: _gpu("ventoinha", "ventoinha", lambda n: f"{n}%"),
-    "mon.disco.ativo": lambda: (("…", "disco") if "disco_parado" not in contadores() else
-                                (f"{max(0, min(100, 100 - contadores()['disco_parado'])):.0f}%", "disco")),
-    "mon.disco.ler": lambda: _disco("disco_ler", "lê MB/s"),
-    "mon.disco.gravar": lambda: _disco("disco_gravar", "grava MB/s"),
+    "mon.gpu.fan": lambda: _gpu("ventoinha", "Ventoinha", lambda n: f"{n}%"),
+    "mon.disco.ativo": _disco_ativo,
+    "mon.disco.ler": lambda: _taxa("disco_ler", "Leitura", 1, "B/s"),
+    "mon.disco.gravar": lambda: _taxa("disco_gravar", "Gravação", 1, "B/s"),
     "mon.disco.temp": lambda: _temperatura(ssd_temperatura(), "SSD", "sem sensor"),
-    "mon.rede.baixar": lambda: _rede("rede_baixar", "↓ Mb/s"),
-    "mon.rede.enviar": lambda: _rede("rede_enviar", "↑ Mb/s"),
-    "mon.sys.processos": lambda: _contagem("processos", "processos"),
-    "mon.sys.threads": lambda: _contagem("threads", "threads"),
+    "mon.rede.baixar": lambda: _taxa("rede_baixar", "↓ Rede", 8, "b/s"),
+    "mon.rede.enviar": lambda: _taxa("rede_enviar", "↑ Rede", 8, "b/s"),
+    "mon.sys.processos": lambda: _contagem("processos", "Processos"),
+    "mon.sys.threads": lambda: _contagem("threads", "Threads"),
     "mon.sys.ligado": _ligado,
 }
+
+
+def fracao(tipo, texto):
+    """Quanto encher a barra da tecla (0 a 1), ou None para as que não têm máximo."""
+    if tipo == "mon.ram.gb":
+        return memoria_usada() / memoria_total()
+    if tipo == "mon.gpu.vram":
+        usada, total = placa().get("memoria"), placa().get("memoria_total")
+        return usada / total if usada and total else None
+    achado = texto[:-1] if texto.endswith("%") else texto[:-2] if texto.endswith("°C") else ""
+    return min(int(achado), 100) / 100 if achado.isdigit() else None
 
 
 def valor(tipo):

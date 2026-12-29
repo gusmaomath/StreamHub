@@ -44,6 +44,7 @@ details[open] summary::after{content:"▾"}
 .key:hover:not(:disabled){background:#181b22;filter:brightness(1.18)}
 .key svg,.key img{width:calc(56% * var(--ico,1));height:calc(56% * var(--ico,1));object-fit:contain}
 .key img.full{width:100%;height:100%}
+.key img.full.pronta{width:100%;height:100%}
 .key.titled svg,.key.titled img{width:calc(46% * var(--ico,1));height:calc(46% * var(--ico,1))}
 .key.titled img.full{width:68%;height:68%}
 .key span{font-size:10.5px;line-height:1.1;max-width:92%;white-space:pre;text-align:center;overflow:hidden;text-overflow:ellipsis}
@@ -192,6 +193,15 @@ const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(
 // campos de aparência que podem virar o padrão das teclas novas (state.padrao)
 const LOOK = ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor'];
 const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || '', name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
+// formatos das teclas desenhadas (visor.py); o primeiro é o de fábrica
+const FORMATOS = {
+ clock:[['','24 horas (14:30)'],['seg','Com segundos'],['12','12 horas (2:30 PM)'],['dia','Hora e data']],
+ date:[['','29/12 e dia da semana'],['ano','Com o ano (29/12/26)'],['mes','Dia e mês (29 DEZ)'],['folha','Folhinha de calendário']],
+ 'logi.bat':[['','Símbolo, porcentagem e nome'],['simbolo','Só o símbolo grande'],['anel','Anel colorido'],['numero','Só a porcentagem']]};
+const MEDIDOR = [['','Número e barra'],['anel','Anel colorido'],['numero','Só o número']];
+const COM_MEDIDA = ['mon.cpu','mon.cpu.temp','mon.ram','mon.ram.gb','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.fan','mon.disco.ativo','mon.disco.temp'];
+const formatosDe = type => FORMATOS[type] || (COM_MEDIDA.includes(type) ? MEDIDOR : null);
+const desenhada = type => type==='clock' || type==='date' || precisaLegenda(type);
 const precisaLegenda = type => type.startsWith('mon.') || type==='logi.bat';
 const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || v?.[1]));
 function restyle(list, look){
@@ -294,6 +304,7 @@ const saved = async () => { while (dirty || saving) await new Promise(r => setTi
 function face(k, i){
  if (!k) return '+';
  const v = values[i];
+ if (v?.[2]?.startsWith('data:')) return `<img class="full pronta" src="${v[2]}" alt="${esc(v[0]+' '+v[1])}" draggable="false">`;
  const top = v && v[0] ? `<b>${esc(v[0])}</b>`
   : v?.[2] ? `<img class="full" src="${esc(v[2])}" alt="" draggable="false">`
   : k.image ? `<img class="full" src="/imagem/${esc(k.image)}" alt="" draggable="false">`
@@ -449,7 +460,9 @@ function renderInspector(){
   <label for="title">Título</label><input type="text" id="title" value="${esc(k.title)}">
   ${valueField(k)}
   ${k.type==='logi.bat'?'<label for="logi">Aparelho (lido do G HUB)</label><select id="logi"></select>':''}
+  ${formatosDe(k.type)?`<label for="formato">Formato</label><select id="formato">${formatosDe(k.type).map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select>`:''}
   ${swatches(COLORS, k.color, 'c', 'Cor do fundo')}
+  ${desenhada(k.type)?swatches(TINTS, tint(k), 't', 'Cor do texto'):''}
   ${LIVE_TYPES.includes(k.type)?'':`${swatches(TINTS, tint(k), 't', 'Cor do ícone')}
   <label for="iq">Ícone${k.image?' (escolher um substitui a imagem atual)':''}</label>
   <select id="pack" aria-label="Pacote de ícones">${PACKS.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select>
@@ -473,6 +486,7 @@ function renderInspector(){
  if ($('#games')) showGames(i);
  if ($('#snd')) showSound(i);
  if ($('#logi')) showLogitech(i);
+ if ($('#formato')) { $('#formato').value = k.formato || ''; $('#formato').onchange = e => change(()=>{ keys()[i].formato = e.target.value; }); }
  bindLook(i);
  $('#test').onclick = () => press(i);
  $('#dup').onclick = () => duplicate(i);
