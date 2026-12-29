@@ -179,7 +179,7 @@ app = {"estado": None, "versao": 1, "perfil": "p", "caminho": []}
 
 PORTA_PLUGINS = int(os.environ.get("D6_PORTA_PLUGINS") or PORTA + 1000)
 host = None
-APERTAVEIS = ("mic.toggle", "som.", "spvol.", "sp.agora")  # mostram valor e também agem
+APERTAVEIS = ("mic.toggle", "som.", "spvol.", "sp.agora", "dc.")  # mostram valor e também agem
 piscando = {}  # chave da tecla -> (cor, até quando)
 antigo_aberto = threading.Event()
 cronometros = {}  # (perfil, caminho, tecla) -> [fim ou None, segundos restantes]
