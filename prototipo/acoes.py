@@ -15,6 +15,7 @@ from pathlib import Path
 import claude_tecla
 import extras
 import ia
+import metricas
 import mic
 import som
 
@@ -280,7 +281,7 @@ def valor_vivo(tipo):
     if tipo == "mon.disk":
         d = shutil.disk_usage(os.environ.get("SystemDrive", "C:") + "\\")
         return f"{d.free // 2**30}", "GB livres"
-    return None
+    return metricas.valor(tipo)
 
 
 def som_curto(texto):
