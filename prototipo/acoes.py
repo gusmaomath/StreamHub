@@ -167,6 +167,16 @@ def executar(tecla):
             if not SIMULAR:
                 alvo = "spotify.exe" if tipo.startswith("spvol.") else valor
                 som.mudar(alvo, {"mais": 6, "menos": -6}.get(tipo.split(".")[1], 0), tipo.endswith(".mudo"))
+        elif tipo == "dc.abrir":
+            iniciar("discord://")
+        elif tipo == "dc.canal":
+            achado = re.fullmatch(r"https://(?:(?:ptb|canary)\.)?discord\.com/channels/(@me|\d+)/(\d+)(?:/\d+)?/?",
+                                  valor.strip())
+            if not achado:
+                raise ValueError("cole o link de um canal do Discord")
+            iniciar(f"discord://-/channels/{achado[1]}/{achado[2]}")
+        elif tipo.startswith("dc."):
+            atalho(valor)
         elif tipo == "sp.agora":
             teclar(TECLAS_PRONTAS["sp.play"])
         elif tipo == "sp.link":

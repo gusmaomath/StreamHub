@@ -16,6 +16,8 @@ button:disabled{opacity:.35;cursor:default}
 input[type=text],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
 textarea{resize:vertical;min-height:88px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* usando o mouse não fica contorno no que foi clicado; pelo teclado (Tab) ele volta */
+:where(body.mouse) :focus-visible:where(summary,button){outline:none}
 header{display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--pane);border-bottom:1px solid var(--line)}
 header strong{font-size:15px}
 header select{width:auto;min-width:150px}
@@ -163,6 +165,7 @@ const CATALOG = {
  'Windows':[['win.print','Capturar tela','camera'],['win.desktop','Mostrar área de trabalho','app'],['win.explorer','Explorador de arquivos','folder'],['win.tasks','Gerenciador de tarefas','list'],['win.calc','Calculadora','app'],['win.clipboard','Histórico de cópias','list'],['win.emoji','Painel de emojis','star'],['win.lock','Bloquear o PC','lock']],
  'Som por programa':[['som.mais','Aumentar som do programa','volume'],['som.menos','Baixar som do programa','quieter'],['som.mudo','Mutar o programa','muted']],
  'Spotify':[['sp.agora','Tocando agora (toca/pausa)','jogos:spotify-cor'],['spvol.mais','Volume + só do Spotify','volume'],['spvol.menos','Volume − só do Spotify','quieter'],['spvol.mudo','Mutar só o Spotify','muted'],['sp.link','Abrir playlist ou música','jogos:spotify-escuro']],
+ 'Discord':[['dc.mute','Mutar / desmutar','lucide:mic-off'],['dc.deafen','Ensurdecer (som e microfone)','lucide:headphone-off'],['dc.disconnect','Sair da chamada','lucide:phone-off'],['dc.streamer','Modo streamer','lucide:radio'],['dc.overlay','Mostrar / esconder overlay','lucide:layers'],['dc.abrir','Abrir o Discord','jogos:discord-cor'],['dc.canal','Ir para um canal','lucide:hash']],
  'Assistente (IA)':[['ia.voz','Falar com a IA','mic'],['ia.janela','Abrir o assistente','marcas-cores:claude'],['claude.explicar','Explicar o que selecionei','marcas-cores:claude'],['claude.traduzir','Traduzir o que selecionei','marcas-cores:claude'],['claude.corrigir','Corrigir meu texto','marcas-cores:claude'],['claude.resumir','Resumir o que selecionei','marcas-cores:claude'],['claude.perguntar','Meu próprio pedido','marcas-cores:claude'],['claude.abrir','Nova conversa','marcas-cores:claude']],
  'Mercado':[['mkt.selic','Taxa Selic','chart'],['mkt.ipca12','Inflação (IPCA 12 meses)','chart'],['mkt.ipca','Inflação do mês (IPCA)','chart'],['mkt.cdi','CDI','chart'],['mkt.dolar','Dólar','chart'],['mkt.euro','Euro','chart'],['mkt.btc','Bitcoin','chart'],['mkt.ibov','Ibovespa','chart'],['mkt.acao','Preço de uma ação','chart']],
  'Jogos e som':[['jogo','Jogo instalado','play'],['som','Tocar um som','volume']],
@@ -171,6 +174,9 @@ const CATALOG = {
 };
 const LIVE_TYPES = ['mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','mic.toggle','clock','date','timer','mon.cpu','mon.ram','mon.disk'];
 const CLOSED = 'Windows|Informações|Aparelho';
+// atalho que cada tecla do Discord envia; o mesmo precisa estar em Atalhos de teclado do Discord
+const DC_KEYS = {'dc.mute':'Ctrl+Shift+M', 'dc.deafen':'Ctrl+Shift+D', 'dc.disconnect':'F13', 'dc.streamer':'F14', 'dc.overlay':'F15'};
+const DC_NAMES = {'dc.mute':'Toggle Mute (Alternar silenciar)', 'dc.deafen':'Toggle Deafen (Alternar ensurdecer)', 'dc.disconnect':'Disconnect from Voice Channel (Desconectar do canal de voz)', 'dc.streamer':'Toggle Streamer Mode (Modo streamer)', 'dc.overlay':'Toggle Overlay (Alternar overlay)'};
 const INFO = {back:{name:'Voltar',icon:'back'}, pendente:{name:'Ainda não disponível',icon:'star'}};
 for (const [cat, list] of Object.entries(CATALOG)) for (const [id,name,icon] of list) INFO[id] = {cat,name,icon};
 
@@ -184,7 +190,7 @@ const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(
 
 // campos de aparência que podem virar o padrão das teclas novas (state.padrao)
 const LOOK = ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor'];
-const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value:'', name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...extra});
+const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || '', name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...extra});
 const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || v?.[1]));
 function restyle(list, look){
  for (const k of list) {
@@ -408,7 +414,10 @@ function valueField(k){
  const area = ph => `<textarea id="value" placeholder="${esc(ph)}">${v}</textarea>`;
  if (k.type.startsWith('ia.')) return '<p class="mut">Escolha a IA, a chave e o microfone em 💬 Assistente → ⚙. Aperte a tecla para falar e de novo para enviar.</p>';
  if (k.type.startsWith('claude.') && !['claude.abrir','claude.perguntar'].includes(k.type)) return '<p class="mut">Selecione um texto em qualquer programa e aperte a tecla. Ele vai para a IA configurada no Assistente; sem configuração, abre no claude.ai.</p>';
+ if (DC_KEYS[k.type]) return field('Atalho enviado ao Discord', input(DC_KEYS[k.type])) + '<div class="row"><button id="record">Gravar outro atalho</button></div>'
+  + `<p class="mut">No Discord: Configurações → Atalhos de teclado → Adicionar. Escolha <b>${DC_NAMES[k.type]}</b>, clique em gravar e aperte esta tecla no aparelho. ${['dc.mute','dc.deafen'].includes(k.type)?'Só é preciso se não funcionar com o Discord em segundo plano.':'Sem esse cadastro, a tecla não faz nada.'}</p>`;
  switch (k.type) {
+  case 'dc.canal': return field('Link do canal', input('https://discord.com/channels/…')) + '<p class="mut">No Discord, clique com o botão direito no canal → Copiar link. A tecla abre o canal; num canal de voz, você ainda clica para entrar.</p>';
   case 'mkt.acao': return field('Código da ação (ex.: PETR4, VALE3, AAPL)', input('PETR4'));
   case 'som.mais': case 'som.menos': case 'som.mudo': return `<label for="snd">Programa</label><select id="snd"></select><p class="mut">Aparecem os programas com som aberto agora.</p>`;
   case 'sp.link': return field('Link do Spotify', input('https://open.spotify.com/playlist/…'));
@@ -602,7 +611,7 @@ function renderLibrary(){
    d.open ? set.delete(cat) : set.add(cat); stored('fechados', [...set].join('|'));
   });
   for (const [id,name,icon] of hit) {
-   const b = document.createElement('button'); b.className='act'; b.draggable=true; b.innerHTML=svg(icon)+name;
+   const b = document.createElement('button'); b.className='act'; b.draggable=true; b.innerHTML=(icon.includes(':') ? `<img src="${iconUrl(icon,'#8b93a3')}" alt="" draggable="false" style="width:17px;height:17px;flex:none">` : svg(icon))+name;
    b.ondragstart = e => { drag={type:id}; e.dataTransfer.setData('text','a'); };
    b.onclick = () => {
     if (sel===null) return toast('Escolha uma tecla primeiro');
@@ -797,6 +806,8 @@ $('#bright').oninput = e => change(() => { state.brilho = +e.target.value; }, 'b
 $('#undo').onclick = () => travel(past,future);
 $('#redo').onclick = () => travel(future,past);
 addEventListener('pointerdown', e => { if (!$('#menu').contains(e.target)) $('#menu').hidden = true; });
+addEventListener('pointerdown', () => document.body.classList.add('mouse'), true);
+addEventListener('keydown', e => { if (e.key==='Tab') document.body.classList.remove('mouse'); }, true);
 addEventListener('dragend', () => { drag=null; document.querySelectorAll('.over').forEach(e=>e.classList.remove('over')); });
 addEventListener('keydown', e => {
  if (document.querySelector('dialog')) return;
