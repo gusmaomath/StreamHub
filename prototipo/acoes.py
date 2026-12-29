@@ -13,6 +13,7 @@ from ctypes import wintypes as W
 from pathlib import Path
 
 import claude_tecla
+import discord_rpc
 import extras
 import ia
 import metricas
@@ -176,6 +177,9 @@ def executar(tecla):
             if not achado:
                 raise ValueError("cole o link de um canal do Discord")
             iniciar(f"discord://-/channels/{achado[1]}/{achado[2]}")
+        elif tipo in ("dc.mute", "dc.deafen", "dc.disconnect") and discord_rpc.autorizado():
+            if not SIMULAR:
+                discord_rpc.agir(tipo)
         elif tipo.startswith("dc."):
             atalho(valor)
         elif tipo == "sp.agora":

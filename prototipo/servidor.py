@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 import acoes
 import atualizacao
+import discord_rpc
 import extras
 import ia
 import icones
@@ -210,6 +211,8 @@ def valor_da_tecla(tecla, indice):
         return logi.valor(tecla.get("value", ""))
     if tecla["type"].startswith(("som.", "spvol.")):
         return acoes.valor_de_som(tecla["type"], tecla.get("value", ""))
+    if tecla["type"].startswith("dc."):
+        return discord_rpc.valor(tecla["type"])
     if tecla["type"] != "timer":
         return acoes.valor_vivo(tecla["type"])
     c = cronometros.get(chave(indice))
@@ -474,7 +477,7 @@ def cuidar_do_aparelho():
                 bordas = {i: piscando[chave(i)][0] for i in range(len(enviadas))
                           if chave(i) in piscando and piscando[chave(i)][1] > agora}
                 for i, v in valores.items():
-                    if v[0] == "MUDO":
+                    if v[0] in ("MUDO", "SURDO"):
                         bordas.setdefault(i, "#ff3b4e")
                 nova_marca = (app["versao"], app["perfil"], tuple(app["caminho"]), str(valores), str(bordas), getattr(plugin_mudou, "contador", 0))
                 novo_brilho = app["estado"]["brilho"]
@@ -577,6 +580,8 @@ class Pagina(BaseHTTPRequestHandler):
             return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
             return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
+        if url.path == "/discord":
+            return self.json(discord_rpc.situacao())
         if url.path == "/ia/config":
             return self.json(ia.publica())
         if url.path == "/ia/evento":
@@ -666,6 +671,19 @@ class Pagina(BaseHTTPRequestHandler):
             corpo = json.loads(self.rfile.read(tamanho))
             if self.path.startswith("/ia/"):
                 return self.assistente(corpo)  # fora da trava: a resposta pode demorar
+            if self.path.startswith("/discord/"):
+                try:
+                    if self.path == "/discord/esquecer":
+                        discord_rpc.esquecer()
+                    elif self.path == "/discord/conectar":
+                        if corpo.get("id") or corpo.get("segredo"):
+                            discord_rpc.configurar(corpo)
+                        discord_rpc.autorizar()
+                    else:
+                        return self.responder(404)
+                except (ValueError, OSError) as erro:
+                    return self.json({"erro": str(erro)})
+                return self.json({})
             if self.path == "/atualizar":  # baixa fora da trava e entrega ao instalador
                 try:
                     instalador = atualizacao.baixar()
@@ -829,6 +847,7 @@ class Servidor(ThreadingHTTPServer):
 def iniciar():
     """Carrega o perfil, ocupa a porta e liga as threads. Falta só serve_forever()."""
     ia.pasta = DADOS
+    discord_rpc.pasta = DADOS
     app["estado"] = carregar()
     usar_modelo(ultimo_modelo())
     servidor = Servidor(("127.0.0.1", PORTA), Pagina)

@@ -13,7 +13,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
 button:hover:not(:disabled){background:var(--hover)}
 button:disabled{opacity:.35;cursor:default}
-input[type=text],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+input[type=text],input[type=password],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
 textarea{resize:vertical;min-height:88px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* usando o mouse não fica contorno no que foi clicado; pelo teclado (Tab) ele volta */
@@ -430,6 +430,7 @@ function valueField(k){
  if (k.type.startsWith('ia.')) return '<p class="mut">Escolha a IA, a chave e o microfone em 💬 Assistente → ⚙. Aperte a tecla para falar e de novo para enviar.</p>';
  if (k.type.startsWith('claude.') && !['claude.abrir','claude.perguntar'].includes(k.type)) return '<p class="mut">Selecione um texto em qualquer programa e aperte a tecla. Ele vai para a IA configurada no Assistente; sem configuração, abre no claude.ai.</p>';
  if (DC_KEYS[k.type]) return field('Atalho enviado ao Discord', input(DC_KEYS[k.type])) + '<div class="row"><button id="record">Gravar outro atalho</button></div>'
+  + (['dc.mute','dc.deafen','dc.disconnect'].includes(k.type)?'<p class="mut"><b>Para funcionar em segundo plano, conecte em Ajustes → Discord.</b> Conectado, o atalho acima não é usado.</p>':'')
   + `<p class="mut">No Discord: Configurações → Atalhos de teclado → Adicionar. Escolha <b>${DC_NAMES[k.type]}</b>, clique em gravar e aperte esta tecla no aparelho. <b>Sem esse cadastro a tecla não funciona com o Discord em segundo plano</b>: os atalhos de fábrica dele só valem com a janela do Discord na frente.</p>`;
  switch (k.type) {
   case 'mon.cpu.temp': return '<p class="mut">O Windows não deixa um programa comum ler este sensor. Abra o LibreHardwareMonitor (gratuito) como administrador e ligue Options → Remote Web Server → Run, na porta 8085. A tecla passa a mostrar sozinha.</p>';
@@ -686,9 +687,10 @@ function connect(){
   if (m.aviso) toast(m.aviso);
   else if (m.valores) {
    if (JSON.stringify(m.valores)===JSON.stringify(values)) return;
+   const before = values;
    values = m.valores;
    // troca só o conteúdo, para não atrapalhar cliques
-   Object.entries(values).forEach(([i,v]) => { const el=$('#device').children[i], k=keys()[i]; if (el && k) { el.innerHTML = face(k,i); el.classList.toggle('titled', shown(k,v)); } });
+   Object.keys({...before, ...values}).forEach(i => { const v=values[i], el=$('#device').children[i], k=keys()[i]; if (el && k) { el.innerHTML = face(k,i); el.classList.toggle('titled', shown(k,v)); } });
   }
   else if (m.nav) {
    if (m.nav.perfil===profile && String(m.nav.caminho)===String(path)) return;
@@ -749,12 +751,31 @@ setTimeout(checkUpdate, 4000);
 setInterval(checkUpdate, 3600000);
 addEventListener('focus', () => checkUpdate());
 $('#assist').onclick = () => send('/ia/abrir', {}).catch(() => toast('Não consegui abrir o assistente'));
+async function bindDiscord(){
+ const status = $('#dcst');
+ $('#dcgo').onclick = async () => {
+  const r = await send('/discord/conectar', {id:$('#dcid').value.trim(), segredo:$('#dcsec').value.trim()});
+  if (r.erro) status.textContent = r.erro; else { $('#dcsec').value = ''; status.textContent = 'Aceite o pedido na janela do Discord…'; }
+ };
+ $('#dcoff').onclick = async () => { await send('/discord/esquecer', {}); $('#dcid').value = ''; };
+ while (status.isConnected) {
+  const d = await fetch('/discord').then(r => r.json()).catch(() => null);
+  if (d && status.isConnected) {
+   const id = $('#dcid');
+   if (!id.value && document.activeElement!==id) id.value = d.id;
+   $('#dcsec').placeholder = d.tem_segredo ? 'guardado (cole outro para trocar)' : '';
+   status.textContent = d.ligando ? 'Aceite o pedido na janela do Discord…'
+    : d.ligado ? '✔ Conectado ao Discord' : d.erro ? d.erro : d.autorizado ? 'Autorizado; esperando o Discord' : 'Não conectado';
+  }
+  await new Promise(r => setTimeout(r, 1500));
+ }
+}
 $('#settings').onclick = async () => {
  const [a, windows] = await Promise.all(['/ajustes','/janelas'].map(u => fetch(u).then(r => r.json())));
  const p = state.perfis[profile], apps = [...new Set([...windows, p.app].filter(Boolean))];
  const options = (list, chosen) => list.map(([v,n]) => `<option value="${esc2(v)}"${String(v)===String(chosen)?' selected':''}>${esc2(n)}</option>`).join('');
  const pad = {titPos:'', icoTam:100, color:'#181b22', iconColor:'#ffffff', ...state.padrao};
- const tabs = [['geral','Geral'], ['teclas','Teclas'], ['versao','Atualizações'], ['copia','Cópia']];
+ const tabs = [['geral','Geral'], ['teclas','Teclas'], ['discord','Discord'], ['versao','Atualizações'], ['copia','Cópia']];
  const check = (id, on, text) => `<label><input type="checkbox" id="${id}"${on?' checked':''}> ${text}</label>`;
  const panes = {
  geral: `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
@@ -775,6 +796,15 @@ $('#settings').onclick = async () => {
   <div><label for="ptint">Cor do ícone</label><input type="color" id="ptint" value="${pad.iconColor}"></div></div>
   ${check('pall', false, 'Aplicar também às teclas que já existem')}
   ${check('sflash', state.destaque, 'Mostrar borda branca no aparelho ao apertar uma tecla')}`,
+ discord: `<p class="mut">Faz mudo, ensurdecer e sair da chamada funcionarem com o Discord em segundo plano, e a tecla mostra o estado.</p>
+  <ol class="mut" style="padding-left:18px"><li>Abra <b>discord.com/developers/applications</b> com a mesma conta e clique em <b>New Application</b>.</li>
+  <li>Em <b>OAuth2</b>, adicione o Redirect <b>http://localhost</b> e salve.</li>
+  <li>Ainda em OAuth2, copie o <b>Client ID</b> e gere o <b>Client Secret</b> (Reset Secret).</li>
+  <li>Cole aqui, clique em Conectar e aceite a janela que o Discord abrir.</li></ol>
+  <label for="dcid">Client ID (Application ID)</label><input type="text" id="dcid" autocomplete="off">
+  <label for="dcsec">Client Secret</label><input type="password" id="dcsec" autocomplete="new-password">
+  <p id="dcst" class="mut" role="status"></p>
+  <div class="row" style="justify-content:flex-start"><button type="button" id="dcgo">Conectar</button><button type="button" id="dcoff">Esquecer os códigos</button></div>`,
  versao: `<p style="margin-top:8px">Versão instalada: <b>${esc2(programVersion||'?')}</b></p>
   ${check('sauto', state.autoatualizar!==false, 'Atualizar automaticamente')}
   <p class="mut">Ligada, a versão nova é baixada e instalada ao abrir o programa ou com a janela fechada. Desligada, você só é avisado.</p>
@@ -790,6 +820,7 @@ $('#settings').onclick = async () => {
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x===b));
   document.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane!==b.dataset.tab);
  });
+ bindDiscord();
  picked.flash = !!state.destaque; picked.auto = state.autoatualizar!==false;
  $('#sflash').onchange = e => picked.flash = e.target.checked;
  $('#sauto').onchange = e => picked.auto = e.target.checked;
@@ -844,7 +875,7 @@ addEventListener('dragend', () => { drag=null; document.querySelectorAll('.over'
 addEventListener('keydown', e => {
  if (document.querySelector('dialog')) return;
  if (e.key==='Escape') $('#menu').hidden = true;
- if (e.target.matches('input[type=text],textarea')) return;
+ if (e.target.matches('input[type=text],input[type=password],textarea')) return;
  const c = (e.ctrlKey||e.metaKey) && e.key.toLowerCase();
  if (c==='z') { e.preventDefault(); travel(past,future); }
  else if (c==='y') { e.preventDefault(); travel(future,past); }
