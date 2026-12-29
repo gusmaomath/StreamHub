@@ -105,7 +105,7 @@ def _em_segundo_plano(pedido, buscar, validade):
 
 
 def variacao(p):
-    return f"{'▲' if p >= 0 else '▼'}{numero(abs(p), 1)}%"
+    return f"{'▲' if p >= 0 else '▼'}{numero(abs(p))}%"
 
 
 def valor(tipo, escolha="", formato=""):
