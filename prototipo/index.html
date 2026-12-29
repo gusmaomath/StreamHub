@@ -831,7 +831,7 @@ $('#settings').onclick = async () => {
   <div class="row" style="justify-content:flex-start"><button type="button" id="dcgo">Conectar</button><button type="button" id="dcoff">Esquecer os códigos</button></div>`,
  sensor: `<label><input type="checkbox" id="tpon" disabled> Ler a temperatura do processador sem outro programa</label>
   <p class="mut" id="tpst">…</p>
-  <p class="mut">Ao ligar, o Windows pede permissão de administrador. São baixados do GitHub do autor o driver PawnIO (se ainda não houver) e o módulo de leitura, e um leitor pequeno passa a iniciar com o Windows. Só para AMD Ryzen. Alguns anticheats podem implicar com o PawnIO; para tirar o driver, desinstale o PawnIO nos Aplicativos do Windows.</p>`,
+  <p class="mut">Ao marcar, você concorda em instalar o <b>PawnIO</b>, um driver de outro autor (namazso, pawnio.eu), se ainda não houver. Ele é baixado do GitHub do autor junto com o módulo de leitura e instalado sem janela própria; o Windows pede permissão de administrador e um leitor pequeno passa a iniciar com o Windows. Se o Windows pedir para reiniciar, a leitura começa depois. Só para AMD Ryzen. Alguns anticheats podem implicar com o PawnIO; para tirar o driver, desinstale o PawnIO nos Aplicativos do Windows.</p>`,
  versao: `<p style="margin-top:8px">Versão instalada: <b>${esc2(programVersion||'?')}</b></p>
   ${check('sauto', state.autoatualizar!==false, 'Atualizar automaticamente')}
   <p class="mut">Ligada, a versão nova é baixada e instalada ao abrir o programa ou com a janela fechada. Desligada, você só é avisado.</p>

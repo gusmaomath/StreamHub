@@ -190,7 +190,7 @@ static class StreamHubTemp
             if (instaladorPawnIO == null) throw new IOException("falta o instalador do PawnIO");
             string copia = Path.Combine(Destino, "PawnIO_setup.exe");
             CopiarConferido(instaladorPawnIO, copia, HashPawnIO);
-            Rodar(copia, "");  // com janela própria: quem aceita é a pessoa
+            Rodar(copia, "-install -silent");  // sem janela: o aviso e o aceite são na tela do Stream Hub
             File.Delete(copia);
             if (!File.Exists(Biblioteca)) return 3;  // desistiu de instalar o driver
         }
