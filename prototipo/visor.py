@@ -15,7 +15,7 @@ _fontes = {}
 
 
 def cuida(tipo):
-    return tipo in ("clock", "date", "logi.bat") or tipo.startswith(("mon.", "mkt."))
+    return tipo in ("clock", "date", "logi.bat", "clima", "ping", "pomodoro") or tipo.startswith(("mon.", "mkt.", "audio."))
 
 
 def _fonte(tamanho, grossa=True):
@@ -90,6 +90,57 @@ class _Tela:
             pontos = [(cx + 3, meio - h), (cx - 7, meio + 2), (cx - 1, meio + 2),
                       (cx - 3, meio + h), (cx + 7, meio - 2), (cx + 1, meio - 2)]
             self.d.polygon([(x * 2, y * 2) for x, y in pontos], fill="white", outline="black", width=2)
+
+    def linhas(self, pontos, cor, grossura=4):
+        self.d.line([(x * 2, y * 2) for x, y in pontos], fill=cor, width=grossura * 2, joint="curve")
+
+    def circulo(self, x, y, raio, **como):
+        self.d.ellipse([(x - raio) * 2, (y - raio) * 2, (x + raio) * 2, (y + raio) * 2], **como)
+
+    def simbolo(self, nome, x, y, cor):
+        """Desenhos de som e de tempo, centrados em (x, y), com uns 40 de largura."""
+        if nome == "fone":
+            self.d.arc([(x - 18) * 2, (y - 17) * 2, (x + 18) * 2, (y + 19) * 2], 180, 360, fill=cor, width=9)
+            self.caixa(x - 20, y - 1, x - 10, y + 17, 4, fill=cor)
+            self.caixa(x + 10, y - 1, x + 20, y + 17, 4, fill=cor)
+        elif nome == "caixa":
+            self.d.polygon([(p * 2, q * 2) for p, q in ((x - 18, y - 7), (x - 9, y - 7), (x + 2, y - 18),
+                                                        (x + 2, y + 18), (x - 9, y + 7), (x - 18, y + 7))], fill=cor)
+            for raio in (10, 17):
+                self.d.arc([(x + 2 - raio) * 2, (y - raio) * 2, (x + 2 + raio) * 2, (y + raio) * 2], -50, 50,
+                           fill=cor, width=7)
+        elif nome == "mic":
+            self.caixa(x - 8, y - 20, x + 8, y + 5, 8, fill=cor)
+            self.d.arc([(x - 15) * 2, (y - 14) * 2, (x + 15) * 2, (y + 13) * 2], 0, 180, fill=cor, width=7)
+            self.linhas([(x, y + 13), (x, y + 20)], cor, 3)
+        elif nome in ("sol", "parcial"):
+            cx, cy, r = (x, y, 9) if nome == "sol" else (x + 7, y - 8, 7)
+            self.circulo(cx, cy, r, fill=AMARELO)
+            for dx, dy in ((0, -1), (.7, -.7), (1, 0), (.7, .7), (0, 1), (-.7, .7), (-1, 0), (-.7, -.7)):
+                self.linhas([(cx + dx * (r + 3), cy + dy * (r + 3)), (cx + dx * (r + 8), cy + dy * (r + 8))],
+                            AMARELO, 3)
+            if nome == "parcial":
+                self._nuvem(x - 3, y + 6, cor)
+        elif nome == "lua":
+            self.d.chord([(x - 17) * 2, (y - 17) * 2, (x + 17) * 2, (y + 17) * 2], 40, 270, fill="#dfe6f5")
+        else:
+            self._nuvem(x, y - (5 if nome != "nuvem" else 0), cor)
+            if nome == "chuva":
+                for dx in (-10, 0, 10):
+                    self.linhas([(x + dx + 2, y + 11), (x + dx - 2, y + 19)], AZUL, 3)
+            elif nome == "neve":
+                for dx in (-10, 0, 10):
+                    self.circulo(x + dx, y + 15, 3, fill="white")
+            elif nome == "raio":
+                self.d.polygon([(p * 2, q * 2) for p, q in ((x + 3, y + 3), (x - 7, y + 15), (x, y + 15),
+                                                            (x - 4, y + 23), (x + 8, y + 10), (x + 1, y + 10))],
+                               fill=AMARELO)
+
+    def _nuvem(self, x, y, cor):
+        self.circulo(x - 8, y + 2, 9, fill=cor)
+        self.circulo(x + 3, y - 4, 12, fill=cor)
+        self.circulo(x + 13, y + 3, 8, fill=cor)
+        self.caixa(x - 17, y + 1, x + 21, y + 11, 5, fill=cor)
 
     def pronta(self):
         return self.img.resize((100, 100), Image.LANCZOS)
@@ -214,6 +265,50 @@ def _mercado(t, tecla, cor, vivo):
         t.variacao(80, variou, cor)
 
 
+def _audio(t, tecla, cor, vivo):
+    rotulo = "" if tecla.get("titPos") == "oculto" else (tecla.get("title") or "").strip() or vivo[0]
+    t.simbolo(vivo[1], 50, 38 if rotulo else 50, cor)
+    if rotulo:
+        t.texto(50, 81, rotulo, 15, tecla.get("titCor") or "white")
+
+
+def _clima(t, tecla, cor, vivo):
+    nome, desenho, chuva = (vivo[1].split("\n") + ["", ""])[:3]
+    if tecla.get("titPos") != "oculto":
+        nome = (tecla.get("title") or "").strip() or nome
+    else:
+        nome = ""
+    t.simbolo(desenho or "nuvem", 28, 28, "#d5dbe6")
+    t.texto(73, 28, vivo[0], 27, cor, 46)
+    t.texto(50, 62 if chuva else 70, nome, 15, tecla.get("titCor") or "#c4cad4")
+    if chuva:
+        t.d.polygon([(64, 158), (73, 174), (55, 174)], fill=AZUL)
+        t.circulo(32, 87.5, 4.5, fill=AZUL)
+        t.texto(58, 85, chuva, 15, "white", 44)
+
+
+def _ping(t, tecla, cor, rotulo, vivo):
+    numero, unidade = _separar(vivo[0])
+    if unidade == "ms":
+        n = int(numero)
+        t.medida(42 if rotulo else 50, numero, unidade, 36, VERDE if n < 60 else AMARELO if n < 120 else VERMELHO)
+    else:
+        t.texto(50, 42 if rotulo else 50, vivo[0], 24, VERMELHO if vivo[0] == "sem rede" else cor)
+    if rotulo:
+        t.texto(50, 76, rotulo, 14, tecla.get("titCor") or "#c4cad4")
+
+
+def _pomodoro(t, tecla, cor, vivo):
+    fase, fracao, alerta = (vivo[1].split("\n") + ["0", ""])[:3]
+    nivel = VERDE if fase == "pausa" else AMARELO if fase == "pausado" else VERMELHO
+    if alerta and int(time.time() * 2) % 2:
+        t.d.rectangle([0, 0, 200, 200], fill=VERDE)
+    t.anel(float(fracao or 0), nivel)
+    t.texto(50, 47, vivo[0], 25, cor, 58)
+    if tecla.get("titPos") != "oculto":
+        t.texto(50, 85, (tecla.get("title") or "").strip() or fase, 13, tecla.get("titCor") or "white", 50)
+
+
 def desenhar(tecla, vivo, base, fracao=None):
     """`base` é o fundo já pintado; `fracao` (0 a 1) enche a barra ou o anel."""
     t = _Tela(base)
@@ -226,6 +321,14 @@ def desenhar(tecla, vivo, base, fracao=None):
         _data(t, tecla, cor, proprio)
     elif tecla["type"].startswith("mkt."):
         _mercado(t, tecla, cor, vivo)
+    elif tecla["type"].startswith("audio."):
+        _audio(t, tecla, cor, vivo)
+    elif tecla["type"] == "clima":
+        _clima(t, tecla, cor, vivo)
+    elif tecla["type"] == "ping":
+        _ping(t, tecla, cor, rotulo, vivo)
+    elif tecla["type"] == "pomodoro":
+        _pomodoro(t, tecla, cor, vivo)
     elif tecla["type"] == "logi.bat":
         _bateria(t, tecla, cor, rotulo, vivo)
     else:

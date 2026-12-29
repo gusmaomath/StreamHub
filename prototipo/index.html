@@ -162,19 +162,19 @@ const TINTS = ['#ffffff','#6e8bff','#3ecf8e','#ff5d6c','#c792ff','#ffb347','#4fd
 const CATALOG = {
  'Geral':[['open','Abrir programa','app'],['path','Abrir pasta ou arquivo','folder'],['url','Abrir site','globe'],['folder','Pasta de teclas','folder'],['multi','Várias ações em sequência','list']],
  'Teclado e texto':[['hotkey','Atalho de teclado','keyboard'],['text','Digitar um texto','text']],
- 'Mídia e som':[['mic.toggle','Ativar / desativar microfone','mic'],['sp.play','Tocar / pausar','play'],['sp.next','Próxima faixa','next'],['sp.prev','Faixa anterior','prev'],['vol.up','Aumentar volume','volume'],['vol.down','Baixar volume','quieter'],['vol.mute','Mudo do PC','muted']],
+ 'Mídia e som':[['mic.toggle','Ativar / desativar microfone','mic'],['sp.play','Tocar / pausar','play'],['sp.next','Próxima faixa','next'],['sp.prev','Faixa anterior','prev'],['vol.up','Aumentar volume','volume'],['vol.down','Baixar volume','quieter'],['vol.mute','Mudo do PC','muted'],['audio.saida','Trocar saída de som','volume'],['audio.mic','Trocar microfone','mic']],
  'Windows':[['win.print','Capturar tela','camera'],['win.desktop','Mostrar área de trabalho','app'],['win.explorer','Explorador de arquivos','folder'],['win.tasks','Gerenciador de tarefas','list'],['win.calc','Calculadora','app'],['win.clipboard','Histórico de cópias','list'],['win.emoji','Painel de emojis','star'],['win.lock','Bloquear o PC','lock']],
  'Som por programa':[['som.mais','Aumentar som do programa','volume'],['som.menos','Baixar som do programa','quieter'],['som.mudo','Mutar o programa','muted']],
  'Spotify':[['sp.agora','Tocando agora (toca/pausa)','jogos:spotify-cor'],['spvol.mais','Volume + só do Spotify','volume'],['spvol.menos','Volume − só do Spotify','quieter'],['spvol.mudo','Mutar só o Spotify','muted'],['sp.link','Abrir playlist ou música','jogos:spotify-escuro']],
  'Discord':[['dc.mute','Mutar / desmutar','lucide:mic-off'],['dc.deafen','Ensurdecer (som e microfone)','lucide:headphone-off'],['dc.disconnect','Sair da chamada','lucide:phone-off'],['dc.streamer','Modo streamer','lucide:radio'],['dc.overlay','Mostrar / esconder overlay','lucide:layers'],['dc.abrir','Abrir o Discord','jogos:discord-cor'],['dc.canal','Ir para um canal','lucide:hash']],
  'Assistente (IA)':[['ia.voz','Falar com a IA','mic'],['ia.janela','Abrir o assistente','marcas-cores:claude'],['claude.explicar','Explicar o que selecionei','marcas-cores:claude'],['claude.traduzir','Traduzir o que selecionei','marcas-cores:claude'],['claude.corrigir','Corrigir meu texto','marcas-cores:claude'],['claude.resumir','Resumir o que selecionei','marcas-cores:claude'],['claude.perguntar','Meu próprio pedido','marcas-cores:claude'],['claude.abrir','Nova conversa','marcas-cores:claude']],
  'Mercado':[['mkt.dolar','Dólar','chart'],['mkt.euro','Euro','chart'],['mkt.libra','Libra','chart'],['mkt.peso','Peso argentino','chart'],['mkt.btc','Bitcoin','chart'],['mkt.eth','Ethereum','chart'],['mkt.sol','Solana','chart'],['mkt.xrp','XRP','chart'],['mkt.bnb','BNB','chart'],['mkt.doge','Dogecoin','chart'],['mkt.ibov','Ibovespa','chart'],['mkt.ifix','IFIX (fundos imobiliários)','chart'],['mkt.acao','Ação brasileira','chart'],['mkt.sp500','S&P 500 (EUA)','chart'],['mkt.nasdaq','Nasdaq (EUA)','chart'],['mkt.dow','Dow Jones (EUA)','chart'],['mkt.vix','VIX (índice do medo)','chart'],['mkt.acaous','Ação americana','chart'],['mkt.ouro','Ouro','chart'],['mkt.prata','Prata','chart'],['mkt.petroleo','Petróleo Brent','chart'],['mkt.selic','Taxa Selic','chart'],['mkt.cdi','CDI','chart'],['mkt.ipca','Inflação do mês (IPCA)','chart'],['mkt.ipca12','Inflação (IPCA 12 meses)','chart'],['mkt.igpm','IGP-M do mês','chart'],['mkt.poupanca','Rendimento da poupança','chart']],
- 'Jogos e som':[['jogo','Jogo instalado','play'],['som','Tocar um som','volume']],
+ 'Jogos e som':[['jogo','Jogo instalado','play'],['clipe','Salvar clipe (últimos segundos)','camera'],['som','Tocar um som','volume']],
  'Desempenho':[['mon.cpu','Uso do processador','cpu'],['mon.cpu.clock','Frequência do processador','cpu'],['mon.cpu.temp','Temperatura do processador','cpu'],['mon.gpu.temp','Temperatura da placa de vídeo','cpu'],['mon.gpu.uso','Uso da placa de vídeo','cpu'],['mon.gpu.vram','Memória de vídeo em uso','cpu'],['mon.gpu.clock','Frequência da placa de vídeo','cpu'],['mon.gpu.memclock','Frequência da memória de vídeo','cpu'],['mon.gpu.watts','Consumo da placa de vídeo','sun'],['mon.gpu.fan','Ventoinha da placa de vídeo','cpu'],['mon.ram','Uso da memória (%)','list'],['mon.ram.gb','Memória em uso (GB)','list'],['mon.ram.mhz','Frequência da memória','list'],['mon.rede.baixar','Rede: download','chart'],['mon.rede.enviar','Rede: upload','chart'],['mon.disco.ativo','Disco: atividade','chart'],['mon.disco.ler','Disco: leitura','chart'],['mon.disco.gravar','Disco: gravação','chart'],['mon.disco.temp','Temperatura do SSD','cpu'],['mon.disk','Espaço livre no disco','folder'],['mon.sys.processos','Processos abertos','list'],['mon.sys.threads','Threads','list'],['mon.sys.ligado','Tempo com o PC ligado','clock']],
- 'Informações':[['clock','Relógio','clock'],['date','Data','clock'],['timer','Cronômetro regressivo','clock'],['logi.bat','Bateria Logitech','bat']],
+ 'Informações':[['clock','Relógio','clock'],['date','Data','clock'],['timer','Cronômetro regressivo','clock'],['pomodoro','Pomodoro','clock'],['clima','Clima','globe'],['ping','Ping da internet','globe'],['logi.bat','Bateria Logitech','bat']],
  'Aparelho':[['deck.mais','Aumentar brilho','sun'],['deck.menos','Diminuir brilho','sun']]
 };
-const LIVE_TYPES = ['mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','clock','date','timer','mon.cpu','mon.ram','mon.disk','mon.cpu.clock','mon.cpu.temp','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.clock','mon.gpu.memclock','mon.gpu.watts','mon.gpu.fan','mon.ram.gb','mon.ram.mhz','mon.rede.baixar','mon.rede.enviar','mon.disco.ativo','mon.disco.ler','mon.disco.gravar','mon.disco.temp','mon.sys.processos','mon.sys.threads','mon.sys.ligado'];
+const LIVE_TYPES = ['audio.saida','audio.mic','clima','ping','pomodoro','mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','clock','date','timer','mon.cpu','mon.ram','mon.disk','mon.cpu.clock','mon.cpu.temp','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.clock','mon.gpu.memclock','mon.gpu.watts','mon.gpu.fan','mon.ram.gb','mon.ram.mhz','mon.rede.baixar','mon.rede.enviar','mon.disco.ativo','mon.disco.ler','mon.disco.gravar','mon.disco.temp','mon.sys.processos','mon.sys.threads','mon.sys.ligado'];
 LIVE_TYPES.push(...CATALOG['Mercado'].map(a => a[0]).filter(id => !LIVE_TYPES.includes(id)));
 const CLOSED = 'Windows|Informações|Aparelho';
 // atalho que cada tecla do Discord envia; o mesmo precisa estar em Atalhos de teclado do Discord
@@ -193,7 +193,7 @@ const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(
 
 // campos de aparência que podem virar o padrão das teclas novas (state.padrao)
 const LOOK = ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor'];
-const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || (type==='mkt.acaous' ? 'AAPL' : ''), name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
+const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || (({'mkt.acaous':'AAPL', clipe:'Alt+F10', pomodoro:'25/5', ping:'1.1.1.1'})[type] || ''), name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
 // formatos das teclas desenhadas (visor.py); o primeiro é o de fábrica
 const FORMATOS = {
  clock:[['','24 horas (14:30)'],['seg','Com segundos'],['12','12 horas (2:30 PM)'],['dia','Hora e data']],
@@ -204,7 +204,7 @@ const MEDIDOR = [['','Número e barra'],['anel','Anel colorido'],['numero','Só 
 const COM_MEDIDA = ['mon.cpu','mon.cpu.temp','mon.ram','mon.ram.gb','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.fan','mon.disco.ativo','mon.disco.temp'];
 const formatosDe = type => FORMATOS[type] || (COM_MEDIDA.includes(type) ? MEDIDOR : null);
 const desenhada = type => type==='clock' || type==='date' || precisaLegenda(type);
-const precisaLegenda = type => type.startsWith('mon.') || type.startsWith('mkt.') || type==='logi.bat';
+const precisaLegenda = type => type.startsWith('mon.') || type.startsWith('mkt.') || type.startsWith('audio.') || ['logi.bat','clima','ping','pomodoro'].includes(type);
 const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || v?.[1]));
 function restyle(list, look){
  for (const k of list) {
@@ -400,7 +400,7 @@ async function remove(){
 }
 function openMenu(x, y, i){
  const m = $('#menu'), k = keys()[i];
- const items = [['Copiar (Ctrl+C)', k && (()=>copy(i))], ['Colar (Ctrl+V)', clipboard && (()=>paste(i))], ['Duplicar', k && (()=>duplicate(i))], ['Limpar (Delete)', k && remove]];
+ const items = [...(k?.keys ? [['Exportar esta pasta', () => exportPart(i)]] : []), ['Copiar (Ctrl+C)', k && (()=>copy(i))], ['Colar (Ctrl+V)', clipboard && (()=>paste(i))], ['Duplicar', k && (()=>duplicate(i))], ['Limpar (Delete)', k && remove]];
  m.innerHTML = '';
  for (const [label, fn] of items) {
   const b = document.createElement('button'); b.textContent = label; b.disabled = !fn;
@@ -410,6 +410,24 @@ function openMenu(x, y, i){
  m.style.left = Math.min(x, innerWidth-m.offsetWidth-8)+'px'; m.style.top = Math.min(y, innerHeight-m.offsetHeight-8)+'px';
 }
 
+// ---------- passar perfil ou pasta para outra pessoa ----------
+async function exportPart(key){
+ await saved();
+ const r = await send('/parte/exportar', {tecla:key}).catch(() => null);
+ if (!r) return toast('Não consegui exportar');
+ await ask('Arquivo criado', {text:`${r.arquivo}\n\nAntes de enviar a alguém: ele leva os caminhos, links e textos gravados nas teclas. Teclas de plugin ficam de fora.`, ok:'Entendi'});
+}
+async function importPart(file){
+ if (file.size > 4000000) return toast('Arquivo grande demais');
+ const dados = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = no; r.readAsDataURL(file); });
+ await saved();
+ const info = await send('/parte/importar', {dados});
+ if (info.erro) return toast(info.erro);
+ const lista = info.acoes.length ? `<p class="mut"><b>Ao apertar, estas teclas fazem o seguinte. Só importe se confiar em quem mandou.</b></p><ul class="mut" style="max-height:220px;overflow:auto;word-break:break-all;padding-left:18px">${info.acoes.map(x => `<li>${esc2(x)}</li>`).join('')}</ul>` : '';
+ if (!await ask(`Importar ${info.tipo} "${info.nome}"?`, {text:`${info.teclas} teclas.`, body:lista, ok:'Importar', danger:!!info.acoes.length})) return;
+ const r = await send('/parte/importar', {dados, confirmar:true});
+ toast(r.erro || r.feito);
+}
 function renderCrumbs(){
  const nav = $('#crumbs'); nav.innerHTML='';
  let k = state.perfis[profile].keys;
@@ -438,6 +456,11 @@ function valueField(k){
   case 'mkt.acao': return field('Código da ação (ex.: PETR4, VALE3, MXRF11)', input('PETR4'));
   case 'mkt.acaous': return field('Código nos EUA (ex.: AAPL, NVDA, TSLA, MSFT)', input('AAPL'));
   case 'som.mais': case 'som.menos': case 'som.mudo': return `<label for="snd">Programa</label><select id="snd"></select><p class="mut">Aparecem os programas com som aberto agora.</p>`;
+  case 'audio.saida': case 'audio.mic': return `<label for="aud1">Primeiro aparelho</label><select id="aud1"></select><label for="aud2">Segundo aparelho</label><select id="aud2"></select><p class="mut">Cada toque passa para o outro. A tecla mostra qual está em uso.</p>`;
+  case 'clima': return field('Cidade', input('São Paulo')) + '<p class="mut">Temperatura agora e chance de chuva hoje, do Open-Meteo. Só o nome da cidade é enviado.</p>';
+  case 'ping': return field('Endereço medido', input('1.1.1.1')) + '<p class="mut">Verde até 59 ms, amarelo até 119 ms, vermelho acima. Pode ser o endereço de um servidor de jogo.</p>';
+  case 'pomodoro': return field('Minutos de foco / pausa', input('25/5')) + '<p class="mut">Toque inicia e pausa. Dois toques seguidos zeram. A tecla pisca quando a pausa começa.</p>';
+  case 'clipe': return field('Atalho que salva o clipe', input('Alt+F10')) + '<div class="row"><button id="record">Gravar atalho</button></div><p class="mut"><b>NVIDIA:</b> Alt+F10, com a Repetição instantânea ligada no app da NVIDIA. <b>Windows:</b> Win+Alt+G, com a gravação em segundo plano ligada em Configurações → Jogos → Capturas.</p>';
   case 'sp.link': return field('Link do Spotify', input('https://open.spotify.com/playlist/…'));
   case 'claude.perguntar': return field('Seu pedido (o texto selecionado vai junto)', area('Responda este e-mail de forma educada:'));
   case 'jogo': return `<label for="gq">Jogo instalado</label><input type="text" id="gq" placeholder="Buscar jogo…"><div class="list" id="games"><p class="mut">Procurando jogos…</p></div>`;
@@ -489,6 +512,7 @@ function renderInspector(){
  if ($('#programs')) showPrograms(i);
  if ($('#games')) showGames(i);
  if ($('#snd')) showSound(i);
+ if ($('#aud1')) showAudio(i);
  if ($('#logi')) showLogitech(i);
  if ($('#formato')) { $('#formato').value = k.formato || ''; $('#formato').onchange = e => change(()=>{ keys()[i].formato = e.target.value; }); }
  bindLook(i);
@@ -569,6 +593,20 @@ async function showSound(i){
  box.innerHTML = [['','O programa que estiver na frente'], ...all.map(x => [x,x])].map(([v,n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
  box.value = current;
  box.onchange = () => change(()=>{ keys()[i].value = box.value; });
+}
+async function showAudio(i){
+ const a = $('#aud1'), b = $('#aud2');
+ const all = await fetch('/audio').then(r => r.json()).catch(() => null);
+ if (!all || a !== $('#aud1')) return;
+ const list = all[keys()[i].type==='audio.mic' ? 'mic' : 'saida'];
+ const [first='', second=''] = (keys()[i].value || '').split('|');
+ for (const [box, chosen] of [[a, first], [b, second]]) {
+  const gone = chosen && !list.some(x => x.id===chosen);
+  box.innerHTML = '<option value="">Escolha…</option>' + list.map(x => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('')
+   + (gone ? `<option value="${esc(chosen)}">Aparelho desconectado</option>` : '');
+  box.value = chosen;
+  box.onchange = () => change(()=>{ keys()[i].value = a.value + '|' + b.value; });
+ }
 }
 async function showLogitech(i){
  const box = $('#logi'), list = await (await fetch('/logitech')).json().catch(() => []);
@@ -679,7 +717,7 @@ async function load(){
  if (d.programa) { programVersion = d.programa; $('#ver').textContent = 'v'+d.programa; }
  status(d.aparelho, d.motivo); render(true);
  // a tecla do microfone passou a ser desenhada aqui: gera o ícone das que já existiam
- const semDesenho = list => list.some(k => k && ((k.type==='mic.toggle' && !k.face) || (k.keys && semDesenho(k.keys))));
+ const semDesenho = list => list.some(k => k && ((!k.face && !k.image && k.type!=='pendente' && k.type!=='plugin' && !LIVE_TYPES.includes(k.type)) || (k.keys && semDesenho(k.keys))));
  if (Object.values(state.perfis).some(p => semDesenho(p.keys))) { dirty = true; save(); }
 }
 function connect(){
@@ -838,7 +876,11 @@ $('#settings').onclick = async () => {
   <div class="row" style="justify-content:flex-start"><button type="button" id="supd">Procurar atualizações</button></div>`,
  copia: `<label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
-  <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`};
+  <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>
+  <label>Passar para outra pessoa</label>
+  <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="pexp">Exportar o perfil "${esc2(p.nome)}"</button><button type="button" id="pimp">Importar perfil ou pasta…</button></div>
+  <input type="file" id="pfile" accept=".streamhubpasta" hidden>
+  <p class="mut">Para exportar só uma pasta, clique nela com o botão direito.</p>`};
  const body = `<div class="tabs" role="tablist">${tabs.map(([id,n],x) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${!x}">${n}</button>`).join('')}</div>
   ${tabs.map(([id],x) => `<div class="pane" role="tabpanel" data-pane="${id}"${x?' hidden':''}>${panes[id]}</div>`).join('')}`;
  const picked = {app:p.app||'', dim:state.escurecer||0, boot:a.inicio, hide:a.escondido, fif:a.fifine, copy:''};
@@ -868,6 +910,9 @@ $('#settings').onclick = async () => {
  $('#pcor').oninput = e => { pad.color = e.target.value; delete pad.cor2; turnOn(); };
  $('#ptint').oninput = e => { pad.iconColor = e.target.value; turnOn(); };
  $('#supd').onclick = () => { document.querySelector('dialog').close('no'); checkUpdate(true); };
+ $('#pexp').onclick = () => exportPart(null);
+ $('#pimp').onclick = () => $('#pfile').click();
+ $('#pfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importPart(f).catch(() => toast('Não consegui importar')); };
  $('#sexp').onclick = async () => { await saved(); const r = await send('/exportar', {}); $('#sexp').textContent = 'Exportado ✓'; toast(r.arquivo); };
  if (!await done) return;
  if (picked.copy) {

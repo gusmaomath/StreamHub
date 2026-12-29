@@ -13,6 +13,7 @@ from ctypes import wintypes as W
 from pathlib import Path
 
 import claude_tecla
+import audio
 import discord_rpc
 import extras
 import ia
@@ -169,6 +170,11 @@ def executar(tecla):
             if not SIMULAR:
                 alvo = "spotify.exe" if tipo.startswith("spvol.") else valor
                 som.mudar(alvo, {"mais": 6, "menos": -6}.get(tipo.split(".")[1], 0), tipo.endswith(".mudo"))
+        elif tipo.startswith("audio."):
+            if not SIMULAR:
+                return f"Agora: {audio.alternar(tipo, valor)}"
+        elif tipo == "clipe":
+            atalho(valor or "Alt+F10")
         elif tipo == "dc.abrir":
             iniciar("discord://")
         elif tipo == "dc.canal":

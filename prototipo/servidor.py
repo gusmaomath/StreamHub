@@ -22,7 +22,9 @@ from urllib.parse import parse_qs, urlsplit
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import acoes
+import ambiente
 import atualizacao
+import audio
 import discord_rpc
 import extras
 import ia
@@ -30,6 +32,7 @@ import icones
 import logi
 import mercado
 import metricas
+import pacote
 import plugins
 import sensor
 import som
@@ -112,6 +115,67 @@ def validar(estado):
     return estado
 
 
+def exportar_parte(corpo):
+    """O perfil inteiro, ou a pasta que está na tecla `tecla` da pasta aberta."""
+    perfil = app["estado"]["perfis"][app["perfil"]]
+    if corpo.get("tecla") is None:
+        tipo, nome, teclas, dona = "perfil", perfil["nome"], perfil["keys"], None
+    else:
+        dona = teclas_atuais()[int(corpo["tecla"])]
+        if not dona or "keys" not in dona:
+            raise ValueError("essa tecla não é uma pasta")
+        tipo, nome, teclas = "pasta", dona.get("title") or dona.get("name") or "Pasta", dona["keys"]
+    return {"arquivo": pacote.exportar(extras.pasta_de_copias(), DADOS, tipo, nome, teclas, dona)}
+
+
+def _completar(teclas):
+    """Garante os campos obrigatórios e o tamanho do aparelho atual."""
+    for t in teclas:
+        if t:
+            for campo, padrao in (("type", ""), ("title", ""), ("icon", "star"), ("color", "#181b22"), ("value", "")):
+                t.setdefault(campo, padrao)
+            if isinstance(t.get("keys"), list):
+                _completar(t["keys"])
+    teclas.extend([None] * (total_de_teclas() - len(teclas)))
+
+
+def importar_parte(corpo):
+    """Sem `confirmar`, só conta o que o arquivo faz; nada é gravado."""
+    conteudo, imagens = pacote.abrir(base64.b64decode(corpo["dados"], validate=True), NOME_IMAGEM)
+    _completar(conteudo["keys"])
+    validar_teclas(conteudo["keys"])
+    feitas = pacote.acoes(conteudo["keys"])
+    if not corpo.get("confirmar"):
+        return {"tipo": conteudo["tipo"], "nome": conteudo["nome"], "acoes": feitas,
+                "teclas": sum(1 for t in conteudo["keys"] if t)}
+    atuais = teclas_atuais()
+    livre = next((i for i, t in enumerate(atuais[:total_de_teclas()]) if not t), None)
+    estado = json.loads(json.dumps(app["estado"]))  # só troca se o resultado for válido
+    if conteudo["tipo"] == "pasta" and livre is not None:
+        destino = estado["perfis"][app["perfil"]]["keys"]
+        for i in app["caminho"]:
+            destino = destino[i]["keys"]
+        dona = {**(conteudo.get("tecla") or {}), "keys": conteudo["keys"]}
+        for campo, padrao in (("type", "folder"), ("title", conteudo["nome"]), ("icon", "folder"),
+                              ("color", "#181b22"), ("value", "")):
+            dona.setdefault(campo, padrao)
+        destino[livre] = dona
+        onde = f"Pasta colocada na tecla {livre + 1}"
+    else:
+        ident = pacote.novo_id(estado["perfis"])
+        estado["perfis"][ident] = {"nome": conteudo["nome"] or "Importado", "keys": conteudo["keys"]}
+        onde = f"Perfil \"{estado['perfis'][ident]['nome']}\" criado"
+    novo = validar(estado)
+    (DADOS / "imagens").mkdir(parents=True, exist_ok=True)
+    for nome, bruto in imagens.items():
+        (DADOS / "imagens" / nome).write_bytes(bruto)
+    app["estado"] = novo
+    app["versao"] += 1
+    salvar()
+    avisar({"versao": app["versao"]})
+    return {"feito": onde}
+
+
 def total_de_teclas():
     return situacao["colunas"] * situacao["linhas"]
 
@@ -180,10 +244,11 @@ app = {"estado": None, "versao": 1, "perfil": "p", "caminho": []}
 
 PORTA_PLUGINS = int(os.environ.get("D6_PORTA_PLUGINS") or PORTA + 1000)
 host = None
-APERTAVEIS = ("mic.toggle", "som.", "spvol.", "sp.agora", "dc.")  # mostram valor e também agem
+APERTAVEIS = ("mic.toggle", "som.", "spvol.", "sp.agora", "dc.", "audio.")  # mostram valor e também agem
 piscando = {}  # chave da tecla -> (cor, até quando)
 antigo_aberto = threading.Event()
 cronometros = {}  # (perfil, caminho, tecla) -> [fim ou None, segundos restantes]
+pomodoros = {}  # (perfil, caminho, tecla) -> {desde, gasto, toque}
 
 
 def chave(indice):
@@ -214,6 +279,14 @@ def valor_da_tecla(tecla, indice):
         return acoes.valor_de_som(tecla["type"], tecla.get("value", ""))
     if tecla["type"].startswith("dc."):
         return discord_rpc.valor(tecla["type"])
+    if tecla["type"].startswith("audio."):
+        return audio.valor(tecla["type"])
+    if tecla["type"] == "clima":
+        return ambiente.clima(tecla.get("value", ""))
+    if tecla["type"] == "ping":
+        return ambiente.ping(tecla.get("value", ""))
+    if tecla["type"] == "pomodoro":
+        return pomodoro(tecla, chave(indice))
     if tecla["type"] != "timer":
         return acoes.valor_vivo(tecla["type"])
     c = cronometros.get(chave(indice))
@@ -240,6 +313,45 @@ def cronometrar(tecla, indice):
         cronometros[k] = [None, restante(c)]
     else:
         cronometros[k] = [time.time() + c[1], 0]
+
+
+def tempos_do_pomodoro(tecla):
+    """"25/5" -> segundos de foco e de pausa."""
+    achado = re.fullmatch(r"\s*(\d{1,3})\s*/\s*(\d{1,3})\s*", tecla.get("value", ""))
+    foco, pausa = (int(achado[1]), int(achado[2])) if achado else (25, 5)
+    return (foco or 25) * 60, (pausa or 5) * 60
+
+
+def pomodoro(tecla, k, agora=None):
+    """(tempo, "fase\nfração\nalerta"). Foco, depois pausa, depois volta ao começo."""
+    agora = time.time() if agora is None else agora
+    foco, pausa = tempos_do_pomodoro(tecla)
+    c = pomodoros.get(k)
+    gasto = 0 if not c else c["gasto"] + (agora - c["desde"] if c["desde"] else 0)
+    if gasto >= foco + pausa:
+        del pomodoros[k]
+        c, gasto = None, 0
+    if not c:
+        return f"{foco // 60}:00", "foco\n0\n"
+    fase, total, passado = ("foco", foco, gasto) if gasto < foco else ("pausa", pausa, gasto - foco)
+    falta = int(total - passado + 0.999)
+    alerta = "alerta" if fase == "pausa" and passado < 6 else ""
+    nome = fase if c["desde"] else "pausado"
+    return f"{falta // 60}:{falta % 60:02}", f"{nome}\n{passado / total:.3f}\n{alerta}"
+
+
+def tocar_pomodoro(k, agora=None):
+    """Toque inicia, pausa e continua; dois toques seguidos zeram."""
+    agora = time.time() if agora is None else agora
+    c = pomodoros.get(k)
+    if c is None:
+        pomodoros[k] = {"desde": agora, "gasto": 0, "toque": agora}
+    elif agora - c["toque"] < 0.7:
+        del pomodoros[k]
+    elif c["desde"]:
+        pomodoros[k] = {"desde": None, "gasto": c["gasto"] + agora - c["desde"], "toque": agora}
+    else:
+        pomodoros[k] = {"desde": agora, "gasto": c["gasto"], "toque": agora}
 
 
 def vivos():
@@ -310,6 +422,9 @@ def apertar(indice):
             return avisar(navegacao())
         if tecla["type"] == "timer":
             cronometrar(tecla, indice)
+            return avisar(recado_de_valores(vivos()))
+        if tecla["type"] == "pomodoro":
+            tocar_pomodoro(chave(indice))
             return avisar(recado_de_valores(vivos()))
         if not tecla["type"].startswith(APERTAVEIS) and valor_da_tecla(tecla, indice):
             return
@@ -603,6 +718,10 @@ class Pagina(BaseHTTPRequestHandler):
             return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
             return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
+        if url.path == "/audio":
+            saida, _ = audio.aparelhos(audio.SAIDA)
+            entrada, _ = audio.aparelhos(audio.ENTRADA)
+            return self.json({"saida": saida, "mic": entrada})
         if url.path == "/sensor":
             return self.json(sensor.situacao())
         if url.path == "/discord":
@@ -732,6 +851,13 @@ class Pagina(BaseHTTPRequestHandler):
                 mostrar()
                 return self.responder(204)
             with trava:
+                if self.path == "/parte/exportar":
+                    return self.json(exportar_parte(corpo))
+                if self.path == "/parte/importar":
+                    try:
+                        return self.json(importar_parte(corpo))
+                    except (ValueError, OSError, KeyError, TypeError) as erro:
+                        return self.json({"erro": str(erro)})
                 if self.path == "/exportar":
                     return self.json({"arquivo": extras.exportar(DADOS, app["estado"])})
                 if self.path == "/importar":
