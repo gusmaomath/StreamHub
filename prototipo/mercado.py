@@ -13,8 +13,22 @@ import urllib.request
 
 BC = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.{}/dados/ultimos/1?formato=json"
 SERIES = {"mkt.selic": (432, "SELIC a.a."), "mkt.cdi": (4389, "CDI a.a."),
-          "mkt.ipca": (433, "IPCA mês"), "mkt.ipca12": (13522, "IPCA 12m")}
-MOEDAS = {"mkt.dolar": ("USD-BRL", "Dólar"), "mkt.euro": ("EUR-BRL", "Euro"), "mkt.btc": ("BTC-BRL", "Bitcoin")}
+          "mkt.ipca": (433, "IPCA mês"), "mkt.ipca12": (13522, "IPCA 12m"),
+          "mkt.igpm": (189, "IGP-M mês"), "mkt.poupanca": (195, "Poupança")}
+# em reais pela AwesomeAPI
+MOEDAS = {"mkt.dolar": ("USD-BRL", "Dólar"), "mkt.euro": ("EUR-BRL", "Euro"), "mkt.libra": ("GBP-BRL", "Libra"),
+          "mkt.peso": ("ARS-BRL", "Peso arg."), "mkt.btc": ("BTC-BRL", "Bitcoin"), "mkt.eth": ("ETH-BRL", "Ethereum"),
+          "mkt.sol": ("SOL-BRL", "Solana"), "mkt.xrp": ("XRP-BRL", "XRP"), "mkt.bnb": ("BNB-BRL", "BNB"),
+          "mkt.doge": ("DOGE-BRL", "Dogecoin")}
+EM_DOLAR = {"mkt.btc": "BTC-USD", "mkt.eth": "ETH-USD", "mkt.sol": "SOL-USD", "mkt.xrp": "XRP-USD",
+            "mkt.bnb": "BNB-USD", "mkt.doge": "DOGE-USD"}
+# (código no Yahoo, nome, unidade antes, unidade depois)
+FIXOS = {"mkt.ibov": ("^BVSP", "Ibovespa", "", "pts"), "mkt.ifix": ("IFIX.SA", "IFIX", "", "pts"),
+         "mkt.sp500": ("^GSPC", "S&P 500", "", "pts"), "mkt.nasdaq": ("^IXIC", "Nasdaq", "", "pts"),
+         "mkt.dow": ("^DJI", "Dow Jones", "", "pts"), "mkt.vix": ("^VIX", "VIX", "", "pts"),
+         "mkt.ouro": ("GC=F", "Ouro (onça)", "US$", ""), "mkt.prata": ("SI=F", "Prata (onça)", "US$", ""),
+         "mkt.petroleo": ("BZ=F", "Brent (barril)", "US$", "")}
+CIFRAS = {"BRL": "R$", "USD": "US$", "EUR": "€", "GBP": "£"}
 CODIGO = re.compile(r"\^?[A-Z0-9.=-]{1,14}")
 
 _guardado = {}  # pedido -> {"quando", "valor", "buscando"}
@@ -31,6 +45,8 @@ def compacto(v):
         return f"{numero(v / 1000, 0)}k"
     if v >= 10_000:
         return f"{numero(v / 1000, 1)}k"
+    if v < 1:  # peso argentino, Dogecoin: duas casas não dizem nada
+        return numero(v, 4)
     return numero(v, 0 if v >= 1000 else 2)
 
 
@@ -64,7 +80,7 @@ def _acao(codigo):
                 f"{urllib.parse.quote(codigo)}?range=1d&interval=1d")["chart"]["result"][0]["meta"]
     preco = float(d["regularMarketPrice"])
     anterior = float(d.get("chartPreviousClose") or d.get("previousClose") or preco)
-    return preco, (preco / anterior - 1) * 100 if anterior else 0.0
+    return preco, (preco / anterior - 1) * 100 if anterior else 0.0, str(d.get("currency", ""))
 
 
 def _em_segundo_plano(pedido, buscar, validade):
@@ -92,19 +108,30 @@ def variacao(p):
     return f"{'▲' if p >= 0 else '▼'}{numero(abs(p), 1)}%"
 
 
-def valor(tipo, escolha=""):
-    """(texto grande, legenda) para a tecla."""
+def valor(tipo, escolha="", formato=""):
+    """(texto com unidade, "nome\nvariação") para a tecla. `formato` "usd" mostra a cripto em dólar."""
     if tipo in SERIES:
         serie, nome = SERIES[tipo]
         v = _em_segundo_plano(tipo, lambda: _serie(serie), 3600)
         return ("…" if v is None else f"{numero(v)}%"), nome
-    if tipo in MOEDAS:
+    if tipo in MOEDAS and not (formato == "usd" and tipo in EM_DOLAR):
         par, nome = MOEDAS[tipo]
         v = _em_segundo_plano(tipo, lambda: _moeda(par), 60)
-        return ("…", nome) if v is None else (compacto(v[0]), f"{nome}\n{variacao(v[1])}")
-    codigo = "^BVSP" if tipo == "mkt.ibov" else simbolo(escolha)
-    if not codigo:
-        return "?", "escolha"
-    nome = "Ibovespa" if tipo == "mkt.ibov" else codigo.removesuffix(".SA")
+        return ("…", nome) if v is None else (f"R$ {compacto(v[0])}", f"{nome}\n{variacao(v[1])}")
+    antes = depois = ""
+    if tipo in FIXOS:
+        codigo, nome, antes, depois = FIXOS[tipo]
+    elif tipo in MOEDAS:
+        codigo, nome = EM_DOLAR[tipo], MOEDAS[tipo][1]
+    else:
+        codigo = simbolo(escolha)
+        if not codigo:
+            return "?", "escolha"
+        nome = codigo.removesuffix(".SA")
     v = _em_segundo_plano(codigo, lambda: _acao(codigo), 60)
-    return ("…", nome) if v is None else (compacto(v[0]), f"{nome}\n{variacao(v[1])}")
+    if v is None:
+        return "…", nome
+    if tipo not in FIXOS:
+        antes = CIFRAS.get(v[2], v[2])
+    texto = f"{antes} {compacto(v[0])} {depois}".strip()
+    return texto, f"{nome}\n{variacao(v[1])}"

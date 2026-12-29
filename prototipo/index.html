@@ -168,13 +168,14 @@ const CATALOG = {
  'Spotify':[['sp.agora','Tocando agora (toca/pausa)','jogos:spotify-cor'],['spvol.mais','Volume + só do Spotify','volume'],['spvol.menos','Volume − só do Spotify','quieter'],['spvol.mudo','Mutar só o Spotify','muted'],['sp.link','Abrir playlist ou música','jogos:spotify-escuro']],
  'Discord':[['dc.mute','Mutar / desmutar','lucide:mic-off'],['dc.deafen','Ensurdecer (som e microfone)','lucide:headphone-off'],['dc.disconnect','Sair da chamada','lucide:phone-off'],['dc.streamer','Modo streamer','lucide:radio'],['dc.overlay','Mostrar / esconder overlay','lucide:layers'],['dc.abrir','Abrir o Discord','jogos:discord-cor'],['dc.canal','Ir para um canal','lucide:hash']],
  'Assistente (IA)':[['ia.voz','Falar com a IA','mic'],['ia.janela','Abrir o assistente','marcas-cores:claude'],['claude.explicar','Explicar o que selecionei','marcas-cores:claude'],['claude.traduzir','Traduzir o que selecionei','marcas-cores:claude'],['claude.corrigir','Corrigir meu texto','marcas-cores:claude'],['claude.resumir','Resumir o que selecionei','marcas-cores:claude'],['claude.perguntar','Meu próprio pedido','marcas-cores:claude'],['claude.abrir','Nova conversa','marcas-cores:claude']],
- 'Mercado':[['mkt.selic','Taxa Selic','chart'],['mkt.ipca12','Inflação (IPCA 12 meses)','chart'],['mkt.ipca','Inflação do mês (IPCA)','chart'],['mkt.cdi','CDI','chart'],['mkt.dolar','Dólar','chart'],['mkt.euro','Euro','chart'],['mkt.btc','Bitcoin','chart'],['mkt.ibov','Ibovespa','chart'],['mkt.acao','Preço de uma ação','chart']],
+ 'Mercado':[['mkt.dolar','Dólar','chart'],['mkt.euro','Euro','chart'],['mkt.libra','Libra','chart'],['mkt.peso','Peso argentino','chart'],['mkt.btc','Bitcoin','chart'],['mkt.eth','Ethereum','chart'],['mkt.sol','Solana','chart'],['mkt.xrp','XRP','chart'],['mkt.bnb','BNB','chart'],['mkt.doge','Dogecoin','chart'],['mkt.ibov','Ibovespa','chart'],['mkt.ifix','IFIX (fundos imobiliários)','chart'],['mkt.acao','Ação brasileira','chart'],['mkt.sp500','S&P 500 (EUA)','chart'],['mkt.nasdaq','Nasdaq (EUA)','chart'],['mkt.dow','Dow Jones (EUA)','chart'],['mkt.vix','VIX (índice do medo)','chart'],['mkt.acaous','Ação americana','chart'],['mkt.ouro','Ouro','chart'],['mkt.prata','Prata','chart'],['mkt.petroleo','Petróleo Brent','chart'],['mkt.selic','Taxa Selic','chart'],['mkt.cdi','CDI','chart'],['mkt.ipca','Inflação do mês (IPCA)','chart'],['mkt.ipca12','Inflação (IPCA 12 meses)','chart'],['mkt.igpm','IGP-M do mês','chart'],['mkt.poupanca','Rendimento da poupança','chart']],
  'Jogos e som':[['jogo','Jogo instalado','play'],['som','Tocar um som','volume']],
  'Desempenho':[['mon.cpu','Uso do processador','cpu'],['mon.cpu.clock','Frequência do processador','cpu'],['mon.cpu.temp','Temperatura do processador','cpu'],['mon.gpu.temp','Temperatura da placa de vídeo','cpu'],['mon.gpu.uso','Uso da placa de vídeo','cpu'],['mon.gpu.vram','Memória de vídeo em uso','cpu'],['mon.gpu.clock','Frequência da placa de vídeo','cpu'],['mon.gpu.memclock','Frequência da memória de vídeo','cpu'],['mon.gpu.watts','Consumo da placa de vídeo','sun'],['mon.gpu.fan','Ventoinha da placa de vídeo','cpu'],['mon.ram','Uso da memória (%)','list'],['mon.ram.gb','Memória em uso (GB)','list'],['mon.ram.mhz','Frequência da memória','list'],['mon.rede.baixar','Rede: download','chart'],['mon.rede.enviar','Rede: upload','chart'],['mon.disco.ativo','Disco: atividade','chart'],['mon.disco.ler','Disco: leitura','chart'],['mon.disco.gravar','Disco: gravação','chart'],['mon.disco.temp','Temperatura do SSD','cpu'],['mon.disk','Espaço livre no disco','folder'],['mon.sys.processos','Processos abertos','list'],['mon.sys.threads','Threads','list'],['mon.sys.ligado','Tempo com o PC ligado','clock']],
  'Informações':[['clock','Relógio','clock'],['date','Data','clock'],['timer','Cronômetro regressivo','clock'],['logi.bat','Bateria Logitech','bat']],
  'Aparelho':[['deck.mais','Aumentar brilho','sun'],['deck.menos','Diminuir brilho','sun']]
 };
 const LIVE_TYPES = ['mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','mic.toggle','clock','date','timer','mon.cpu','mon.ram','mon.disk','mon.cpu.clock','mon.cpu.temp','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.clock','mon.gpu.memclock','mon.gpu.watts','mon.gpu.fan','mon.ram.gb','mon.ram.mhz','mon.rede.baixar','mon.rede.enviar','mon.disco.ativo','mon.disco.ler','mon.disco.gravar','mon.disco.temp','mon.sys.processos','mon.sys.threads','mon.sys.ligado'];
+LIVE_TYPES.push(...CATALOG['Mercado'].map(a => a[0]).filter(id => !LIVE_TYPES.includes(id)));
 const CLOSED = 'Windows|Informações|Aparelho';
 // atalho que cada tecla do Discord envia; o mesmo precisa estar em Atalhos de teclado do Discord
 const DC_KEYS = {'dc.mute':'Ctrl+Shift+M', 'dc.deafen':'Ctrl+Shift+D', 'dc.disconnect':'F13', 'dc.streamer':'F14', 'dc.overlay':'F15'};
@@ -192,17 +193,18 @@ const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(
 
 // campos de aparência que podem virar o padrão das teclas novas (state.padrao)
 const LOOK = ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor'];
-const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || '', name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
+const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || (type==='mkt.acaous' ? 'AAPL' : ''), name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
 // formatos das teclas desenhadas (visor.py); o primeiro é o de fábrica
 const FORMATOS = {
  clock:[['','24 horas (14:30)'],['seg','Com segundos'],['12','12 horas (2:30 PM)'],['dia','Hora e data']],
  date:[['','29/12 e dia da semana'],['ano','Com o ano (29/12/26)'],['mes','Dia e mês (29 DEZ)'],['folha','Folhinha de calendário']],
  'logi.bat':[['','Símbolo, porcentagem e nome'],['simbolo','Só o símbolo grande'],['anel','Anel colorido'],['numero','Só a porcentagem']]};
+for (const t of ['btc','eth','sol','xrp','bnb','doge']) FORMATOS['mkt.'+t] = [['','Em reais (R$)'],['usd','Em dólar (US$)']];
 const MEDIDOR = [['','Número e barra'],['anel','Anel colorido'],['numero','Só o número']];
 const COM_MEDIDA = ['mon.cpu','mon.cpu.temp','mon.ram','mon.ram.gb','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.fan','mon.disco.ativo','mon.disco.temp'];
 const formatosDe = type => FORMATOS[type] || (COM_MEDIDA.includes(type) ? MEDIDOR : null);
 const desenhada = type => type==='clock' || type==='date' || precisaLegenda(type);
-const precisaLegenda = type => type.startsWith('mon.') || type==='logi.bat';
+const precisaLegenda = type => type.startsWith('mon.') || type.startsWith('mkt.') || type==='logi.bat';
 const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || v?.[1]));
 function restyle(list, look){
  for (const k of list) {
@@ -432,7 +434,8 @@ function valueField(k){
  switch (k.type) {
   case 'mon.cpu.temp': return '<p class="mut">O Windows não deixa um programa comum ler este sensor. Abra o LibreHardwareMonitor (gratuito) como administrador e ligue Options → Remote Web Server → Run, na porta 8085. A tecla passa a mostrar sozinha.</p>';
   case 'dc.canal': return field('Link do canal', input('https://discord.com/channels/…')) + '<p class="mut">No Discord, clique com o botão direito no canal → Copiar link. A tecla abre o canal; num canal de voz, você ainda clica para entrar.</p>';
-  case 'mkt.acao': return field('Código da ação (ex.: PETR4, VALE3, AAPL)', input('PETR4'));
+  case 'mkt.acao': return field('Código da ação (ex.: PETR4, VALE3, MXRF11)', input('PETR4'));
+  case 'mkt.acaous': return field('Código nos EUA (ex.: AAPL, NVDA, TSLA, MSFT)', input('AAPL'));
   case 'som.mais': case 'som.menos': case 'som.mudo': return `<label for="snd">Programa</label><select id="snd"></select><p class="mut">Aparecem os programas com som aberto agora.</p>`;
   case 'sp.link': return field('Link do Spotify', input('https://open.spotify.com/playlist/…'));
   case 'claude.perguntar': return field('Seu pedido (o texto selecionado vai junto)', area('Responda este e-mail de forma educada:'));

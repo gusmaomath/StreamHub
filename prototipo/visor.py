@@ -15,7 +15,7 @@ _fontes = {}
 
 
 def cuida(tipo):
-    return tipo in ("clock", "date", "logi.bat") or tipo.startswith("mon.")
+    return tipo in ("clock", "date", "logi.bat") or tipo.startswith(("mon.", "mkt."))
 
 
 def _fonte(tamanho, grossa=True):
@@ -41,17 +41,29 @@ class _Tela:
             tamanho -= 1
         self.d.text((x * 2, y * 2), texto, font=_fonte(tamanho, grossa), fill=cor, anchor="mm")
 
-    def medida(self, y, numero, unidade, tamanho, cor, largura=90):
-        """Número grande com a unidade menor ao lado."""
+    def medida(self, y, numero, unidade, tamanho, cor, largura=90, antes=""):
+        """Número grande com a unidade menor ao lado (antes, como R$, ou depois, como GB)."""
         while True:
             grande, pequena = _fonte(tamanho), _fonte(max(9, tamanho * 11 // 24))
-            a, b = self.d.textlength(numero, font=grande), self.d.textlength(unidade, font=pequena)
-            if a + b <= largura * 2 or tamanho <= 14:
+            a = self.d.textlength(numero, font=grande)
+            b = self.d.textlength(unidade, font=pequena) + (3 if unidade else 0)
+            c = self.d.textlength(antes, font=pequena) + (4 if antes else 0)
+            if a + b + c <= largura * 2 or tamanho <= 14:
                 break
             tamanho -= 1
-        x, base = 100 - (a + b + (3 if unidade else 0)) / 2, y * 2 + tamanho * .72
-        self.d.text((x, base), numero, font=grande, fill=cor, anchor="ls")
-        self.d.text((x + a + 3, base), unidade, font=pequena, fill=cor, anchor="ls")
+        x, base = 100 - (a + b + c) / 2, y * 2 + tamanho * .72
+        self.d.text((x, base), antes, font=pequena, fill=cor, anchor="ls")
+        self.d.text((x + c, base), numero, font=grande, fill=cor, anchor="ls")
+        self.d.text((x + c + a + 3, base), unidade, font=pequena, fill=cor, anchor="ls")
+
+    def variacao(self, y, texto, cor):
+        """'▲0,7%' com cor só na seta."""
+        sobe, resto = texto[0] == "▲", texto[1:]
+        fonte = _fonte(14)
+        x = 100 - (self.d.textlength(resto, font=fonte) + 24) / 2
+        topo, base = (y * 2 - 9, y * 2 + 9) if sobe else (y * 2 + 9, y * 2 - 9)
+        self.d.polygon([(x, base), (x + 9, topo), (x + 18, base)], fill=VERDE if sobe else VERMELHO)
+        self.d.text((x + 24, y * 2), resto, font=fonte, fill=cor, anchor="lm")
 
     def caixa(self, x0, y0, x1, y1, raio, **como):
         self.d.rounded_rectangle([x0 * 2, y0 * 2, x1 * 2, y1 * 2], raio * 2, **como)
@@ -188,6 +200,20 @@ def _desempenho(t, tecla, cor, rotulo, vivo, fracao):
         t.barra(fracao, nivel)
 
 
+def _mercado(t, tecla, cor, vivo):
+    nome, _, variou = vivo[1].partition("\n")
+    nome = (tecla.get("title") or "").strip() or nome
+    achado = re.fullmatch(r"(R\$|US\$|€|£)?\s*([\d.,]+k?)\s*(%|pts)?", vivo[0])
+    t.texto(50, 18, nome, 15, tecla.get("titCor") or "#c4cad4")
+    y = 46 if variou else 54
+    if achado:
+        t.medida(y, achado[2], achado[3] or "", 31, cor, 92, achado[1] or "")
+    else:
+        t.texto(50, y, vivo[0], 30, cor)
+    if variou[:1] in ("▲", "▼"):
+        t.variacao(80, variou, cor)
+
+
 def desenhar(tecla, vivo, base, fracao=None):
     """`base` é o fundo já pintado; `fracao` (0 a 1) enche a barra ou o anel."""
     t = _Tela(base)
@@ -198,6 +224,8 @@ def desenhar(tecla, vivo, base, fracao=None):
         _relogio(t, tecla, cor, proprio)
     elif tecla["type"] == "date":
         _data(t, tecla, cor, proprio)
+    elif tecla["type"].startswith("mkt."):
+        _mercado(t, tecla, cor, vivo)
     elif tecla["type"] == "logi.bat":
         _bateria(t, tecla, cor, rotulo, vivo)
     else:

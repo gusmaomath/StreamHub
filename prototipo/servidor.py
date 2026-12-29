@@ -205,7 +205,7 @@ def valor_da_tecla(tecla, indice):
             return grande, resto, ""
         return "", titulo, imagem
     if tecla["type"].startswith("mkt."):
-        return mercado.valor(tecla["type"], tecla.get("value", ""))
+        return mercado.valor(tecla["type"], tecla.get("value", ""), tecla.get("formato", ""))
     if tecla["type"] == "logi.bat":
         return logi.valor(tecla.get("value", ""))
     if tecla["type"].startswith(("som.", "spvol.")):
@@ -474,10 +474,7 @@ def cuidar_do_aparelho():
                 bordas = {i: piscando[chave(i)][0] for i in range(len(enviadas))
                           if chave(i) in piscando and piscando[chave(i)][1] > agora}
                 for i, v in valores.items():
-                    carga = v[0][:-1] if v[0].endswith("%") and v[1] in ("fone", "mouse", "teclado", "bateria") else ""
-                    if "▲" in v[1] or "▼" in v[1]:  # verde sobe, vermelho desce
-                        bordas.setdefault(i, "#2fd07a" if "▲" in v[1] else "#ff3b4e")
-                    if v[0] == "MUDO" or (carga.isdigit() and int(carga) <= 20):
+                    if v[0] == "MUDO":
                         bordas.setdefault(i, "#ff3b4e")
                 nova_marca = (app["versao"], app["perfil"], tuple(app["caminho"]), str(valores), str(bordas), getattr(plugin_mudou, "contador", 0))
                 novo_brilho = app["estado"]["brilho"]
