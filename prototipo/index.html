@@ -70,6 +70,10 @@ label{display:block;margin:12px 0 4px;font-size:12px;color:var(--mut)}
 dialog{margin:auto;max-height:90vh;overflow:auto;background:var(--pane);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,92vw);box-shadow:0 24px 60px rgb(0 0 0/.5)}
 dialog::backdrop{background:rgb(5 6 10/.62);backdrop-filter:blur(3px)}
 dialog h2{margin:0 0 8px;font-size:16px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 6px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mut);padding:7px 10px}
+.tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--acc);font-weight:600}
+.pane{min-height:340px}
 dialog .row{justify-content:flex-end;margin-top:16px}
 dialog label{display:block;margin:12px 0 4px}
 .danger{background:#d93a4c;border-color:#d93a4c;color:#fff}
@@ -98,7 +102,7 @@ dialog label{display:block;margin:12px 0 4px}
 </head>
 <body>
 <header>
-  <strong>Stream Hub</strong>
+  <strong>Stream Hub</strong><span class="mut" id="ver" title="Versão instalada"></span>
   <select id="profile" aria-label="Perfil"></select>
   <button id="pnew" title="Novo perfil">Novo</button>
   <button id="pren" title="Renomear perfil">Renomear</button>
@@ -630,6 +634,7 @@ async function load(){
  state = d.estado; versao = d.versao; profile = d.perfil; path = d.caminho; values = d.valores;
  sel = null; past = []; future = []; dirty = false;
  deck = {modelo:d.modelo, colunas:d.colunas, linhas:d.linhas};
+ if (d.programa) { programVersion = d.programa; $('#ver').textContent = 'v'+d.programa; }
  status(d.aparelho, d.motivo); render(true);
 }
 function connect(){
@@ -680,7 +685,7 @@ async function send(url, data){
  if (!r.ok) throw new Error(r.status);
  return r.status===204 ? null : r.json();
 }
-let skipped = '', checking = false;
+let skipped = '', checking = false, programVersion = '';
 // `asked`: a pessoa clicou em procurar, então sempre responde alguma coisa
 async function checkUpdate(asked){
  if (checking || (!asked && document.querySelector('dialog'))) return;
@@ -689,7 +694,9 @@ async function checkUpdate(asked){
   const u = await fetch('/atualizacao' + (asked?'?agora=1':'')).then(r => r.json());
   if (!u.nova) { if (asked) toast(u.consultou ? `Você já tem a versão mais nova (${u.atual})` : 'Não consegui consultar o GitHub agora'); return; }
   if (!asked && u.nova===skipped) return;
-  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Baixar e abrir o instalador agora? O Stream Hub será fechado.`, ok:'Atualizar'})) { skipped = u.nova; return; }
+  // ligada, quem instala é o próprio app, para não atrapalhar quem está editando
+  if (!asked && state?.autoatualizar!==false) { skipped = u.nova; toast(`Versão ${u.nova}: será instalada sozinha ao abrir o programa ou com a janela fechada`); return; }
+  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Atualizar agora? O Stream Hub fecha e abre de novo sozinho.`, ok:'Atualizar'})) { skipped = u.nova; return; }
   toast('Baixando a atualização…');
   const r = await send('/atualizar', {});
   if (r.erro) toast(r.erro);
@@ -706,32 +713,45 @@ $('#settings').onclick = async () => {
  const p = state.perfis[profile], apps = [...new Set([...windows, p.app].filter(Boolean))];
  const options = (list, chosen) => list.map(([v,n]) => `<option value="${esc2(v)}"${String(v)===String(chosen)?' selected':''}>${esc2(n)}</option>`).join('');
  const pad = {titPos:'', icoTam:100, color:'#181b22', iconColor:'#ffffff', ...state.padrao};
- const body = `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
+ const tabs = [['geral','Geral'], ['teclas','Teclas'], ['versao','Atualizações'], ['copia','Cópia']];
+ const check = (id, on, text) => `<label><input type="checkbox" id="${id}"${on?' checked':''}> ${text}</label>`;
+ const panes = {
+ geral: `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
   <select id="sapp">${options([['','Nunca'], ...apps.map(x => [x,x])], p.app||'')}</select>
   <label for="sdim">Apagar a tela do aparelho com o PC parado</label>
   <select id="sdim">${options([[0,'Nunca'],[1,'Após 1 minuto'],[5,'Após 5 minutos'],[15,'Após 15 minutos'],[30,'Após 30 minutos']], state.escurecer||0)}</select>
   <label for="sacc">Cor de destaque do app</label>
   <select id="sacc">${options([['','Azul'],['#3ecf8e','Verde'],['#c792ff','Roxo'],['#ff5d6c','Vermelho'],['#ffb347','Laranja'],['#ff6ac1','Rosa'],['#4fd8ee','Ciano']], state.tema||'')}</select>
-  <label><input type="checkbox" id="sboot"${a.inicio?' checked':''}> Iniciar junto com o Windows</label>
-  <label><input type="checkbox" id="shide"${a.escondido?' checked':''}> Ao iniciar, ficar só no ícone perto do relógio</label>
-  ${a.fifine===null ? '' : `<label><input type="checkbox" id="sfif"${a.fifine?' checked':''}> Deixar o fifine Control Deck iniciar com o Windows (ele disputa o fifine D6)</label>`}
-  <fieldset style="border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:4px 10px 10px">
-  <legend>Padrão das teclas</legend>
-  <label><input type="checkbox" id="pon"${state.padrao?' checked':''}> Usar este padrão em tudo que eu colocar</label>
+  ${check('sboot', a.inicio, 'Iniciar junto com o Windows')}
+  ${check('shide', a.escondido, 'Ao iniciar, ficar só no ícone perto do relógio')}
+  ${a.fifine===null ? '' : check('sfif', a.fifine, 'Deixar o fifine Control Deck iniciar com o Windows (ele disputa o fifine D6)')}`,
+ teclas: `${check('pon', state.padrao, 'Usar um padrão em tudo que eu colocar')}
   <label for="ptit">Título</label>
   <select id="ptit">${options([['','Embaixo'],['meio','No meio'],['cima','Em cima'],['oculto','Sem título']], pad.titPos)}</select>
   <label for="pico">Tamanho do ícone: <b id="picov">${pad.icoTam}%</b></label>
   <input type="range" id="pico" min="40" max="140" value="${pad.icoTam}" style="width:100%">
-  <label for="pcor">Cor do fundo</label><input type="color" id="pcor" value="${pad.color}">
-  <label for="ptint">Cor do ícone</label><input type="color" id="ptint" value="${pad.iconColor}">
-  <label><input type="checkbox" id="pall"> Aplicar também às teclas que já existem</label>
-  </fieldset>
-  <div class="row" style="justify-content:flex-start"><button type="button" id="supd">Procurar atualizações</button></div>
-  <label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
+  <div class="row" style="justify-content:flex-start;gap:28px;margin-top:0"><div><label for="pcor">Cor do fundo</label><input type="color" id="pcor" value="${pad.color}"></div>
+  <div><label for="ptint">Cor do ícone</label><input type="color" id="ptint" value="${pad.iconColor}"></div></div>
+  ${check('pall', false, 'Aplicar também às teclas que já existem')}
+  ${check('sflash', state.destaque, 'Mostrar borda branca no aparelho ao apertar uma tecla')}`,
+ versao: `<p style="margin-top:8px">Versão instalada: <b>${esc2(programVersion||'?')}</b></p>
+  ${check('sauto', state.autoatualizar!==false, 'Atualizar automaticamente')}
+  <p class="mut">Ligada, a versão nova é baixada e instalada ao abrir o programa ou com a janela fechada. Desligada, você só é avisado.</p>
+  <div class="row" style="justify-content:flex-start"><button type="button" id="supd">Procurar atualizações</button></div>`,
+ copia: `<label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
-  <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`;
+  <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`};
+ const body = `<div class="tabs" role="tablist">${tabs.map(([id,n],x) => `<button type="button" role="tab" data-tab="${id}" aria-selected="${!x}">${n}</button>`).join('')}</div>
+  ${tabs.map(([id],x) => `<div class="pane" role="tabpanel" data-pane="${id}"${x?' hidden':''}>${panes[id]}</div>`).join('')}`;
  const picked = {app:p.app||'', dim:state.escurecer||0, boot:a.inicio, hide:a.escondido, fif:a.fifine, copy:''};
  const done = ask('Ajustes', {body, ok:'Salvar'});
+ document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x===b));
+  document.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane!==b.dataset.tab);
+ });
+ picked.flash = !!state.destaque; picked.auto = state.autoatualizar!==false;
+ $('#sflash').onchange = e => picked.flash = e.target.checked;
+ $('#sauto').onchange = e => picked.auto = e.target.checked;
  picked.acc = state.tema||'';
  $('#sacc').onchange = e => picked.acc = e.target.value;
  $('#sapp').onchange = e => picked.app = e.target.value;
@@ -760,6 +780,8 @@ $('#settings').onclick = async () => {
  }
  if (picked.app!==(p.app||'') || picked.dim!==(state.escurecer||0) || picked.acc!==(state.tema||''))
   change(() => { state.perfis[profile].app = picked.app; state.escurecer = picked.dim; state.tema = picked.acc; });
+ if (picked.flash!==!!state.destaque || picked.auto!==(state.autoatualizar!==false))
+  change(() => { state.destaque = picked.flash; state.autoatualizar = picked.auto; });
  if (touched) {
   change(() => {
    if (!use) { delete state.padrao; return; }

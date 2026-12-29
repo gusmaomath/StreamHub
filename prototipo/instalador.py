@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import threading
+import time
 import tkinter as tk
 import zipfile
 from datetime import datetime
@@ -57,7 +58,7 @@ def registrar(exe, iniciar):
             winreg.SetValueEx(k, NOME, 0, winreg.REG_SZ, f'"{exe}" --bandeja')
 
 
-def instalar(area, iniciar, progresso):
+def instalar(area, iniciar, progresso, atalhos=True):
     """Os perfis (pasta `dados`) de uma instalação anterior são mantidos."""
     DESTINO.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(PACOTE) as z:
@@ -66,12 +67,82 @@ def instalar(area, iniciar, progresso):
             z.extract(item, DESTINO)
             progresso(100 * n / len(itens))
     exe = DESTINO / "StreamHub.exe"
-    if not TESTE:
+    if not TESTE and not atalhos:  # atualização: os atalhos e a inicialização ficam como estão
+        anotar_versao()
+    elif not TESTE:
         atalho("Programs", exe)
         if area:
             atalho("Desktop", exe)
         registrar(exe, iniciar)
     return exe
+
+
+def anotar_versao():
+    import winreg
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER,
+                          r"Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamHub") as k:
+        winreg.SetValueEx(k, "DisplayVersion", 0, winreg.REG_SZ, versao())
+
+
+def abrir_programa(exe, bandeja):
+    os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = "1"  # o programa não usa a pasta temporária daqui
+    subprocess.Popen([str(exe)] + (["--bandeja"] if bandeja else []), cwd=str(exe.parent))
+
+
+def e_atualizacao():
+    """Pedida pelo programa. Versões até a 1.0.4 não mandam a opção, mas baixam para uma pasta streamhub-*."""
+    return "--atualizar" in sys.argv or (Path(sys.executable).parent.name.startswith("streamhub-")
+                                         and (DESTINO / "StreamHub.exe").is_file())
+
+
+def atualizar(bandeja):
+    """Sem perguntas: espera o programa fechar, troca os arquivos e abre de novo."""
+    janela = tk.Tk()
+    s = janela.winfo_fpixels("1i") / 96
+    largura, altura = round(360 * s), round(110 * s)
+    janela.title(f"Atualizando o {NOME}")
+    janela.resizable(False, False)
+    janela.geometry(f"{largura}x{altura}+{(janela.winfo_screenwidth() - largura) // 2}"
+                    f"+{(janela.winfo_screenheight() - altura) // 3}")
+    janela.configure(bg=FUNDO)
+    janela.protocol("WM_DELETE_WINDOW", lambda: None)
+    try:
+        janela.iconbitmap(default=str(recurso("deck.ico")))
+    except tk.TclError:
+        pass
+    tk.Label(janela, text=f"Atualizando para a versão {versao()}…", bg=FUNDO, fg=TEXTO,
+             font=("Segoe UI", 10)).pack(pady=(round(24 * s), round(10 * s)))
+    barra = ttk.Progressbar(janela, maximum=100, length=round(300 * s))
+    barra.pack()
+    estado = {"valor": 0, "fim": False, "erro": None}
+
+    def trabalhar():
+        try:
+            limite = time.time() + 40
+            while not TESTE and aberto():
+                if time.time() > limite:
+                    raise OSError("o Stream Hub não fechou")
+                time.sleep(0.5)
+            instalar(False, False, lambda v: estado.update(valor=v), atalhos=False)
+        except (OSError, zipfile.BadZipFile) as erro:
+            estado["erro"] = erro
+        estado["fim"] = True
+
+    def acompanhar():
+        barra["value"] = estado["valor"]
+        if not estado["fim"]:
+            return janela.after(100, acompanhar)
+        if estado["erro"]:
+            janela.withdraw()
+            messagebox.showerror(NOME, f"Não consegui atualizar:\n{estado['erro']}")
+        exe = DESTINO / "StreamHub.exe"
+        if not TESTE and exe.is_file() and not aberto():
+            abrir_programa(exe, bandeja)
+        janela.destroy()
+
+    threading.Thread(target=trabalhar, daemon=True).start()
+    acompanhar()
+    janela.mainloop()
 
 
 def recurso(nome, outro=None):
@@ -300,6 +371,8 @@ def main():
         ctypes.windll.shcore.SetProcessDpiAwareness(1)  # texto nítido em telas com escala
     except (AttributeError, OSError):
         pass
+    if e_atualizacao():
+        return atualizar("--bandeja" in sys.argv)
     janela = tk.Tk()
     Assistente(janela)
     janela.mainloop()

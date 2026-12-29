@@ -95,6 +95,8 @@ def validar(estado):
     if not re.fullmatch(r"(#[0-9a-fA-F]{6})?", estado.get("tema", "")):
         raise ValueError("tema")
     estado["escurecer"] = max(0, min(120, int(estado.get("escurecer", 0))))
+    estado["autoatualizar"] = bool(estado.get("autoatualizar", True))
+    estado["destaque"] = bool(estado.get("destaque", False))
     if "padrao" in estado:  # aparência das teclas novas: valida como se fosse uma tecla
         padrao = estado["padrao"]
         campos = {"color", "cor2", "borda", "titPos", "titCor", "titTam", "icoTam", "iconColor"}
@@ -144,8 +146,16 @@ def ultimo_modelo():
 
 
 def carregar():
-    if ARQUIVO.exists():
-        return validar(json.loads(ARQUIVO.read_text(encoding="utf-8")))
+    # um perfil estragado não impede o programa de abrir: tenta a versão anterior
+    for arquivo in (ARQUIVO, ARQUIVO.with_suffix(".bak")):
+        if not arquivo.exists():
+            continue
+        try:
+            return validar(json.loads(arquivo.read_text(encoding="utf-8")))
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as erro:
+            print(f"perfil ilegível ({arquivo.name}): {erro}", flush=True)
+            if arquivo == ARQUIVO:  # guardado à parte, para não se perder
+                os.replace(ARQUIVO, ARQUIVO.with_suffix(".quebrado"))
     vazio = {"nome": "Meu perfil", "keys": [None] * 15}
     return {"brilho": 100, "perfis": {"p": vazio, "s": {"nome": "Novo perfil", "keys": [None] * 15}}}
 
@@ -297,7 +307,8 @@ def apertar(indice):
         # toque repetido enquanto o programa ainda está abrindo
         if tecla["type"] == "open" and piscando.get(k, ("", 0))[1] > time.time():
             return
-        piscar(k, "#ffffff", 1.5 if tecla["type"] == "open" else 0.25)
+        borda = "#ffffff" if app["estado"].get("destaque") else ""  # sem borda, ainda segura o toque repetido
+        piscar(k, borda, 1.5 if tecla["type"] == "open" else 0.25)
         if tecla["type"] == "plugin":
             if not (host and host.apertar(tecla, indice)):
                 piscar(k, "#ff3b4e", 1.2)
@@ -530,7 +541,7 @@ class Pagina(BaseHTTPRequestHandler):
         if self.path == "/estado":
             with trava:
                 teclas_atuais()
-                return self.json({**app, **situacao, "valores": vivos()})
+                return self.json({**app, **situacao, "valores": vivos(), "programa": atualizacao.versao()[0]})
         url = urlsplit(self.path)
         if url.path.startswith("/plugin-imagem/"):
             tecla = achar(url.path[15:])

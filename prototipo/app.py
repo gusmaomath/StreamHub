@@ -2,6 +2,7 @@
 import ctypes
 import sys
 import threading
+import time
 from pathlib import Path
 
 import extras
@@ -95,6 +96,9 @@ def main():
 
     escondida = "--bandeja" in sys.argv
     saindo = threading.Event()
+    visivel = threading.Event()
+    if not escondida:
+        visivel.set()
     janela = webview.create_window("Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/",
                                    width=1240, height=780, min_size=(820, 560), hidden=escondida,
                                    background_color="#0f1115")
@@ -102,10 +106,12 @@ def main():
     def ao_fechar():
         if saindo.is_set():
             return True
+        visivel.clear()
         janela.hide()  # o aparelho continua funcionando
         return False
 
     def abrir(*_):
+        visivel.set()
         janela.show()
         janela.restore()
 
@@ -120,7 +126,10 @@ def main():
 
     def atualizar(instalador):
         import os
-        os.startfile(instalador)
+        import subprocess
+        # sem isto o instalador herdaria a pasta temporária deste programa
+        os.environ["PYINSTALLER_RESET_ENVIRONMENT"] = "1"
+        subprocess.Popen([str(instalador), "--atualizar"] + ([] if visivel.is_set() else ["--bandeja"]))
         sair(icone)  # o instalador precisa do programa fechado
 
     servidor.atualizar = atualizar
@@ -150,17 +159,34 @@ def main():
         pystray.MenuItem("Sair", sair)))
     icone.run_detached()
 
-    def vigiar():  # com a janela escondida, o aviso sai pelo ícone perto do relógio
-        avisada = ""
-        espera = 30
+    def vigiar():
+        """Procura versão nova ao abrir e de hora em hora; instala sozinho se estiver ligado."""
+        tentativa = servidor.DADOS / "atualizacao.json"
+        proxima, nova, avisada, abrindo = 0.0, "", "", True
+        espera = 5
         while not saindo.wait(espera):
-            espera = 6 * 3600
+            espera = 15
             try:
-                nova = atualizacao.situacao()["nova"]
-                if nova and nova != avisada:
+                if time.time() >= proxima:
+                    proxima = time.time() + 3600
+                    nova = atualizacao.situacao()["nova"]
+                if not nova:
+                    abrindo = False
+                    continue
+                sozinho = servidor.app["estado"].get("autoatualizar", True) and getattr(sys, "frozen", False)
+                # cada versão é tentada uma vez: se a instalação falhar, não fica em repetição
+                ja_tentou = tentativa.is_file() and tentativa.read_text(encoding="utf-8") == nova
+                if sozinho and not ja_tentou:
+                    if abrindo or not visivel.is_set():  # nunca fecha o programa no meio de uma edição
+                        tentativa.write_text(nova, encoding="utf-8")
+                        atualizar(atualizacao.baixar())
+                        return
+                elif nova != avisada:
                     icone.notify(f"Versão {nova} disponível. Abra o Stream Hub para atualizar.", "Stream Hub")
                     avisada = nova
-            except Exception as erro:  # o aviso nunca derruba o programa
+                abrindo = False
+            except Exception as erro:  # a atualização nunca derruba o programa
+                abrindo = False
                 print(f"atualização: {erro}", flush=True)
 
     threading.Thread(target=vigiar, daemon=True).start()
