@@ -45,6 +45,9 @@ Conferido o arquivo, clique em **Mais informações** e **Executar assim mesmo**
 - Teclas com programas, atalhos, pastas, perfis automáticos por aplicativo
 - Som por programa, microfone, Spotify, jogos, cotações e índices, bateria de aparelhos Logitech
 - Assistente de IA (Claude, OpenAI, Gemini, Groq, OpenRouter, Ollama ou compatível)
+- Temperatura do processador AMD Ryzen (opcional, em Ajustes), com o driver
+  [PawnIO](https://pawnio.eu/) e o módulo de leitura de
+  [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) (LGPL-2.1-or-later)
 - Funções de plugins antigos dependem do programa da fifine instalado no PC
 
 O código é aberto sob a [licença MIT](LICENSE). Veja também os [termos de uso](prototipo/termos.txt). Os pacotes de ícones têm licenças

@@ -73,8 +73,8 @@ label{display:block;margin:12px 0 4px;font-size:12px;color:var(--mut)}
 dialog{margin:auto;max-height:90vh;overflow:auto;background:var(--pane);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,92vw);box-shadow:0 24px 60px rgb(0 0 0/.5)}
 dialog::backdrop{background:rgb(5 6 10/.62);backdrop-filter:blur(3px)}
 dialog h2{margin:0 0 8px;font-size:16px}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 6px}
-.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mut);padding:7px 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin:4px 0 6px}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--mut);padding:7px 5px;font-size:12.5px}
 .tabs button[aria-selected=true]{color:var(--text);border-bottom-color:var(--acc);font-weight:600}
 .pane{min-height:340px}
 dialog .row{justify-content:flex-end;margin-top:16px}
@@ -755,6 +755,26 @@ setTimeout(checkUpdate, 4000);
 setInterval(checkUpdate, 3600000);
 addEventListener('focus', () => checkUpdate());
 $('#assist').onclick = () => send('/ia/abrir', {}).catch(() => toast('Não consegui abrir o assistente'));
+async function bindSensor(){
+ const status = $('#tpst'), box = $('#tpon');
+ let ocupado = false;
+ box.onchange = async () => {
+  ocupado = true; box.disabled = true;
+  status.textContent = box.checked ? 'Baixando e pedindo permissão ao Windows…' : 'Removendo…';
+  const r = await send('/sensor/' + (box.checked?'ligar':'desligar'), {}).catch(() => ({erro:'não consegui falar com o programa'}));
+  ocupado = false; box.disabled = false;
+  if (r.erro) { toast(r.erro); box.checked = !box.checked; }
+ };
+ while (status.isConnected) {
+  const d = await fetch('/sensor').then(r => r.json()).catch(() => null);
+  if (d && status.isConnected && !ocupado) {
+   box.checked = d.instalado; box.disabled = !d.suportado && !d.instalado;
+   status.textContent = d.graus!==null ? `✔ Lendo: ${Math.round(d.graus)}°C` : d.instalado ? 'Ligado, esperando a primeira leitura…'
+    : d.suportado ? 'Desligado' : 'Disponível só para processadores AMD Ryzen';
+  }
+  await new Promise(r => setTimeout(r, 1500));
+ }
+}
 async function bindDiscord(){
  const status = $('#dcst');
  $('#dcgo').onclick = async () => {
@@ -779,7 +799,7 @@ $('#settings').onclick = async () => {
  const p = state.perfis[profile], apps = [...new Set([...windows, p.app].filter(Boolean))];
  const options = (list, chosen) => list.map(([v,n]) => `<option value="${esc2(v)}"${String(v)===String(chosen)?' selected':''}>${esc2(n)}</option>`).join('');
  const pad = {titPos:'', icoTam:100, color:'#181b22', iconColor:'#ffffff', ...state.padrao};
- const tabs = [['geral','Geral'], ['teclas','Teclas'], ['discord','Discord'], ['versao','Atualizações'], ['copia','Cópia']];
+ const tabs = [['geral','Geral'], ['teclas','Teclas'], ['discord','Discord'], ['sensor','Temperatura'], ['versao','Atualizações'], ['copia','Cópia']];
  const check = (id, on, text) => `<label><input type="checkbox" id="${id}"${on?' checked':''}> ${text}</label>`;
  const panes = {
  geral: `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
@@ -809,6 +829,9 @@ $('#settings').onclick = async () => {
   <label for="dcsec">Client Secret</label><input type="password" id="dcsec" autocomplete="new-password">
   <p id="dcst" class="mut" role="status"></p>
   <div class="row" style="justify-content:flex-start"><button type="button" id="dcgo">Conectar</button><button type="button" id="dcoff">Esquecer os códigos</button></div>`,
+ sensor: `<label><input type="checkbox" id="tpon" disabled> Ler a temperatura do processador sem outro programa</label>
+  <p class="mut" id="tpst">…</p>
+  <p class="mut">Ao ligar, o Windows pede permissão de administrador. São baixados do GitHub do autor o driver PawnIO (se ainda não houver) e o módulo de leitura, e um leitor pequeno passa a iniciar com o Windows. Só para AMD Ryzen. Alguns anticheats podem implicar com o PawnIO; para tirar o driver, desinstale o PawnIO nos Aplicativos do Windows.</p>`,
  versao: `<p style="margin-top:8px">Versão instalada: <b>${esc2(programVersion||'?')}</b></p>
   ${check('sauto', state.autoatualizar!==false, 'Atualizar automaticamente')}
   <p class="mut">Ligada, a versão nova é baixada e instalada ao abrir o programa ou com a janela fechada. Desligada, você só é avisado.</p>
@@ -824,7 +847,7 @@ $('#settings').onclick = async () => {
   document.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-selected', x===b));
   document.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane!==b.dataset.tab);
  });
- bindDiscord();
+ bindDiscord(); bindSensor();
  picked.flash = !!state.destaque; picked.auto = state.autoatualizar!==false;
  $('#sflash').onchange = e => picked.flash = e.target.checked;
  $('#sauto').onchange = e => picked.auto = e.target.checked;

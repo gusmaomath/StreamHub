@@ -13,10 +13,14 @@ if [ -d programa/StreamHub/dados ]; then
   [ -d programa/StreamHub/dados/imagens ] && cp -r programa/StreamHub/dados/imagens "$B/dados-guardados/"
 fi
 "$PY" prototipo/info_exe.py "$B"
+# leitor de temperatura (C#, compilador que já vem no Windows)
+"$(cygpath -u "$WINDIR")/Microsoft.NET/Framework64/v4.0.30319/csc.exe" -nologo -platform:x64 -target:winexe -optimize+ -codepage:65001 \
+  -out:"$(cygpath -w "$B/StreamHubTemp.exe")" "$(cygpath -w "$R/sensor/StreamHubTemp.cs")"
+"$B/StreamHubTemp.exe" testar
 "$PY" -m PyInstaller --noconfirm --clean --noupx --windowed --version-file "$B/StreamHub.versao" --name StreamHub --icon "$R/prototipo/deck.ico" \
   --paths "$R/prototipo" --paths "$R/d6-teste" --add-data "$R/prototipo/index.html;." \
   --add-data "$R/prototipo/assistente.html;." --add-data "$R/prototipo/versao.json;." \
-  --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
+  --add-data "$B/StreamHubTemp.exe;." --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
 cp -r prototipo/icones programa/StreamHub/
 # o pacote do instalador é feito antes de devolver os perfis: nada pessoal vai nele
 "$PY" -c "

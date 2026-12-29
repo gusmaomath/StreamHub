@@ -31,6 +31,7 @@ import logi
 import mercado
 import metricas
 import plugins
+import sensor
 import som
 import visor
 
@@ -602,6 +603,8 @@ class Pagina(BaseHTTPRequestHandler):
             return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
             return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
+        if url.path == "/sensor":
+            return self.json(sensor.situacao())
         if url.path == "/discord":
             return self.json(discord_rpc.situacao())
         if url.path == "/ia/config":
@@ -693,6 +696,12 @@ class Pagina(BaseHTTPRequestHandler):
             corpo = json.loads(self.rfile.read(tamanho))
             if self.path.startswith("/ia/"):
                 return self.assistente(corpo)  # fora da trava: a resposta pode demorar
+            if self.path in ("/sensor/ligar", "/sensor/desligar"):  # fora da trava: espera o Windows
+                try:
+                    (sensor.ativar if self.path == "/sensor/ligar" else sensor.desativar)()
+                except (ValueError, OSError, KeyError, zipfile.BadZipFile) as erro:
+                    return self.json({"erro": str(erro)})
+                return self.json({})
             if self.path.startswith("/discord/"):
                 try:
                     if self.path == "/discord/esquecer":

@@ -2,7 +2,8 @@
 
 Fontes: contadores do Windows (PDH), NVML (placas NVIDIA), tabela SMBIOS (memória) e o
 próprio SSD. A temperatura do processador só é liberada a programas com driver; ela é lida
-do LibreHardwareMonitor quando ele está aberto com o servidor web ligado (porta 8085).
+do leitor próprio (sensor.py) ou, na falta dele, do LibreHardwareMonitor com o
+servidor web ligado (porta 8085).
 """
 import ctypes as C
 import json
@@ -10,6 +11,8 @@ import threading
 import time
 import urllib.request
 from ctypes import wintypes as W
+
+import sensor
 
 _trava = threading.RLock()
 
@@ -265,6 +268,9 @@ _sem_monitor = 0.0
 @_guardado(2)
 def cpu_temperatura():
     global _sem_monitor
+    graus = sensor.ler()
+    if graus is not None:
+        return graus
     if time.time() < _sem_monitor:
         return None
     try:
@@ -325,7 +331,7 @@ def _ligado():
 
 LEITURAS = {
     "mon.cpu.clock": _clock,
-    "mon.cpu.temp": lambda: _temperatura(cpu_temperatura(), "CPU", "abra o LHM"),
+    "mon.cpu.temp": lambda: _temperatura(cpu_temperatura(), "CPU", "ver Ajustes"),
     "mon.ram.gb": lambda: (f"{_br(memoria_usada() / 2**30)}GB", "RAM"),
     "mon.ram.mhz": lambda: (f"{memoria_mts()}MT/s" if memoria_mts() else "—", "RAM"),
     "mon.gpu.temp": lambda: _gpu("temp", "GPU", lambda n: f"{n}°C"),

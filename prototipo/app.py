@@ -59,6 +59,11 @@ def remover():
     if ctypes.windll.user32.MessageBoxW(None, "Remover o Stream Hub deste computador?\nSeus perfis serão mantidos.",
                                         "Stream Hub", 0x24) != 6:
         return
+    import sensor
+    try:
+        sensor.desativar()  # pede administrador só se o leitor de temperatura foi ligado
+    except OSError:
+        pass
     try:
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamHub")
     except OSError:
