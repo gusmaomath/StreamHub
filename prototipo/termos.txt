@@ -7,6 +7,7 @@ Ao instalar ou usar o Stream Hub, você concorda com estes termos. Se não conco
 Você pode instalar e usar o Stream Hub gratuitamente nos seus computadores. O programa não pode ser vendido nem apresentado como obra de outra pessoa sem autorização do autor.
 
 2. Programa independente
+O suporte a outros modelos além do fifine D6 é experimental.
 O Stream Hub não é um produto oficial nem tem vínculo com fifine, MiraBox, Elgato, Logitech, Spotify, Discord, Anthropic, OpenAI, Google ou outras empresas citadas. Nomes e logotipos pertencem aos seus donos.
 
 3. O que o programa faz no seu computador

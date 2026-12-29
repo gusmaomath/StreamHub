@@ -1,6 +1,6 @@
 # Stream Hub
 
-Programa para Windows que controla um aparelho de teclas com telas (testado no fifine D6, 15 teclas),
+Programa para Windows que controla aparelhos de teclas com telas,
 com interface própria, milhares de ícones e um assistente de IA com a sua própria chave.
 
 Projeto independente, sem vínculo com fifine, MiraBox, Elgato ou as marcas citadas.
@@ -9,6 +9,19 @@ Projeto independente, sem vínculo com fifine, MiraBox, Elgato ou as marcas cita
 
 Baixe o `StreamHub-Instalar.exe` na página de [Releases](../../releases/latest) e siga as etapas.
 O Windows pode avisar que o editor é desconhecido, porque o programa não é assinado.
+
+## Aparelhos
+
+| Situação | Modelos |
+| - | - |
+| Testado | fifine D6 |
+| Experimental (nunca testado no aparelho) | Elgato Stream Deck (1ª geração, V2, MK.2, Mini, XL, Neo, +); Ajazz AKP153 e AKP03; Mirabox HSV293S e N3; Mars Gaming MSD-ONE e MSD-TWO; Soomfon; TreasLin N3; Redragon SS-551; Mad Dog; Streonor; TMICE; Womier; Monstargear e outros da mesma família |
+
+Os botões giratórios e as faixas de toque ainda não têm função. Feche o programa do fabricante
+antes de usar. A lista completa está em [aparelhos.py](prototipo/aparelhos.py), escrita a partir de
+[python-elgato-streamdeck](https://github.com/abcminiuser/python-elgato-streamdeck),
+[mirajazz](https://github.com/4ndv/mirajazz), [opendeck-akp153](https://github.com/4ndv/opendeck-akp153)
+e [opendeck-akp03](https://github.com/4ndv/opendeck-akp03).
 
 ## O que faz
 

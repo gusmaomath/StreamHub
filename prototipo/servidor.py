@@ -34,6 +34,7 @@ import som
 AQUI = Path(__file__).parent
 sys.path.insert(0, str(AQUI.parent / "d6-teste"))
 import d6  # noqa: E402
+import aparelhos  # noqa: E402  (usa o d6)
 
 DADOS = Path(os.environ.get("D6_DADOS") or icones.BASE / "dados")
 ARQUIVO = DADOS / "perfil.json"
@@ -44,13 +45,13 @@ NOME_IMAGEM = re.compile(r"[0-9a-f]{32}\.(png|jpg|jpeg)")
 
 trava = threading.RLock()
 clientes = set()
-situacao = {"aparelho": False, "motivo": "procurando o D6"}
+situacao = {"aparelho": False, "motivo": "procurando o aparelho", "modelo": "fifine D6", "colunas": 5, "linhas": 3}
 
 
 # ---------- perfil ----------
 
 def validar_teclas(teclas, nivel=0):
-    if nivel > 8 or not isinstance(teclas, list) or len(teclas) != 15:
+    if nivel > 8 or not isinstance(teclas, list) or not 6 <= len(teclas) <= 36:
         raise ValueError("teclas")
     for t in teclas:
         if t is None:
@@ -95,6 +96,45 @@ def validar(estado):
         raise ValueError("tema")
     estado["escurecer"] = max(0, min(120, int(estado.get("escurecer", 0))))
     return estado
+
+
+def total_de_teclas():
+    return situacao["colunas"] * situacao["linhas"]
+
+
+def ampliar(teclas, total):
+    """Completa as listas para um aparelho maior. Nunca encurta: nada se perde ao trocar de modelo."""
+    mudou = len(teclas) < total
+    teclas.extend([None] * (total - len(teclas)))
+    for t in teclas:
+        if t and "keys" in t:
+            mudou |= ampliar(t["keys"], total)
+    return mudou
+
+
+def usar_modelo(modelo):
+    """Adota o formato do aparelho conectado e o guarda para quando ele estiver desligado."""
+    situacao.update(modelo=modelo.nome, colunas=modelo.colunas, linhas=modelo.linhas)
+    plugins.GRADE.update(columns=modelo.colunas, rows=modelo.linhas)
+    mudou = False
+    for p in app["estado"]["perfis"].values():
+        mudou |= ampliar(p["keys"], modelo.teclas)
+    if mudou:
+        app["versao"] += 1
+        salvar()
+    DADOS.mkdir(parents=True, exist_ok=True)
+    (DADOS / "aparelho.json").write_text(json.dumps({"modelo": modelo.nome}), encoding="utf-8")
+
+
+def ultimo_modelo():
+    """O último aparelho usado (D6_MODELO força um, para testar a tela)."""
+    nome = os.environ.get("D6_MODELO")
+    if not nome:
+        try:
+            nome = json.loads((DADOS / "aparelho.json").read_text(encoding="utf-8"))["modelo"]
+        except (OSError, ValueError, KeyError, TypeError):
+            nome = ""
+    return next((m for m in aparelhos.MODELOS if m.nome == nome), aparelhos.MODELOS[0])
 
 
 def carregar():
@@ -225,7 +265,8 @@ def piscar(k, cor, segundos):
 
 def apertar(indice):
     with trava:
-        tecla = teclas_atuais()[indice]
+        atuais = teclas_atuais()
+        tecla = atuais[indice] if indice < len(atuais) else None
         if not tecla:
             return
         if "keys" in tecla:
@@ -343,7 +384,8 @@ def desenhar(tecla, vivo=None):
     return img
 
 
-def para_jpeg(tecla, vivo=None, borda=""):
+def imagem_final(tecla, vivo=None, borda=""):
+    """A tecla pronta, em 100x100, antes de ir para o formato do aparelho."""
     try:
         img = desenhar(tecla, vivo)
         if tecla and tecla["type"] == "pendente":
@@ -353,23 +395,21 @@ def para_jpeg(tecla, vivo=None, borda=""):
             ImageDraw.Draw(img).rectangle([0, 0, 99, 99], outline=borda, width=7)
     except (OSError, ValueError):
         img = Image.new("RGB", (100, 100), "black")
-    saida = io.BytesIO()
-    img.rotate(180).save(saida, "JPEG", quality=90)
-    return saida.getvalue()
+    return img
 
 
 # ---------- aparelho ----------
 
 def mudar_situacao(ok, motivo=""):
-    if (ok, motivo) != (situacao["aparelho"], situacao["motivo"]):
+    if (ok, motivo) != (situacao["aparelho"], situacao["motivo"]) or ok:
         situacao.update(aparelho=ok, motivo=motivo)
-        print(f"aparelho: {'conectado' if ok else motivo}", flush=True)
+        print(f"aparelho: {situacao['modelo'] + ' conectado' if ok else motivo}", flush=True)
         avisar(dict(situacao))
 
 
 def cuidar_do_aparelho():
-    """Única thread que fala com o D6."""
-    dev, enviadas, brilho, marca = None, [None] * 15, None, None
+    """Única thread que fala com o aparelho."""
+    dev, enviadas, brilho, marca = None, [], None, None
     ultimo_sinal = ultima_checagem = ultimo_toque = 0.0
     parado = 0.0
     while True:
@@ -377,21 +417,24 @@ def cuidar_do_aparelho():
             agora = time.time()
             if agora - ultima_checagem >= 1:
                 ultima_checagem = agora
-                if antigo_aberto.is_set():
-                    if dev:
-                        dev.fechar()
-                        dev = None
-                    mudar_situacao(False, "feche o fifine Control Deck")
-                elif not dev:
-                    caminho = d6.achar_d6()
-                    if not caminho:
-                        mudar_situacao(False, "D6 não encontrado")
+                if dev and antigo_aberto.is_set() and dev.modelo.vid == 0x3142:
+                    dev.fechar()
+                    dev = None
+                if not dev:
+                    achado = aparelhos.procurar()
+                    if not achado:
+                        mudar_situacao(False, "aparelho não encontrado")
+                    elif antigo_aberto.is_set() and achado[0].vid == 0x3142:
+                        mudar_situacao(False, "feche o fifine Control Deck")
                     else:
-                        dev = d6.D6(caminho)
-                        for dados in (d6.DIS, d6.CLE_TUDO, d6.STP):
-                            dev.enviar(dados)
-                        enviadas, brilho, marca = [None] * 15, None, None
+                        modelo, caminho, caps = achado
+                        dev = aparelhos.Aparelho(modelo, aparelhos.Canal(caminho, caps))
+                        dev.iniciar()
+                        with trava:
+                            usar_modelo(modelo)
+                        enviadas, brilho, marca = [None] * modelo.teclas, None, None
                         mudar_situacao(True)
+                        avisar({"versao": app["versao"]})
                 parado = extras.parado_ha()
             if not dev:
                 time.sleep(0.5)
@@ -399,7 +442,7 @@ def cuidar_do_aparelho():
             with trava:
                 teclas = teclas_atuais()
                 valores = vivos()
-                bordas = {i: piscando[chave(i)][0] for i in range(15)
+                bordas = {i: piscando[chave(i)][0] for i in range(len(enviadas))
                           if chave(i) in piscando and piscando[chave(i)][1] > agora}
                 for i, v in valores.items():
                     carga = v[0][:-1] if v[0].endswith("%") and v[1] in ("fone", "mouse", "teclado", "bateria") else ""
@@ -412,39 +455,36 @@ def cuidar_do_aparelho():
                 limite = app["estado"].get("escurecer", 0) * 60
                 if limite and parado >= limite and agora - ultimo_toque >= limite:
                     novo_brilho = 0
-                copia = [dict(t) if t else None for t in teclas] if nova_marca != marca else None
+                copia = ([dict(t) if t else None for t in teclas] + [None] * len(enviadas))[:len(enviadas)] \
+                    if nova_marca != marca else None
             if novo_brilho != brilho:
                 brilho = novo_brilho
-                dev.enviar(d6.lig(brilho))
+                dev.brilho(brilho)
             if copia is not None:
                 marca = nova_marca
                 mudou = 0
                 for i, tecla in enumerate(copia):
-                    jpeg = para_jpeg(tecla, valores.get(i), bordas.get(i, ""))
+                    jpeg = aparelhos.converter(dev.modelo, i, imagem_final(tecla, valores.get(i), bordas.get(i, "")))
                     if jpeg != enviadas[i]:
-                        dev.enviar(d6.bat(i + 1, len(jpeg)))
-                        for bloco in d6.blocos(jpeg):
-                            dev.enviar(bloco)
+                        dev.imagem(i, jpeg)
                         enviadas[i] = jpeg
                         mudou += 1
                 if mudou:
-                    dev.enviar(d6.STP)
+                    dev.confirmar()
                     print(f"telas enviadas: {mudou}", flush=True)
             if agora - ultimo_sinal >= 8:
-                dev.enviar(d6.CONNECT)
+                dev.manter()
                 ultimo_sinal = agora
-            relatorio = dev.ler(50)
-            evento = d6.tecla_do_relatorio(relatorio) if relatorio else None
-            if evento and evento[1]:
-                print(f"tecla {evento[0]}", flush=True)
+            for posicao in dev.ler(50):
+                print(f"tecla {posicao + 1}", flush=True)
                 ultimo_toque = time.time()
-                apertar(evento[0] - 1)
+                apertar(posicao)
         except OSError as erro:
             print(f"erro: {erro}", flush=True)
             if dev:
                 dev.fechar()
                 dev = None
-            mudar_situacao(False, "conexão com o D6 perdida")
+            mudar_situacao(False, "conexão com o aparelho perdida")
 
 
 # ---------- página ----------
@@ -641,12 +681,12 @@ class Pagina(BaseHTTPRequestHandler):
                     if corpo["perfil"] != app["perfil"]:
                         automatico["anterior"] = None  # escolha manual vale mais
                     app["perfil"] = corpo["perfil"]
-                    app["caminho"] = [int(i) for i in corpo["caminho"] if 0 <= int(i) < 15][:8]
+                    app["caminho"] = [int(i) for i in corpo["caminho"] if 0 <= int(i) < 36][:8]
                     teclas_atuais()
                     avisar(navegacao())
                 elif self.path == "/apertar":
                     indice = int(corpo["tecla"])
-                    if not 0 <= indice < 15:
+                    if not 0 <= indice < 36:
                         raise ValueError("tecla")
                     apertar(indice)
                 else:
@@ -764,6 +804,7 @@ def iniciar():
     """Carrega o perfil, ocupa a porta e liga as threads. Falta só serve_forever()."""
     ia.pasta = DADOS
     app["estado"] = carregar()
+    usar_modelo(ultimo_modelo())
     servidor = Servidor(("127.0.0.1", PORTA), Pagina)
     if os.environ.get("D6_SEM_PLUGINS") != "1":
         ligar_plugins()

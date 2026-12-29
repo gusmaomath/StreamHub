@@ -179,12 +179,15 @@ const post = (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'
 const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
 const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value:'', name: INFO[type]?.name ?? 'Pasta', image:'', ...extra});
-const folder = () => mk('folder','Pasta',{keys: [mk('back'), ...Array(14).fill(null)]});
+let deck = {modelo:'fifine D6', colunas:5, linhas:3};
+const total = () => deck.colunas * deck.linhas;
+const folder = () => mk('folder','Pasta',{keys: [mk('back'), ...Array(total()-1).fill(null)]});
 
 let state = null, versao = 0, profile='p', path=[], sel=null, past=[], future=[], drag=null, lastPush=null;
 let saveTimer = 0, saving = false, dirty = false, values = {}, clipboard = null, programs = null;
 let pack = '', iconQuery = '', iconTimer = 0, packs = {};
-const keys = () => path.reduce((k,i) => k[i].keys, state.perfis[profile].keys);
+// a lista só cresce: num aparelho menor as teclas que sobram ficam guardadas
+const keys = () => { const k = path.reduce((l,i) => l[i].keys, state.perfis[profile].keys); while (k.length < total()) k.push(null); return k; };
 const snapshot = () => JSON.stringify(state);
 const nameOf = k => k.title || k.name || INFO[k.type]?.name || 'Pasta';
 
@@ -282,7 +285,8 @@ function renderDevice(){
  if (state.tema) document.documentElement.style.setProperty('--acc', state.tema); else document.documentElement.style.removeProperty('--acc');
  const dev = $('#device'), had = dev.contains(document.activeElement);
  dev.innerHTML = '';
- keys().forEach((k,i) => {
+ dev.style.gridTemplateColumns = `repeat(${deck.colunas},minmax(0,${deck.colunas>6?70:88}px))`;
+ keys().slice(0,total()).forEach((k,i) => {
   const b = document.createElement('button');
   b.className = 'key' + (k?'':' empty') + (sel===i?' sel':'') + (k?.keys?' folder':'') + (k?.title||values[i]?.[1]?' titled':'') + (k?.type==='pendente'?' off':'');
   b.style.background = k ? (k.cor2 ? `linear-gradient(${k.color},${k.cor2})` : k.color) : '';
@@ -350,7 +354,7 @@ async function paste(i){
 // cada cópia de uma tecla de plugin precisa do próprio código
 function renumber(k){ if (k?.ctx) k.ctx = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('').toUpperCase(); k?.keys?.forEach(renumber); return k; }
 function duplicate(i){
- const free = keys().findIndex(k => !k);
+ const free = keys().findIndex((k,n) => !k && n < total());
  if (!keys()[i] || free<0) return toast('Não há tecla vazia');
  change(()=>{ keys()[free] = renumber(JSON.parse(JSON.stringify(keys()[i]))); sel = free; });
 }
@@ -604,13 +608,14 @@ function render(withInspector){
  $('#undo').disabled = !past.length; $('#redo').disabled = !future.length;
 }
 function status(ok, why){
- $('#status').textContent = ok ? 'D6 conectado' : `D6: ${why}`;
+ $('#status').textContent = ok ? `${deck.modelo} conectado` : why;
  $('#dot').style.background = ok ? '#3ecf8e' : '#e0a030';
 }
 async function load(){
  const d = await (await fetch('/estado')).json();
  state = d.estado; versao = d.versao; profile = d.perfil; path = d.caminho; values = d.valores;
  sel = null; past = []; future = []; dirty = false;
+ deck = {modelo:d.modelo, colunas:d.colunas, linhas:d.linhas};
  status(d.aparelho, d.motivo); render(true);
 }
 function connect(){
@@ -630,7 +635,12 @@ function connect(){
    profile = m.nav.perfil; path = m.nav.caminho; sel = null; values = {}; trimPath(); render(true);
   }
   else if (m.versao) { if (m.versao > versao && !saving) load(); }
-  else status(m.aparelho, m.motivo);
+  else {
+   const outro = m.colunas!==deck.colunas || m.linhas!==deck.linhas;
+   deck = {modelo:m.modelo, colunas:m.colunas, linhas:m.linhas};
+   status(m.aparelho, m.motivo);
+   if (outro && state) render(true);
+  }
  };
 }
 
@@ -641,7 +651,7 @@ $('#pnew').onclick = async () => {
  if (!nome) return;
  if (Object.keys(state.perfis).length >= 20) return toast('Limite de 20 perfis');
  const id = 'p' + Date.now().toString(36).slice(-8);
- change(()=>{ state.perfis[id] = {nome, keys:Array(15).fill(null)}; });
+ change(()=>{ state.perfis[id] = {nome, keys:Array(total()).fill(null)}; });
  await saved(); go([], id);
 };
 $('#pren').onclick = async () => {
@@ -674,13 +684,13 @@ $('#settings').onclick = async () => {
  const options = (list, chosen) => list.map(([v,n]) => `<option value="${esc2(v)}"${String(v)===String(chosen)?' selected':''}>${esc2(n)}</option>`).join('');
  const body = `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
   <select id="sapp">${options([['','Nunca'], ...apps.map(x => [x,x])], p.app||'')}</select>
-  <label for="sdim">Apagar a tela do D6 com o PC parado</label>
+  <label for="sdim">Apagar a tela do aparelho com o PC parado</label>
   <select id="sdim">${options([[0,'Nunca'],[1,'Após 1 minuto'],[5,'Após 5 minutos'],[15,'Após 15 minutos'],[30,'Após 30 minutos']], state.escurecer||0)}</select>
   <label for="sacc">Cor de destaque do app</label>
   <select id="sacc">${options([['','Azul'],['#3ecf8e','Verde'],['#c792ff','Roxo'],['#ff5d6c','Vermelho'],['#ffb347','Laranja'],['#ff6ac1','Rosa'],['#4fd8ee','Ciano']], state.tema||'')}</select>
   <label><input type="checkbox" id="sboot"${a.inicio?' checked':''}> Iniciar junto com o Windows</label>
   <label><input type="checkbox" id="shide"${a.escondido?' checked':''}> Ao iniciar, ficar só no ícone perto do relógio</label>
-  ${a.fifine===null ? '' : `<label><input type="checkbox" id="sfif"${a.fifine?' checked':''}> Deixar o fifine Control Deck iniciar com o Windows (ele disputa o D6)</label>`}
+  ${a.fifine===null ? '' : `<label><input type="checkbox" id="sfif"${a.fifine?' checked':''}> Deixar o fifine Control Deck iniciar com o Windows (ele disputa o fifine D6)</label>`}
   <label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
   <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`;

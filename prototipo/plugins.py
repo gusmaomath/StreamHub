@@ -56,6 +56,8 @@ def catalogo():
 
 # ---------- WebSocket (o mínimo do RFC 6455) ----------
 
+GRADE = {"columns": 5, "rows": 3}  # o servidor atualiza com o aparelho conectado
+
 class Ligacao:
     def __init__(self, leitura, escrita):
         self.r, self.w, self.trava = leitura, escrita, threading.Lock()
@@ -172,7 +174,7 @@ class Host:
             "application": {"font": "Segoe UI", "language": "pt", "platform": "windows",
                             "platformVersion": "10.0", "version": "3.10.194"},
             "colors": {"highlightColor": "#0078FFFF"}, "devicePixelRatio": 1,
-            "devices": [{"id": DISPOSITIVO, "name": "D6", "size": {"columns": 5, "rows": 3}, "type": 0}],
+            "devices": [{"id": DISPOSITIVO, "name": "D6", "size": GRADE, "type": 0}],
             "plugin": {"uuid": pasta.removesuffix(".sdPlugin"), "version": versao}})
 
     def iniciar_plugin(self, acao):
@@ -221,7 +223,7 @@ class Host:
         if not acao:
             return
         carga = {"settings": tecla.get("settings") or {}, "isInMultiAction": False, "controller": "Keypad",
-                 "coordinates": {"column": posicao % 5, "row": posicao // 5},
+                 "coordinates": {"column": posicao % GRADE["columns"], "row": posicao // GRADE["columns"]},
                  "state": self.vivo.get(tecla["ctx"], {}).get("estado", 0), **(extra or {})}
         self.para_plugin(acao["plugin"], {"event": nome, "action": tecla["uuid"], "context": tecla["ctx"],
                                           "device": DISPOSITIVO, "payload": carga})
@@ -409,7 +411,7 @@ class _Pedido(BaseHTTPRequestHandler):
                     p["ligacao"], fila, p["fila"] = ligacao, p["fila"], []
                 print(f"plugin {pasta}: conectado", flush=True)
                 ligacao.enviar({"event": "deviceDidConnect", "device": DISPOSITIVO,
-                                "deviceInfo": {"name": "D6", "size": {"columns": 5, "rows": 3}, "type": 0}})
+                                "deviceInfo": {"name": "D6", "size": GRADE, "type": 0}})
                 for mensagem in fila:
                     ligacao.enviar(mensagem)
                 while (texto := ligacao.receber()) is not None:
@@ -448,7 +450,7 @@ class _Pedido(BaseHTTPRequestHandler):
             acao = self.host.acoes[item[0]["uuid"]]
             dados = {"action": item[0]["uuid"], "context": ctx, "device": DISPOSITIVO,
                      "payload": {"settings": item[0].get("settings") or {}, "controller": "Keypad",
-                                 "coordinates": {"column": item[1] % 5, "row": item[1] // 5}}}
+                                 "coordinates": {"column": item[1] % GRADE["columns"], "row": item[1] // GRADE["columns"]}}}
             args = [self.host.porta, segredo, "registerPropertyInspector",
                     self.host.info(acao["plugin"], acao["versao"]), json.dumps(dados)]
             corpo += ("<script>addEventListener('load',()=>setTimeout(()=>{const f=window.connectElgatoStreamDeckSocket"
