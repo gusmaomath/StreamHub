@@ -12,7 +12,8 @@ if [ -d programa/StreamHub/dados ]; then
   cp -r programa/StreamHub/dados/*.json "$B/dados-guardados/"
   [ -d programa/StreamHub/dados/imagens ] && cp -r programa/StreamHub/dados/imagens "$B/dados-guardados/"
 fi
-"$PY" -m PyInstaller --noconfirm --clean --windowed --name StreamHub --icon "$R/prototipo/deck.ico" \
+"$PY" prototipo/info_exe.py "$B"
+"$PY" -m PyInstaller --noconfirm --clean --noupx --windowed --version-file "$B/StreamHub.versao" --name StreamHub --icon "$R/prototipo/deck.ico" \
   --paths "$R/prototipo" --paths "$R/d6-teste" --add-data "$R/prototipo/index.html;." \
   --add-data "$R/prototipo/assistente.html;." --add-data "$R/prototipo/versao.json;." \
   --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
@@ -29,7 +30,7 @@ with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
 if [ -d "$B/dados-guardados" ]; then
   mkdir -p programa/StreamHub/dados; cp -r "$B/dados-guardados"/. programa/StreamHub/dados/
 fi
-"$PY" -m PyInstaller --noconfirm --clean --onefile --windowed --name StreamHub-Instalar --icon "$R/prototipo/deck.ico" \
+"$PY" -m PyInstaller --noconfirm --clean --noupx --onefile --windowed --version-file "$B/StreamHub-Instalar.versao" --name StreamHub-Instalar --icon "$R/prototipo/deck.ico" \
   --add-data "$B/app.zip;." --add-data "$R/prototipo/deck.ico;." --add-data "$R/prototipo/termos.txt;." \
   --add-data "$R/prototipo/versao.json;." --add-data "$R/prototipo/icones/CREDITOS.md;." \
   --distpath "$R/instalador" --workpath "$B/inst" --specpath "$B/inst" --log-level ERROR prototipo/instalador.py

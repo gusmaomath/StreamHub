@@ -23,6 +23,18 @@ antes de usar. A lista completa está em [aparelhos.py](prototipo/aparelhos.py),
 [mirajazz](https://github.com/4ndv/mirajazz), [opendeck-akp153](https://github.com/4ndv/opendeck-akp153)
 e [opendeck-akp03](https://github.com/4ndv/opendeck-akp03).
 
+## Aviso do Windows na instalação
+
+O instalador ainda não tem assinatura digital, então o Windows pode mostrar "O Windows protegeu o
+computador". Baixe apenas pela página de [Releases](../../releases) deste repositório. Se quiser
+conferir o arquivo, compare o código abaixo com o `sha256` mostrado ao lado dele no release:
+
+```powershell
+Get-FileHash .\StreamHub-Instalar.exe
+```
+
+Conferido o arquivo, clique em **Mais informações** e **Executar assim mesmo**.
+
 ## O que faz
 
 - Teclas com programas, atalhos, pastas, perfis automáticos por aplicativo
