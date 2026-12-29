@@ -549,6 +549,18 @@ async function showSound(i){
  box.value = current;
  box.onchange = () => change(()=>{ keys()[i].value = box.value; });
 }
+async function showLogitech(i){
+ const box = $('#logi'), list = await (await fetch('/logitech')).json().catch(() => []);
+ if (box !== $('#logi')) return;
+ const current = keys()[i].value || '';
+ // o valor gravado é o nome do aparelho (ou o tipo, em perfis antigos)
+ const items = list.filter(d => d.bateria!==null).map(d => [d.nome, `${d.nome} (${d.bateria}%)`]);
+ if (current && !items.some(([v]) => v===current)) items.push([current, `${current} (desligado)`]);
+ box.innerHTML = [['','O primeiro com bateria'], ...items].map(([v,n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+ box.value = current;
+ box.onchange = () => change(()=>{ keys()[i].value = box.value; });
+ if (!list.length) box.insertAdjacentHTML('afterend', '<p class="mut">Nenhum aparelho lido ainda. Confira se o G HUB está aberto e clique na tecla de novo.</p>');
+}
 let games = null;
 async function showGames(i){
  const box = $('#games');
