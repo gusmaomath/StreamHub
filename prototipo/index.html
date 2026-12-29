@@ -174,7 +174,7 @@ const CATALOG = {
  'Informações':[['clock','Relógio','clock'],['date','Data','clock'],['timer','Cronômetro regressivo','clock'],['logi.bat','Bateria Logitech','bat']],
  'Aparelho':[['deck.mais','Aumentar brilho','sun'],['deck.menos','Diminuir brilho','sun']]
 };
-const LIVE_TYPES = ['mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','mic.toggle','clock','date','timer','mon.cpu','mon.ram','mon.disk','mon.cpu.clock','mon.cpu.temp','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.clock','mon.gpu.memclock','mon.gpu.watts','mon.gpu.fan','mon.ram.gb','mon.ram.mhz','mon.rede.baixar','mon.rede.enviar','mon.disco.ativo','mon.disco.ler','mon.disco.gravar','mon.disco.temp','mon.sys.processos','mon.sys.threads','mon.sys.ligado'];
+const LIVE_TYPES = ['mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','clock','date','timer','mon.cpu','mon.ram','mon.disk','mon.cpu.clock','mon.cpu.temp','mon.gpu.temp','mon.gpu.uso','mon.gpu.vram','mon.gpu.clock','mon.gpu.memclock','mon.gpu.watts','mon.gpu.fan','mon.ram.gb','mon.ram.mhz','mon.rede.baixar','mon.rede.enviar','mon.disco.ativo','mon.disco.ler','mon.disco.gravar','mon.disco.temp','mon.sys.processos','mon.sys.threads','mon.sys.ligado'];
 LIVE_TYPES.push(...CATALOG['Mercado'].map(a => a[0]).filter(id => !LIVE_TYPES.includes(id)));
 const CLOSED = 'Windows|Informações|Aparelho';
 // atalho que cada tecla do Discord envia; o mesmo precisa estar em Atalhos de teclado do Discord
@@ -678,6 +678,9 @@ async function load(){
  deck = {modelo:d.modelo, colunas:d.colunas, linhas:d.linhas};
  if (d.programa) { programVersion = d.programa; $('#ver').textContent = 'v'+d.programa; }
  status(d.aparelho, d.motivo); render(true);
+ // a tecla do microfone passou a ser desenhada aqui: gera o ícone das que já existiam
+ const semDesenho = list => list.some(k => k && ((k.type==='mic.toggle' && !k.face) || (k.keys && semDesenho(k.keys))));
+ if (Object.values(state.perfis).some(p => semDesenho(p.keys))) { dirty = true; save(); }
 }
 function connect(){
  const ev = new EventSource('/eventos');

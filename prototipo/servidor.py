@@ -19,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 import acoes
 import atualizacao
@@ -246,7 +246,7 @@ def vivos():
     achados = {}
     for i, t in enumerate(teclas_atuais()):
         v = t and valor_da_tecla(t, i)
-        if v and visor.cuida(t["type"]):  # a tela mostra o mesmo desenho do aparelho
+        if v and (visor.cuida(t["type"]) or t["type"] in COM_ESTADO):  # a tela mostra o mesmo desenho do aparelho
             png = io.BytesIO()
             imagem_final(t, v).save(png, "PNG")
             v = (v[0], v[1], "data:image/png;base64," + base64.b64encode(png.getvalue()).decode())
@@ -370,10 +370,23 @@ def fundo(tecla):
     return base
 
 
+# teclas de liga/desliga: ficam com o ícone; desativado, o desenho fica vermelho
+COM_ESTADO = ("mic.toggle", "dc.mute", "dc.deafen")
+
+
+def avermelhar(img, tecla):
+    """Pinta de vermelho o que não é fundo (ícone e título)."""
+    mascara = ImageChops.difference(img, fundo(tecla)).convert("L").point(lambda v: min(255, v * 2))
+    return Image.composite(Image.new("RGB", img.size, visor.VERMELHO), img, mascara)
+
+
 def desenhar(tecla, vivo=None):
     """Imagem 100x100 de uma tecla. `face` é o desenho feito pelo editor."""
     if not tecla:
         return Image.new("RGB", (100, 100), "black")
+    if vivo and tecla["type"] in COM_ESTADO:
+        img = desenhar(tecla)
+        return avermelhar(img, tecla) if vivo[0] in ("MUDO", "SURDO") else img
     imagem = tecla.get("image")
     do_plugin, titulo_plugin = host.desenho(tecla) if host and tecla["type"] == "plugin" else (None, None)
     if tecla["type"] == "plugin":
@@ -476,9 +489,6 @@ def cuidar_do_aparelho():
                 valores = vivos()
                 bordas = {i: piscando[chave(i)][0] for i in range(len(enviadas))
                           if chave(i) in piscando and piscando[chave(i)][1] > agora}
-                for i, v in valores.items():
-                    if v[0] in ("MUDO", "SURDO"):
-                        bordas.setdefault(i, "#ff3b4e")
                 nova_marca = (app["versao"], app["perfil"], tuple(app["caminho"]), str(valores), str(bordas), getattr(plugin_mudou, "contador", 0))
                 novo_brilho = app["estado"]["brilho"]
                 limite = app["estado"].get("escurecer", 0) * 60
