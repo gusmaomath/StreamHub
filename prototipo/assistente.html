@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assistente · Stream Hub</title>
+<style>
+:root{--bg:#0f1115;--pane:#161920;--line:#262b35;--text:#e7e9ee;--mut:#8b93a3;--acc:#6e8bff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,sans-serif;height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on{background:#d93a4c;border-color:#d93a4c;color:#fff;animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.65}}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--pane);border-bottom:1px solid var(--line)}
+header strong{flex:1}
+header small{color:var(--mut);font-weight:400}
+#chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.msg{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px 12px;border-radius:12px;max-width:92%;user-select:text}
+.user{align-self:flex-end;background:var(--acc);color:#fff}
+.assistant{background:var(--pane);border:1px solid var(--line)}
+.erro{background:#3a1d24;border:1px solid #d93a4c}
+.mut{color:var(--mut);font-size:12.5px}
+footer{padding:10px 14px;border-top:1px solid var(--line);background:var(--pane)}
+footer .row{display:flex;gap:8px;margin-top:8px;align-items:center}
+footer .row span{flex:1}
+#cfg{flex:1;overflow:auto;padding:14px}
+#cfg label{display:block;margin:12px 0 4px}
+#cfg .row{display:flex;gap:8px;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><strong>Assistente <small id="who"></small></strong>
+ <button id="clear" title="Começar outra conversa">Nova</button>
+ <button id="gear" title="Configurar">⚙</button></header>
+<div id="chat" aria-live="polite"></div>
+<form id="cfg" hidden autocomplete="off">
+ <label for="servico">Serviço de IA</label><select id="servico"></select>
+ <div id="basebox"><label for="base">Endereço da API</label><input id="base" placeholder="https://…/v1"></div>
+ <label for="chave">Chave de API</label><input type="password" id="chave" autocomplete="new-password">
+ <p class="mut">Fica criptografada neste usuário do Windows. O uso é cobrado pelo serviço na sua conta.</p>
+ <label for="modelo">Modelo</label><input id="modelo" list="lista"><datalist id="lista"></datalist>
+ <div class="row"><button type="button" id="listar">Buscar modelos</button><button type="button" id="apagar">Apagar chaves</button></div>
+ <label for="instrucao">Como a IA deve responder</label><textarea id="instrucao" rows="3"></textarea>
+ <label for="voz">Voz</label><select id="voz">
+  <option value="windows">Digitação por voz do Windows (Win+H)</option>
+  <option value="api">Transcrição por API (escolhe o microfone)</option></select>
+ <div id="vozbox">
+  <label for="microfone">Microfone</label><select id="microfone"></select>
+  <label for="voz_base">Endereço da transcrição</label><input id="voz_base">
+  <label for="voz_modelo">Modelo de transcrição</label><input id="voz_modelo">
+  <label for="voz_chave">Chave da transcrição</label><input type="password" id="voz_chave" autocomplete="new-password">
+  <p class="mut">O áudio é enviado para este endereço.</p>
+ </div>
+ <p class="mut" id="winvoz">Usa o microfone padrão do Windows e o serviço de voz da Microsoft.</p>
+ <div class="row"><button class="primary">Salvar</button><button type="button" id="voltar">Voltar</button></div>
+ <p class="mut" id="aviso" role="status"></p>
+</form>
+<footer id="foot">
+ <textarea id="pergunta" rows="2" placeholder="Pergunte… (Enter envia)" aria-label="Pergunta"></textarea>
+ <div class="row"><button id="mic">🎤 Falar</button><span class="mut" id="estado"></span><button class="primary" id="enviar">Enviar</button></div>
+</footer>
+<script>
+const $ = s => document.querySelector(s);
+let cfg = null, history = [], recording = false, busy = false, seen = null;
+
+async function api(url, data){
+ const r = await fetch(url, data===undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+ if (!r.ok) throw new Error(r.status===403 ? 'recusado' : 'falhou ('+r.status+')');
+ const j = await r.json();
+ if (j.erro) throw new Error(j.erro);
+ return j;
+}
+function say(cls, text){
+ const d = document.createElement('div'); d.className = 'msg '+cls; d.textContent = text;
+ $('#chat').append(d); $('#chat').scrollTop = $('#chat').scrollHeight; return d;
+}
+async function send(){
+ const text = $('#pergunta').value.trim();
+ if (!text || busy) return;
+ busy = true; $('#pergunta').value = ''; say('user', text); history.push({role:'user', content:text});
+ const wait = say('assistant', 'Pensando…');
+ try {
+  const r = await api('/ia/perguntar', {mensagens:history});
+  wait.textContent = r.texto; history.push({role:'assistant', content:r.texto});
+ } catch (e) { wait.textContent = e.message; wait.classList.add('erro'); history.pop(); $('#pergunta').value = text; }
+ busy = false; $('#chat').scrollTop = $('#chat').scrollHeight;
+}
+function mic(on){
+ recording = on; $('#mic').classList.toggle('on', on);
+ $('#mic').textContent = on ? '■ Parar e enviar' : '🎤 Falar';
+}
+async function talk(){
+ if (cfg.voz==='windows') {
+  if (recording) { mic(false); await api('/ia/ditado', {}); setTimeout(send, 700); }
+  else { $('#pergunta').focus(); mic(true); await api('/ia/ditado', {}); }
+  return;
+ }
+ try {
+  if (!recording) { await api('/ia/gravar', {ligar:true}); mic(true); $('#estado').textContent = 'Ouvindo…'; return; }
+  mic(false); $('#estado').textContent = 'Transcrevendo…';
+  const r = await api('/ia/gravar', {ligar:false});
+  $('#estado').textContent = r.texto ? '' : 'Não ouvi nada';
+  if (r.texto) { $('#pergunta').value = r.texto; await send(); }
+ } catch (e) { mic(false); $('#estado').textContent = ''; say('erro', e.message); }
+}
+
+// ---------- configuração ----------
+function showConfig(open){ $('#cfg').hidden = !open; $('#chat').hidden = $('#foot').hidden = open; if (open) fillConfig(); }
+function toggles(){
+ $('#basebox').hidden = $('#servico').value!=='outro';
+ $('#vozbox').hidden = $('#voz').value!=='api'; $('#winvoz').hidden = $('#voz').value==='api';
+}
+async function fillConfig(){
+ cfg = await api('/ia/config');
+ $('#servico').innerHTML = Object.entries(cfg.servicos).map(([k,s]) => `<option value="${k}">${s.titulo}</option>`).join('');
+ for (const f of ['servico','base','modelo','instrucao','voz','voz_base','voz_modelo']) $('#'+f).value = cfg[f];
+ const mics = await api('/ia/microfones');
+ $('#microfone').innerHTML = '<option value="-1">Padrão do Windows</option>' + mics.map(m => `<option value="${m.id}"></option>`).join('');
+ mics.forEach((m,i) => $('#microfone').options[i+1].textContent = m.nome);
+ $('#microfone').value = cfg.microfone;
+ $('#chave').value = $('#voz_chave').value = '';
+ $('#chave').placeholder = cfg.tem_chave ? 'Chave salva (deixe vazio para manter)' : 'Cole a sua chave';
+ $('#voz_chave').placeholder = cfg.tem_voz_chave ? 'Chave salva (deixe vazio para manter)' : 'Cole a chave da transcrição';
+ toggles();
+}
+async function saveConfig(extra={}){
+ const data = {...extra};
+ for (const f of ['servico','base','modelo','instrucao','voz','voz_base','voz_modelo','microfone','chave','voz_chave']) data[f] = $('#'+f).value;
+ await api('/ia/config', data);
+ await fillConfig(); await header();
+}
+async function header(){
+ cfg = await api('/ia/config');
+ $('#who').textContent = cfg.pronta ? `· ${cfg.modelo}` : '· não configurado';
+}
+$('#servico').onchange = () => { $('#modelo').value = cfg.servicos[$('#servico').value].modelo; $('#lista').innerHTML = ''; toggles(); };
+$('#voz').onchange = toggles;
+$('#cfg').onsubmit = async e => { e.preventDefault(); try { await saveConfig(); $('#aviso').textContent = 'Salvo'; } catch (x) { $('#aviso').textContent = x.message; } };
+$('#listar').onclick = async () => {
+ $('#aviso').textContent = 'Buscando…';
+ try {
+  await saveConfig();
+  const list = await api('/ia/modelos', {});
+  $('#lista').innerHTML = list.modelos.map(m => `<option value="${m.replace(/"/g,'')}">`).join('');
+  $('#aviso').textContent = `${list.modelos.length} modelos: apague o campo Modelo para ver a lista`;
+ } catch (x) { $('#aviso').textContent = x.message; }
+};
+$('#apagar').onclick = async () => { try { await saveConfig({apagar_chave:true, apagar_voz_chave:true}); $('#aviso').textContent = 'Chaves apagadas'; } catch (x) { $('#aviso').textContent = x.message; } };
+$('#gear').onclick = () => showConfig($('#cfg').hidden);
+$('#voltar').onclick = () => showConfig(false);
+$('#clear').onclick = () => { history = []; $('#chat').innerHTML = ''; showConfig(false); };
+$('#enviar').onclick = send;
+$('#mic').onclick = talk;
+$('#pergunta').onkeydown = e => { if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); if (recording && cfg.voz==='windows') mic(false); send(); } };
+
+// pedidos vindos das teclas do D6
+async function watch(){
+ try {
+  const e = await api('/ia/evento');
+  if (seen===null) seen = e.acao && !history.length ? e.n-1 : e.n;
+  if (e.n!==seen) {
+   seen = e.n; showConfig(false); await header();
+   if (e.acao==='voz') await talk();
+   else if (e.acao==='perguntar') { $('#pergunta').value = e.texto; await send(); }
+   else $('#pergunta').focus();
+  }
+ } catch {}
+ setTimeout(watch, 400);
+}
+header().then(() => { if (!cfg.pronta) say('assistant', 'Para começar, abra ⚙, escolha a IA, cole a sua chave e salve.'); watch(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+"""Aviso de atualização pelos releases do GitHub.
+
+O arquivo versao.json diz a versão e o repositório; quem preenche é a montagem
+do release (.github/workflows/release.yml). Sem repositório, nada é consultado.
+"""
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+PASTA = Path(getattr(sys, "_MEIPASS", Path(__file__).parent))
+INSTALADOR = "StreamHub-Instalar.exe"
+_cache = {"quando": 0.0, "release": None}
+
+
+def versao():
+    try:
+        dados = json.loads((PASTA / "versao.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        dados = {}
+    return str(dados.get("versao", "1.0.0")), str(dados.get("repo", ""))
+
+
+def numeros(texto):
+    try:
+        return tuple(int(p) for p in texto.lstrip("vV").split("."))
+    except ValueError:
+        return ()
+
+
+def _pedir(url, prazo=15):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "StreamHub"}), timeout=prazo)
+
+
+def ultimo_release(repo):
+    if time.time() - _cache["quando"] > 3600:  # no máximo uma consulta por hora
+        _cache["quando"] = time.time()
+        try:
+            with _pedir(f"https://api.github.com/repos/{repo}/releases/latest") as r:
+                _cache["release"] = json.loads(r.read(2_000_000))
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+            _cache["release"] = None
+    return _cache["release"]
+
+
+def situacao():
+    atual, repo = versao()
+    release = ultimo_release(repo) if repo else None
+    nova = str(release.get("tag_name", "")) if release else ""
+    return {"atual": atual, "nova": nova.lstrip("vV") if numeros(nova) > numeros(atual) else "",
+            "pagina": f"https://github.com/{repo}/releases/latest" if repo else ""}
+
+
+def baixar():
+    """Baixa o instalador do release novo e confere o SHA-256 informado pelo GitHub."""
+    if not situacao()["nova"]:
+        raise ValueError("não há versão nova")
+    repo = versao()[1]
+    arquivo = next((a for a in ultimo_release(repo).get("assets", []) if a.get("name") == INSTALADOR), None)
+    if not arquivo:
+        raise ValueError("o release não tem o instalador")
+    url, digest = str(arquivo.get("browser_download_url", "")), str(arquivo.get("digest") or "")
+    if not url.startswith(f"https://github.com/{repo}/releases/download/") or not digest.startswith("sha256:"):
+        raise ValueError("não consegui conferir o arquivo; baixe pela página do release")
+    destino = Path(tempfile.mkdtemp(prefix="streamhub-")) / INSTALADOR
+    soma, total = hashlib.sha256(), 0
+    with _pedir(url, 60) as r, destino.open("wb") as f:
+        while bloco := r.read(1 << 20):
+            total += len(bloco)
+            if total > 500_000_000:
+                raise ValueError("arquivo grande demais")
+            soma.update(bloco)
+            f.write(bloco)
+    if soma.hexdigest() != digest[7:].lower():
+        os.remove(destino)
+        raise ValueError("o arquivo baixado não confere; tente de novo")
+    return destino

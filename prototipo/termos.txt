@@ -1,0 +1,36 @@
+TERMOS DE USO DO STREAM HUB
+Versão 1.0
+
+Ao instalar ou usar o Stream Hub, você concorda com estes termos. Se não concordar, cancele a instalação.
+
+1. Licença de uso
+Você pode instalar e usar o Stream Hub gratuitamente nos seus computadores. O programa não pode ser vendido nem apresentado como obra de outra pessoa sem autorização do autor.
+
+2. Programa independente
+O Stream Hub não é um produto oficial nem tem vínculo com fifine, MiraBox, Elgato, Logitech, Spotify, Discord, Anthropic, OpenAI, Google ou outras empresas citadas. Nomes e logotipos pertencem aos seus donos.
+
+3. O que o programa faz no seu computador
+Ele se comunica com o aparelho de teclas, abre programas, endereços e arquivos, envia atalhos de teclado, ajusta volumes e microfone e, quando você pede, lê o texto selecionado. Essas ações seguem a configuração das teclas. Use somente configurações e cópias de segurança em que você confia.
+
+4. Dados e privacidade
+Os perfis ficam guardados neste computador. O Stream Hub não envia dados ao autor.
+Algumas funções usam serviços de terceiros pela internet:
+- Assistente de IA: o texto da pergunta, o texto selecionado e o áudio da sua voz (conforme a opção de voz) são enviados ao serviço que você escolher.
+- Mercado: consulta cotações e índices em serviços públicos.
+- Atualizações: o programa consulta o GitHub para saber se há versão nova e só baixa se você aceitar.
+Cada serviço tem os seus próprios termos e política de privacidade.
+
+5. Chaves de API e custos
+A chave é sua e fica criptografada no seu usuário do Windows. O uso dos serviços de IA pode ser cobrado pelo fornecedor. Os custos são de sua responsabilidade.
+
+6. Informações financeiras e respostas de IA
+Cotações e índices podem estar atrasados ou errados e não são recomendação de investimento. Respostas de IA também podem estar erradas. Confira antes de decidir qualquer coisa.
+
+7. Ícones de terceiros
+Os pacotes de ícones têm licenças próprias (MIT, ISC, Apache 2.0, CC0, CC BY e CC BY-SA), listadas em "Licenças dos ícones". Elas continuam valendo, inclusive a obrigação de dar crédito aos autores.
+
+8. Sem garantia
+O programa é fornecido como está. Na medida permitida pela lei, o autor não responde por perdas ou danos causados pelo uso. Isso não afasta direitos garantidos pelo Código de Defesa do Consumidor.
+
+9. Remoção
+Você pode desinstalar a qualquer momento em Configurações do Windows, Aplicativos. Os seus perfis são mantidos.

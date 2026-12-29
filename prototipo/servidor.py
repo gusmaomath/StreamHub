@@ -1,0 +1,786 @@
+"""O Stream Hub: guarda o perfil, controla o aparelho e executa as ações.
+
+  python servidor.py   ->  http://127.0.0.1:8737  (a página é só o editor)
+
+Só aceita conexões deste computador.
+"""
+import base64
+import io
+import json
+import os
+import queue
+import re
+import subprocess
+import sys
+import threading
+import time
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from PIL import Image, ImageDraw, ImageFont
+
+import acoes
+import atualizacao
+import extras
+import ia
+import icones
+import logi
+import mercado
+import plugins
+import som
+
+AQUI = Path(__file__).parent
+sys.path.insert(0, str(AQUI.parent / "d6-teste"))
+import d6  # noqa: E402
+
+DADOS = Path(os.environ.get("D6_DADOS") or icones.BASE / "dados")
+ARQUIVO = DADOS / "perfil.json"
+PORTA = int(os.environ.get("D6_PORTA") or 8737)
+SEM_APARELHO = os.environ.get("D6_SEM_APARELHO") == "1"
+HOSTS = {f"127.0.0.1:{PORTA}", f"localhost:{PORTA}"}
+NOME_IMAGEM = re.compile(r"[0-9a-f]{32}\.(png|jpg|jpeg)")
+
+trava = threading.RLock()
+clientes = set()
+situacao = {"aparelho": False, "motivo": "procurando o D6"}
+
+
+# ---------- perfil ----------
+
+def validar_teclas(teclas, nivel=0):
+    if nivel > 8 or not isinstance(teclas, list) or len(teclas) != 15:
+        raise ValueError("teclas")
+    for t in teclas:
+        if t is None:
+            continue
+        for campo in ("type", "title", "icon", "color", "value"):
+            if not isinstance(t[campo], str):
+                raise ValueError(campo)
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", t.get("iconColor", "#ffffff")):
+            raise ValueError("cor do ícone")
+        if not re.fullmatch(r"#[0-9a-fA-F]{6}", t["color"]):
+            raise ValueError("cor")
+        for campo in ("cor2", "borda", "titCor"):
+            if t.get(campo) and not re.fullmatch(r"#[0-9a-fA-F]{6}", t[campo]):
+                raise ValueError(campo)
+        if t.get("titPos", "") not in ("", "cima", "meio", "oculto"):
+            raise ValueError("posição do título")
+        for campo, menor, maior in (("titTam", 10, 26), ("icoTam", 40, 140)):
+            if campo in t and not (isinstance(t[campo], int) and menor <= t[campo] <= maior):
+                raise ValueError(campo)
+        if t.get("image") and not NOME_IMAGEM.fullmatch(t["image"]):
+            raise ValueError("imagem")
+        if t["type"] == "plugin":
+            if not (re.fullmatch(r"[0-9A-F]{32}", t["ctx"]) and isinstance(t["uuid"], str)
+                    and isinstance(t.get("settings", {}), dict)):
+                raise ValueError("plugin")
+        if "keys" in t:
+            validar_teclas(t["keys"], nivel + 1)
+
+
+def validar(estado):
+    if not 1 <= len(estado["perfis"]) <= 20 or not all(re.fullmatch(r"[a-z0-9]{1,12}", i) for i in estado["perfis"]):
+        raise ValueError("perfis")
+    for p in estado["perfis"].values():
+        if not isinstance(p["nome"], str):
+            raise ValueError("nome")
+        validar_teclas(p["keys"])
+    for p in estado["perfis"].values():
+        if not isinstance(p.get("app", ""), str):
+            raise ValueError("programa do perfil")
+    estado["brilho"] = max(20, min(100, int(estado["brilho"])))
+    if not re.fullmatch(r"(#[0-9a-fA-F]{6})?", estado.get("tema", "")):
+        raise ValueError("tema")
+    estado["escurecer"] = max(0, min(120, int(estado.get("escurecer", 0))))
+    return estado
+
+
+def carregar():
+    if ARQUIVO.exists():
+        return validar(json.loads(ARQUIVO.read_text(encoding="utf-8")))
+    vazio = {"nome": "Meu perfil", "keys": [None] * 15}
+    return {"brilho": 100, "perfis": {"p": vazio, "s": {"nome": "Novo perfil", "keys": [None] * 15}}}
+
+
+def salvar():
+    DADOS.mkdir(parents=True, exist_ok=True)
+    temporario = ARQUIVO.with_suffix(".tmp")
+    temporario.write_text(json.dumps(app["estado"], ensure_ascii=False), encoding="utf-8")
+    if ARQUIVO.exists():
+        os.replace(ARQUIVO, ARQUIVO.with_suffix(".bak"))
+    os.replace(temporario, ARQUIVO)
+
+
+app = {"estado": None, "versao": 1, "perfil": "p", "caminho": []}
+
+
+PORTA_PLUGINS = int(os.environ.get("D6_PORTA_PLUGINS") or PORTA + 1000)
+host = None
+APERTAVEIS = ("mic.toggle", "som.", "spvol.", "sp.agora")  # mostram valor e também agem
+piscando = {}  # chave da tecla -> (cor, até quando)
+antigo_aberto = threading.Event()
+cronometros = {}  # (perfil, caminho, tecla) -> [fim ou None, segundos restantes]
+
+
+def chave(indice):
+    return app["perfil"], tuple(app["caminho"]), indice
+
+
+def restante(c):
+    return max(0, c[0] - time.time()) if c[0] else c[1]
+
+
+def valor_da_tecla(tecla, indice):
+    """(texto, legenda[, imagem]) das teclas que mudam sozinhas, ou None."""
+    if tecla["type"] == "plugin":
+        v = host and host.vivo.get(tecla["ctx"])
+        if not v:
+            return None
+        imagem = f"/plugin-imagem/{tecla['ctx']}?n={v['n']}" if host.desenho(tecla)[0] else ""
+        titulo = v.get("titulo") or ""
+        if not imagem and titulo.strip():  # só texto (sensores): mostra grande
+            grande, _, resto = titulo.strip().partition("\n")
+            return grande, resto, ""
+        return "", titulo, imagem
+    if tecla["type"].startswith("mkt."):
+        return mercado.valor(tecla["type"], tecla.get("value", ""))
+    if tecla["type"] == "logi.bat":
+        return logi.valor(tecla.get("value", ""))
+    if tecla["type"].startswith(("som.", "spvol.")):
+        return acoes.valor_de_som(tecla["type"], tecla.get("value", ""))
+    if tecla["type"] != "timer":
+        return acoes.valor_vivo(tecla["type"])
+    c = cronometros.get(chave(indice))
+    total = minutos(tecla) * 60
+    s = int(restante(c) + 0.999) if c else total
+    if c and not s:
+        return "FIM", "toque"
+    return f"{s // 60}:{s % 60:02}", "pausado" if c and not c[0] else ""
+
+
+def minutos(tecla):
+    v = tecla.get("value", "").strip()
+    return min(int(v), 999) if v.isdigit() and int(v) else 5
+
+
+def cronometrar(tecla, indice):
+    k = chave(indice)
+    c = cronometros.get(k)
+    if c is None:
+        cronometros[k] = [time.time() + minutos(tecla) * 60, 0]
+    elif not restante(c):
+        del cronometros[k]
+    elif c[0]:
+        cronometros[k] = [None, restante(c)]
+    else:
+        cronometros[k] = [time.time() + c[1], 0]
+
+
+def vivos():
+    """Valores das teclas da pasta aberta que mudam sozinhas."""
+    achados = {}
+    for i, t in enumerate(teclas_atuais()):
+        v = t and valor_da_tecla(t, i)
+        if v:
+            achados[i] = v
+    return achados
+
+
+def teclas_atuais():
+    """Teclas da pasta aberta; encurta o caminho se a pasta deixou de existir."""
+    if app["perfil"] not in app["estado"]["perfis"]:
+        app["perfil"], app["caminho"] = next(iter(app["estado"]["perfis"])), []
+    teclas, validos = app["estado"]["perfis"][app["perfil"]]["keys"], []
+    for i in app["caminho"]:
+        if not (teclas[i] and "keys" in teclas[i]):
+            break
+        validos.append(i)
+        teclas = teclas[i]["keys"]
+    app["caminho"] = validos
+    return teclas
+
+
+def avisar(msg):
+    with trava:
+        for fila in clientes:
+            fila.put(msg)
+
+
+def navegacao():
+    return {"nav": {"perfil": app["perfil"], "caminho": app["caminho"]}}
+
+
+def vigiar_programa_antigo():
+    """Fora da thread do aparelho, para não atrasar a leitura das teclas."""
+    while True:
+        (antigo_aberto.set if d6.programa_antigo_aberto() else antigo_aberto.clear)()
+        time.sleep(3)
+
+
+def piscar(k, cor, segundos):
+    piscando[k] = (cor, time.time() + segundos)
+
+
+def apertar(indice):
+    with trava:
+        tecla = teclas_atuais()[indice]
+        if not tecla:
+            return
+        if "keys" in tecla:
+            app["caminho"].append(indice)
+            return avisar(navegacao())
+        if tecla["type"] == "back":
+            del app["caminho"][-1:]
+            return avisar(navegacao())
+        if tecla["type"] == "timer":
+            cronometrar(tecla, indice)
+            return avisar({"valores": vivos()})
+        if not tecla["type"].startswith(APERTAVEIS) and valor_da_tecla(tecla, indice):
+            return
+        if tecla["type"] in ("deck.mais", "deck.menos"):
+            passo = 10 if tecla["type"] == "deck.mais" else -10
+            app["estado"]["brilho"] = max(20, min(100, app["estado"]["brilho"] + passo))
+            app["versao"] += 1
+            salvar()
+            return avisar({"versao": app["versao"]})
+        tecla = dict(tecla)
+        k = chave(indice)
+        # toque repetido enquanto o programa ainda está abrindo
+        if tecla["type"] == "open" and piscando.get(k, ("", 0))[1] > time.time():
+            return
+        piscar(k, "#ffffff", 1.5 if tecla["type"] == "open" else 0.25)
+        if tecla["type"] == "plugin":
+            if not (host and host.apertar(tecla, indice)):
+                piscar(k, "#ff3b4e", 1.2)
+                avisar({"aviso": f"{tecla.get('name')}: o plugin ainda não respondeu"})
+            return
+
+    def rodar():
+        frase = acoes.executar(tecla)
+        if frase.startswith("Não funcionou") or frase.endswith("não disponível"):
+            piscar(k, "#ff3b4e", 1.2)
+        print(f"ação {tecla['type']}: {frase}", flush=True)
+        if tecla["type"].startswith(APERTAVEIS):
+            with trava:
+                avisar({"valores": vivos()})
+        if frase:
+            avisar({"aviso": frase})
+
+    threading.Thread(target=rodar, daemon=True).start()
+
+
+# ---------- desenho das teclas ----------
+
+def fonte(tamanho):
+    try:
+        return ImageFont.truetype("segoeui.ttf", tamanho)
+    except OSError:
+        return ImageFont.load_default(size=tamanho)
+
+
+def escrever(d, titulo, base, tecla=None):
+    """Título curto embaixo; com várias linhas (sensores), no meio."""
+    tecla = tecla or {}
+    posicao, tamanho = tecla.get("titPos", ""), tecla.get("titTam", 16)
+    if posicao == "oculto":
+        return
+    linhas = [linha[:11] for linha in titulo.strip().split("\n")[:3]]
+    y = {"cima": 14, "meio": 50}.get(posicao, base if len(linhas) == 1 else 72 if base > 80 else 58)
+    d.multiline_text((50, y), "\n".join(linhas), font=fonte(tamanho), fill=tecla.get("titCor") or "white",
+                     anchor="mm", align="center", stroke_width=2, stroke_fill="black")
+
+
+def fundo(tecla):
+    """Cor lisa, ou degradê de cima para baixo quando há uma segunda cor."""
+    base = Image.new("RGB", (100, 100), tecla["color"])
+    if tecla.get("cor2"):
+        mascara = Image.linear_gradient("L").resize((100, 100))
+        base.paste(Image.new("RGB", (100, 100), tecla["cor2"]), (0, 0), mascara)
+    return base
+
+
+def desenhar(tecla, vivo=None):
+    """Imagem 100x100 de uma tecla. `face` é o desenho feito pelo editor."""
+    if not tecla:
+        return Image.new("RGB", (100, 100), "black")
+    imagem = tecla.get("image")
+    do_plugin, titulo_plugin = host.desenho(tecla) if host and tecla["type"] == "plugin" else (None, None)
+    if tecla["type"] == "plugin":
+        vivo = None
+    if tecla.get("face") and not imagem and not vivo:
+        cabecalho, _, corpo = tecla["face"].partition(",")
+        if cabecalho == "data:image/png;base64":
+            img = Image.open(io.BytesIO(base64.b64decode(corpo)), formats=["PNG"])
+            if img.size == (100, 100):
+                return img.convert("RGB")
+    img = fundo(tecla)
+    d = ImageDraw.Draw(img)
+    titulo = tecla["title"] or titulo_plugin or (vivo[1] if vivo else "")
+    meio = 42 if titulo else 50
+    if vivo:
+        if "\n" in titulo:
+            meio = 34
+        d.text((50, meio), vivo[0], font=fonte(30 if len(vivo[0]) <= 5 else 22), fill="white", anchor="mm")
+    elif do_plugin is not None:
+        img.paste(do_plugin, (0, 0), do_plugin)
+        if titulo:
+            escrever(d, titulo, 86, tecla)
+        return img
+    elif tecla["type"] == "plugin" and titulo and not imagem:
+        escrever(d, titulo, 50, tecla)
+        return img
+    elif imagem and (DADOS / "imagens" / imagem).is_file():
+        lado = 72 if titulo else 100
+        figura = Image.open(DADOS / "imagens" / imagem).convert("RGBA")
+        figura.thumbnail((lado, lado))
+        img.paste(figura, (50 - figura.width // 2, (4 if titulo else 50 - figura.height // 2)), figura)
+    else:
+        d.text((50, meio), (tecla.get("name") or tecla["type"])[:10], font=fonte(16), fill="white", anchor="mm")
+    if titulo:
+        escrever(d, titulo, 86, tecla)
+    return img
+
+
+def para_jpeg(tecla, vivo=None, borda=""):
+    try:
+        img = desenhar(tecla, vivo)
+        if tecla and tecla["type"] == "pendente":
+            img = img.point(lambda v: v * 3 // 10)  # apagada: ainda não funciona
+        borda = borda or (tecla or {}).get("borda", "")
+        if borda:
+            ImageDraw.Draw(img).rectangle([0, 0, 99, 99], outline=borda, width=7)
+    except (OSError, ValueError):
+        img = Image.new("RGB", (100, 100), "black")
+    saida = io.BytesIO()
+    img.rotate(180).save(saida, "JPEG", quality=90)
+    return saida.getvalue()
+
+
+# ---------- aparelho ----------
+
+def mudar_situacao(ok, motivo=""):
+    if (ok, motivo) != (situacao["aparelho"], situacao["motivo"]):
+        situacao.update(aparelho=ok, motivo=motivo)
+        print(f"aparelho: {'conectado' if ok else motivo}", flush=True)
+        avisar(dict(situacao))
+
+
+def cuidar_do_aparelho():
+    """Única thread que fala com o D6."""
+    dev, enviadas, brilho, marca = None, [None] * 15, None, None
+    ultimo_sinal = ultima_checagem = ultimo_toque = 0.0
+    parado = 0.0
+    while True:
+        try:
+            agora = time.time()
+            if agora - ultima_checagem >= 1:
+                ultima_checagem = agora
+                if antigo_aberto.is_set():
+                    if dev:
+                        dev.fechar()
+                        dev = None
+                    mudar_situacao(False, "feche o fifine Control Deck")
+                elif not dev:
+                    caminho = d6.achar_d6()
+                    if not caminho:
+                        mudar_situacao(False, "D6 não encontrado")
+                    else:
+                        dev = d6.D6(caminho)
+                        for dados in (d6.DIS, d6.CLE_TUDO, d6.STP):
+                            dev.enviar(dados)
+                        enviadas, brilho, marca = [None] * 15, None, None
+                        mudar_situacao(True)
+                parado = extras.parado_ha()
+            if not dev:
+                time.sleep(0.5)
+                continue
+            with trava:
+                teclas = teclas_atuais()
+                valores = vivos()
+                bordas = {i: piscando[chave(i)][0] for i in range(15)
+                          if chave(i) in piscando and piscando[chave(i)][1] > agora}
+                for i, v in valores.items():
+                    carga = v[0][:-1] if v[0].endswith("%") and v[1] in ("fone", "mouse", "teclado", "bateria") else ""
+                    if "▲" in v[1] or "▼" in v[1]:  # verde sobe, vermelho desce
+                        bordas.setdefault(i, "#2fd07a" if "▲" in v[1] else "#ff3b4e")
+                    if v[0] == "MUDO" or (carga.isdigit() and int(carga) <= 20):
+                        bordas.setdefault(i, "#ff3b4e")
+                nova_marca = (app["versao"], app["perfil"], tuple(app["caminho"]), str(valores), str(bordas), getattr(plugin_mudou, "contador", 0))
+                novo_brilho = app["estado"]["brilho"]
+                limite = app["estado"].get("escurecer", 0) * 60
+                if limite and parado >= limite and agora - ultimo_toque >= limite:
+                    novo_brilho = 0
+                copia = [dict(t) if t else None for t in teclas] if nova_marca != marca else None
+            if novo_brilho != brilho:
+                brilho = novo_brilho
+                dev.enviar(d6.lig(brilho))
+            if copia is not None:
+                marca = nova_marca
+                mudou = 0
+                for i, tecla in enumerate(copia):
+                    jpeg = para_jpeg(tecla, valores.get(i), bordas.get(i, ""))
+                    if jpeg != enviadas[i]:
+                        dev.enviar(d6.bat(i + 1, len(jpeg)))
+                        for bloco in d6.blocos(jpeg):
+                            dev.enviar(bloco)
+                        enviadas[i] = jpeg
+                        mudou += 1
+                if mudou:
+                    dev.enviar(d6.STP)
+                    print(f"telas enviadas: {mudou}", flush=True)
+            if agora - ultimo_sinal >= 8:
+                dev.enviar(d6.CONNECT)
+                ultimo_sinal = agora
+            relatorio = dev.ler(50)
+            evento = d6.tecla_do_relatorio(relatorio) if relatorio else None
+            if evento and evento[1]:
+                print(f"tecla {evento[0]}", flush=True)
+                ultimo_toque = time.time()
+                apertar(evento[0] - 1)
+        except OSError as erro:
+            print(f"erro: {erro}", flush=True)
+            if dev:
+                dev.fechar()
+                dev = None
+            mudar_situacao(False, "conexão com o D6 perdida")
+
+
+# ---------- página ----------
+
+class Pagina(BaseHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+    def permitido(self, exige_origem=False):
+        # Recusa outros sites abertos no navegador tentando usar o aparelho.
+        origem = self.headers.get("Origin")
+        if origem is None:
+            return not exige_origem and self.headers.get("Host") in HOSTS
+        return self.headers.get("Host") in HOSTS and origem.startswith("http://") and origem[7:] in HOSTS
+
+    def responder(self, status, tipo="text/plain", corpo=b""):
+        self.send_response(status)
+        self.send_header("Content-Type", tipo)
+        self.send_header("Content-Length", str(len(corpo)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        if tipo == "image/svg+xml":
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+        self.end_headers()
+        self.wfile.write(corpo)
+
+    def json(self, dados, status=200):
+        self.responder(status, "application/json", json.dumps(dados).encode())
+
+    def do_GET(self):
+        if not self.permitido():
+            return self.responder(403)
+        if self.path == "/":
+            return self.responder(200, "text/html; charset=utf-8", (AQUI / "index.html").read_bytes())
+        if self.path == "/estado":
+            with trava:
+                teclas_atuais()
+                return self.json({**app, **situacao, "valores": vivos()})
+        url = urlsplit(self.path)
+        if url.path.startswith("/plugin-imagem/"):
+            tecla = achar(url.path[15:])
+            desenho = host and tecla and host.desenho(tecla)[0]
+            if not desenho:
+                return self.responder(404)
+            saida = io.BytesIO()
+            desenho.save(saida, "PNG")
+            return self.responder(200, "image/png", saida.getvalue())
+        if url.path.startswith("/plugin-tela/"):
+            with trava:
+                tecla = achar(url.path[13:])
+                return self.json({"url": host.endereco_da_tela(tecla) if host and tecla else ""})
+        consulta = {k: v[0] for k, v in parse_qs(url.query).items()}
+        if url.path == "/pacotes":
+            return self.json(icones.indice()["info"])
+        if url.path == "/buscar":
+            return self.json(icones.buscar(consulta.get("q", "")[:60], consulta.get("pacote", ""),
+                                            max(0, int(consulta.get("inicio", "0") or 0))))
+        if url.path.startswith("/icone/"):
+            desenho = icones.svg(url.path[7:], consulta.get("cor", "ffffff"))
+            if not desenho:
+                return self.responder(404)
+            return self.responder(200, "image/svg+xml", desenho.encode())
+        if url.path == "/atualizacao":
+            return self.json(atualizacao.situacao())
+        if url.path == "/assistente":
+            return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
+        if url.path == "/ia/config":
+            return self.json(ia.publica())
+        if url.path == "/ia/evento":
+            return self.json(ia.evento)
+        if url.path == "/ia/microfones":
+            return self.json(ia.microfones())
+        if url.path == "/som":
+            return self.json(sorted(som.programas()))
+        if url.path == "/janelas":
+            return self.json(extras.janelas_abertas())
+        if url.path == "/jogos":
+            try:
+                return self.json(extras.jogos(DADOS / "imagens", acoes.programas()))
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return self.json([])
+        if url.path == "/ajustes":
+            return self.json({"inicio": extras.inicia_com_windows(), "escondido": extras.inicia_escondido(),
+                              "fifine": extras.fifine_no_inicio(), "copias": extras.copias(),
+                              "pasta": str(extras.pasta_de_copias())})
+        if url.path == "/logitech":
+            return self.json(logi.aparelhos())
+        if url.path == "/programas":
+            try:
+                return self.json(acoes.programas())
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return self.json([])
+        if self.path.startswith("/imagem/"):
+            nome = self.path[8:]
+            arquivo = DADOS / "imagens" / nome
+            if not NOME_IMAGEM.fullmatch(nome) or not arquivo.is_file():
+                return self.responder(404)
+            tipo = "image/png" if nome.endswith(".png") else "image/jpeg"
+            return self.responder(200, tipo, arquivo.read_bytes())
+        if self.path != "/eventos":
+            return self.responder(404)
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        fila = queue.Queue()
+        fila.put(dict(situacao))
+        with trava:
+            clientes.add(fila)
+        try:
+            while True:
+                try:
+                    linha = f"data: {json.dumps(fila.get(timeout=10))}\n\n"
+                except queue.Empty:
+                    linha = ": vivo\n\n"
+                self.wfile.write(linha.encode())
+                self.wfile.flush()
+        except OSError:
+            pass
+        finally:
+            with trava:
+                clientes.discard(fila)
+
+    def assistente(self, corpo):
+        try:
+            if self.path == "/ia/config":
+                ia.gravar(corpo)
+                return self.json({})
+            if self.path == "/ia/modelos":
+                return self.json({"modelos": ia.modelos()})
+            if self.path == "/ia/perguntar":
+                return self.json({"texto": ia.perguntar(corpo["mensagens"])})
+            if self.path == "/ia/gravar":
+                return self.json({"texto": ia.gravar_voz(corpo["ligar"] is True)})
+            if self.path == "/ia/ditado":
+                if not acoes.SIMULAR:
+                    acoes.teclar([0x5B, 0x48])  # Win+H
+                return self.json({})
+            if self.path == "/ia/abrir":
+                ia.chamar("abrir")
+                return self.json({})
+            return self.responder(404)
+        except (ValueError, OSError) as erro:
+            return self.json({"erro": str(erro)})
+
+    def do_POST(self):
+        if not self.permitido(exige_origem=True) or self.headers.get("Content-Type") != "application/json":
+            return self.responder(403)
+        try:
+            tamanho = int(self.headers.get("Content-Length", 0))
+            if not 0 < tamanho <= 5_000_000:
+                return self.responder(413)
+            corpo = json.loads(self.rfile.read(tamanho))
+            if self.path.startswith("/ia/"):
+                return self.assistente(corpo)  # fora da trava: a resposta pode demorar
+            if self.path == "/atualizar":  # baixa fora da trava e entrega ao instalador
+                try:
+                    instalador = atualizacao.baixar()
+                except (ValueError, OSError) as erro:
+                    return self.json({"erro": str(erro)})
+                self.json({})
+                return atualizar(instalador)
+            if self.path == "/inicio":
+                if "ligado" in corpo:
+                    extras.definir_inicio(corpo["ligado"] is True, corpo.get("escondido", True) is True)
+                if "fifine" in corpo:
+                    extras.definir_fifine(corpo["fifine"] is True)
+                return self.responder(204)
+            if self.path == "/mostrar":  # o programa foi aberto de novo
+                mostrar()
+                return self.responder(204)
+            with trava:
+                if self.path == "/exportar":
+                    return self.json({"arquivo": extras.exportar(DADOS, app["estado"])})
+                if self.path == "/importar":
+                    novo = validar(extras.importar(DADOS, corpo["nome"], NOME_IMAGEM))
+                    salvar()  # o anterior fica em perfil.bak
+                    app["estado"], app["perfil"], app["caminho"] = novo, next(iter(novo["perfis"])), []
+                    app["versao"] += 1
+                    salvar()
+                    avisar({"versao": app["versao"]})
+                    return self.responder(204)
+                if self.path == "/estado":
+                    if corpo["versao"] != app["versao"]:
+                        return self.responder(409)
+                    app["estado"] = validar(corpo["estado"])
+                    app["versao"] += 1
+                    salvar()
+                    avisar({"versao": app["versao"]})
+                    return self.json({"versao": app["versao"]})
+                if self.path == "/navegar":
+                    if corpo["perfil"] not in app["estado"]["perfis"]:
+                        raise ValueError("perfil")
+                    if corpo["perfil"] != app["perfil"]:
+                        automatico["anterior"] = None  # escolha manual vale mais
+                    app["perfil"] = corpo["perfil"]
+                    app["caminho"] = [int(i) for i in corpo["caminho"] if 0 <= int(i) < 15][:8]
+                    teclas_atuais()
+                    avisar(navegacao())
+                elif self.path == "/apertar":
+                    indice = int(corpo["tecla"])
+                    if not 0 <= indice < 15:
+                        raise ValueError("tecla")
+                    apertar(indice)
+                else:
+                    return self.responder(404)
+        except (ValueError, KeyError, TypeError, AttributeError, OSError, zipfile.BadZipFile):
+            return self.responder(400)
+        self.responder(204)
+
+
+def achar(ctx, teclas=None):
+    """A tecla de plugin com esse código, em qualquer perfil."""
+    if teclas is None:
+        for p in app["estado"]["perfis"].values():
+            t = achar(ctx, p["keys"])
+            if t:
+                return t
+        return None
+    for t in teclas:
+        if t:
+            if t.get("ctx") == ctx:
+                return t
+            dentro = achar(ctx, t.get("keys", []))
+            if dentro:
+                return dentro
+    return None
+
+
+def ajustes_do_plugin(ctx, ajustes):
+    with trava:
+        tecla = achar(ctx)
+        if tecla and tecla.get("settings") != ajustes and isinstance(ajustes, dict):
+            tecla["settings"] = ajustes
+            app["versao"] += 1
+            salvar()
+            avisar({"versao": app["versao"]})
+
+
+def plugin_mudou(ctx):
+    with trava:
+        plugin_mudou.contador = getattr(plugin_mudou, "contador", 0) + 1
+        avisar({"valores": vivos()})
+
+
+def plugin_avisou(ctx, ok):
+    for i, t in enumerate(teclas_atuais()):
+        if t and t.get("ctx") == ctx:
+            piscar(chave(i), "#2fd07a" if ok else "#ff3b4e", 0.8)
+
+
+def ligar_plugins():
+    global host
+    host = plugins.Host(PORTA_PLUGINS, DADOS, plugin_mudou, ajustes_do_plugin, plugin_avisou)
+    host.ligar()
+
+    def acompanhar():
+        while True:
+            with trava:
+                teclas = [dict(t) if t else None for t in teclas_atuais()]
+            host.mostrar(teclas)
+            time.sleep(0.25)
+
+    threading.Thread(target=acompanhar, daemon=True).start()
+
+
+automatico = {"anterior": None}
+
+
+def seguir_programa():
+    """Abre o perfil ligado ao programa em uso e volta ao anterior quando sai dele."""
+    ultimo = ""
+    while True:
+        time.sleep(1)
+        exe = extras.em_uso()
+        if not exe or exe == ultimo or exe in ("streamhub.exe", "explorer.exe"):
+            continue
+        ultimo = exe
+        with trava:
+            perfis = app["estado"]["perfis"]
+            achado = next((i for i, p in perfis.items() if p.get("app", "").lower() == exe), None)
+            destino = None
+            if achado:
+                if achado != app["perfil"]:
+                    automatico["anterior"] = automatico["anterior"] or app["perfil"]
+                    destino = achado
+            elif automatico["anterior"] in perfis:
+                destino, automatico["anterior"] = automatico["anterior"], None
+            if destino:
+                app["perfil"], app["caminho"] = destino, []
+                avisar(navegacao())
+
+
+def atualizar_pagina():
+    anterior = None
+    while True:
+        time.sleep(1)
+        with trava:
+            atual = vivos()
+        if (atual or anterior) and clientes:
+            avisar({"valores": atual})
+        anterior = atual
+
+
+mostrar = lambda: None  # o app define: traz a janela principal para a frente
+
+
+atualizar = os.startfile  # o app troca para: abrir o instalador e fechar
+
+
+class Servidor(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = False  # no Windows, impede dois servidores na mesma porta
+
+
+def iniciar():
+    """Carrega o perfil, ocupa a porta e liga as threads. Falta só serve_forever()."""
+    ia.pasta = DADOS
+    app["estado"] = carregar()
+    servidor = Servidor(("127.0.0.1", PORTA), Pagina)
+    if os.environ.get("D6_SEM_PLUGINS") != "1":
+        ligar_plugins()
+    if not SEM_APARELHO:
+        threading.Thread(target=vigiar_programa_antigo, daemon=True).start()
+        threading.Thread(target=cuidar_do_aparelho, daemon=True).start()
+    threading.Thread(target=acoes.programas, daemon=True).start()
+    logi.aparelhos()  # começa a perguntar ao G HUB
+    threading.Thread(target=atualizar_pagina, daemon=True).start()
+    threading.Thread(target=seguir_programa, daemon=True).start()
+    return servidor
+
+
+if __name__ == "__main__":
+    servidor = iniciar()
+    print(f"abra http://127.0.0.1:{PORTA}  (Ctrl+C encerra)", flush=True)
+    try:
+        servidor.serve_forever()
+    except KeyboardInterrupt:
+        pass

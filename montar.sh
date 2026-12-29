@@ -1,0 +1,36 @@
+# Gera o Stream Hub e o instalador:  bash montar.sh
+# PYTHON aponta para um Python com requirements.txt instalado. Os perfis em
+# programa/StreamHub/dados são preservados e nunca entram no instalador.
+set -e
+cd "$(dirname "$0")"
+PY="${PYTHON:-python}"
+R="$(pwd -W)"
+B="$R/build"
+mkdir -p "$B"
+if [ -d programa/StreamHub/dados ]; then
+  rm -rf "$B/dados-guardados"; mkdir -p "$B/dados-guardados"
+  cp -r programa/StreamHub/dados/*.json "$B/dados-guardados/"
+  [ -d programa/StreamHub/dados/imagens ] && cp -r programa/StreamHub/dados/imagens "$B/dados-guardados/"
+fi
+"$PY" -m PyInstaller --noconfirm --clean --windowed --name StreamHub --icon "$R/prototipo/deck.ico" \
+  --paths "$R/prototipo" --paths "$R/d6-teste" --add-data "$R/prototipo/index.html;." \
+  --add-data "$R/prototipo/assistente.html;." --add-data "$R/prototipo/versao.json;." \
+  --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
+cp -r prototipo/icones programa/StreamHub/
+# o pacote do instalador é feito antes de devolver os perfis: nada pessoal vai nele
+"$PY" -c "
+import zipfile,pathlib,sys
+raiz=pathlib.Path('programa/StreamHub')
+with zipfile.ZipFile(sys.argv[1],'w',zipfile.ZIP_DEFLATED) as z:
+    for a in raiz.rglob('*'):
+        r=a.relative_to(raiz)
+        if a.is_file() and r.parts[0]!='dados': z.write(a,r.as_posix())
+" "$B/app.zip"
+if [ -d "$B/dados-guardados" ]; then
+  mkdir -p programa/StreamHub/dados; cp -r "$B/dados-guardados"/. programa/StreamHub/dados/
+fi
+"$PY" -m PyInstaller --noconfirm --clean --onefile --windowed --name StreamHub-Instalar --icon "$R/prototipo/deck.ico" \
+  --add-data "$B/app.zip;." --add-data "$R/prototipo/deck.ico;." --add-data "$R/prototipo/termos.txt;." \
+  --add-data "$R/prototipo/versao.json;." --add-data "$R/prototipo/icones/CREDITOS.md;." \
+  --distpath "$R/instalador" --workpath "$B/inst" --specpath "$B/inst" --log-level ERROR prototipo/instalador.py
+ls -lh instalador

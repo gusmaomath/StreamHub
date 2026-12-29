@@ -1,0 +1,156 @@
+"""Stream Hub como programa de Windows: janela própria e ícone perto do relógio."""
+import ctypes
+import sys
+import threading
+from pathlib import Path
+
+import extras
+import ia
+
+BASE = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+
+
+def aviso(texto):
+    ctypes.windll.user32.MessageBoxW(None, texto, "Stream Hub", 0x40)
+
+
+def figura():
+    from PIL import Image, ImageDraw
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([2, 10, 62, 54], radius=10, fill=(16, 18, 24, 255))
+    for linha in range(2):
+        for col in range(3):
+            x, y = 10 + col * 16, 18 + linha * 16
+            d.rounded_rectangle([x, y, x + 11, y + 11], radius=3, fill=(110, 139, 255, 255))
+    return img
+
+
+def chamar_aberto(porta):
+    import urllib.request
+    endereco = f"http://127.0.0.1:{porta}"
+    pedido = urllib.request.Request(endereco + "/mostrar", b"{}",
+                                    {"Content-Type": "application/json", "Origin": endereco})
+    ctypes.windll.user32.AllowSetForegroundWindow(-1)
+    try:
+        urllib.request.urlopen(pedido, timeout=3).close()
+        return True
+    except OSError:
+        return False
+
+
+def alternar_inicio(icone, _):
+    try:
+        extras.definir_inicio(not extras.inicia_com_windows(), extras.inicia_escondido())
+    except (ValueError, OSError):
+        aviso("Iniciar com o Windows só funciona no programa instalado.")
+    icone.update_menu()
+
+
+def remover():
+    """Desinstala. Os perfis (pasta dados) ficam."""
+    import os
+    import subprocess
+    import winreg
+
+    if not getattr(sys, "frozen", False):
+        return
+    if ctypes.windll.user32.MessageBoxW(None, "Remover o Stream Hub deste computador?\nSeus perfis serão mantidos.",
+                                        "Stream Hub", 0x24) != 6:
+        return
+    try:
+        winreg.DeleteKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamHub")
+    except OSError:
+        pass
+    extras.definir_inicio(False)
+    # espera este processo sair; depois apaga só o que o instalador colocou
+    comando = ("Start-Sleep 3; foreach($p in 'Programs','Desktop'){Remove-Item -LiteralPath (Join-Path "
+               "([Environment]::GetFolderPath($p)) 'Stream Hub.lnk') -ErrorAction SilentlyContinue};"
+               "foreach($i in 'StreamHub.exe','_internal','icones'){Remove-Item -LiteralPath (Join-Path $env:SH_DIR $i) "
+               "-Recurse -Force -ErrorAction SilentlyContinue}")
+    subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command", comando],
+                     cwd=os.environ["TEMP"], env={**os.environ, "SH_DIR": str(BASE)}, creationflags=0x08000000)
+
+
+def main():
+    if "--remover" in sys.argv:
+        return remover()
+    (BASE / "dados").mkdir(exist_ok=True)
+    if getattr(sys, "frozen", False):  # sem console: os registros vão para um arquivo
+        sys.stdout = sys.stderr = open(BASE / "dados" / "streamhub.log", "w", encoding="utf-8", buffering=1)
+
+    import pystray
+    import webview
+
+    import servidor
+
+    try:
+        http = servidor.iniciar()
+    except OSError:  # já está aberto: traz a janela dele para a frente
+        if "--bandeja" not in sys.argv and not chamar_aberto(servidor.PORTA):
+            aviso("O Stream Hub já está aberto (veja o ícone perto do relógio).")
+        return
+    threading.Thread(target=http.serve_forever, daemon=True).start()
+
+    escondida = "--bandeja" in sys.argv
+    saindo = threading.Event()
+    janela = webview.create_window("Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/",
+                                   width=1240, height=780, min_size=(820, 560), hidden=escondida,
+                                   background_color="#0f1115")
+
+    def ao_fechar():
+        if saindo.is_set():
+            return True
+        janela.hide()  # o aparelho continua funcionando
+        return False
+
+    def abrir(*_):
+        janela.show()
+        janela.restore()
+
+    def sair(icone, _=None):
+        saindo.set()
+        icone.stop()
+        ajudante.destroy()
+        janela.destroy()
+
+    janela.events.closing += ao_fechar
+    servidor.mostrar = abrir
+
+    def atualizar(instalador):
+        import os
+        os.startfile(instalador)
+        sair(icone)  # o instalador precisa do programa fechado
+
+    servidor.atualizar = atualizar
+
+    # janelinha do assistente: fica escondida até uma tecla ou o botão chamar
+    ajudante = webview.create_window("Assistente · Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/assistente",
+                                     width=440, height=600, min_size=(340, 420), hidden=True, on_top=True,
+                                     background_color="#0f1115")
+
+    def ao_fechar_ajudante():
+        if saindo.is_set():
+            return True
+        ajudante.hide()
+        return False
+
+    def mostrar_ajudante():
+        ajudante.show()
+        ajudante.restore()
+
+    ajudante.events.closing += ao_fechar_ajudante
+    ia.mostrar = mostrar_ajudante
+    icone = pystray.Icon("streamhub", figura(), "Stream Hub", pystray.Menu(
+        pystray.MenuItem("Abrir", abrir, default=True),
+        pystray.MenuItem("Assistente", lambda *_: ia.chamar("abrir")),
+        pystray.MenuItem("Iniciar com o Windows", alternar_inicio,
+                         checked=lambda _: extras.inicia_com_windows()),
+        pystray.MenuItem("Sair", sair)))
+    icone.run_detached()
+    webview.start(private_mode=False, storage_path=str(BASE / "dados" / "janela"))
+    icone.stop()
+
+
+if __name__ == "__main__":
+    main()

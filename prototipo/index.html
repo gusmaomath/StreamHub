@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stream Hub</title>
+<style>
+:root{--bg:#0f1115;--pane:#161920;--line:#262b35;--text:#e7e9ee;--mut:#8b93a3;--acc:#6e8bff;--hover:#1e222b}
+@media (prefers-color-scheme:light){:root{--bg:#f4f5f7;--pane:#fff;--line:#e2e5ea;--text:#1b1e25;--mut:#6b7280;--acc:#4461e8;--hover:#eef0f4}}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:grid;grid-template-rows:52px minmax(0,1fr);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+button:hover:not(:disabled){background:var(--hover)}
+button:disabled{opacity:.35;cursor:default}
+input[type=text],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+textarea{resize:vertical;min-height:88px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--pane);border-bottom:1px solid var(--line)}
+header strong{font-size:15px}
+header select{width:auto;min-width:150px}
+.sp{flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:#e0a030;display:inline-block;margin-right:6px}
+.mut{color:var(--mut);font-size:12px}
+main{display:grid;grid-template-columns:250px minmax(0,1fr) 310px;grid-template-rows:minmax(0,1fr);min-height:0}
+aside{background:var(--pane);overflow:auto;padding:14px}
+#lib{border-right:1px solid var(--line)}
+#insp{border-left:1px solid var(--line)}
+h3{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin:0 0 6px}
+details{margin-top:8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+summary{cursor:pointer;padding:6px 4px;font-weight:600;display:flex;justify-content:space-between;list-style:none}
+summary::after{content:"▸";color:var(--mut)}
+details[open] summary::after{content:"▾"}
+.act{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;cursor:grab;width:100%;border:0;text-align:left}
+.act svg{width:17px;height:17px;flex:none;color:var(--mut)}
+#center{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;padding:20px;overflow:auto;min-width:0}
+#crumbs{display:flex;gap:6px;align-items:center;min-height:32px;flex-wrap:wrap}
+#crumbs button{border:0;color:var(--mut)}
+#crumbs button:last-child{color:var(--text);font-weight:600}
+#device{background:#08090c;border:1px solid #2b303a;border-radius:22px;padding:20px;display:grid;grid-template-columns:repeat(5,minmax(0,88px));gap:14px;box-shadow:0 18px 50px rgb(0 0 0/.3);max-width:100%}
+.key{aspect-ratio:1;width:100%;border:0;border-radius:12px;padding:0;background:#181b22;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;user-select:none}
+.key:hover:not(:disabled){background:#181b22;filter:brightness(1.18)}
+.key svg,.key img{width:calc(56% * var(--ico,1));height:calc(56% * var(--ico,1));object-fit:contain}
+.key img.full{width:100%;height:100%}
+.key.titled svg,.key.titled img{width:calc(46% * var(--ico,1));height:calc(46% * var(--ico,1))}
+.key.titled img.full{width:68%;height:68%}
+.key span{font-size:10.5px;line-height:1.1;max-width:92%;white-space:pre;text-align:center;overflow:hidden;text-overflow:ellipsis}
+.key b{font-size:19px;font-weight:600}
+.key.empty{color:#3b414d;font-size:22px}
+.key.sel{outline:3px solid var(--acc);outline-offset:3px}
+.key.over{outline:2px dashed var(--acc);outline-offset:3px}
+.key.press{transform:scale(.92)}
+.key.off{opacity:.35}
+.key.folder::after{content:"";position:absolute;top:7px;right:7px;width:6px;height:6px;border-radius:50%;background:#fff}
+.bar{display:flex;align-items:center;gap:10px}
+label{display:block;margin:12px 0 4px;font-size:12px;color:var(--mut)}
+.sw{display:flex;gap:7px;flex-wrap:wrap}
+.sw button{width:24px;height:24px;border-radius:50%;padding:0}
+.sw button:hover:not(:disabled){filter:brightness(1.3)}
+.sw button[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:2px}
+#icons{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:7px;max-height:230px;overflow:auto;padding:2px}
+#icons button{padding:6px;aspect-ratio:1;background:#14171d;color:#fff}
+#icons button[aria-pressed=true]{border-color:var(--acc);outline:1px solid var(--acc)}
+#icons svg,#icons img{width:100%;height:100%;display:block}
+.list{max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:6px}
+.list button{display:block;width:100%;text-align:left;border:0;border-radius:0}
+.list button[aria-pressed=true]{background:var(--acc);color:#fff}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.primary,.primary:hover:not(:disabled){background:var(--acc);border-color:var(--acc);color:#fff}
+dialog{margin:auto;max-height:90vh;overflow:auto;background:var(--pane);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(420px,92vw);box-shadow:0 24px 60px rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(5 6 10/.62);backdrop-filter:blur(3px)}
+dialog h2{margin:0 0 8px;font-size:16px}
+dialog .row{justify-content:flex-end;margin-top:16px}
+dialog label{display:block;margin:12px 0 4px}
+.danger{background:#d93a4c;border-color:#d93a4c;color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:3}
+#toast.on{opacity:1}
+#menu{position:fixed;z-index:4;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:5px;box-shadow:0 12px 30px rgb(0 0 0/.35);min-width:150px}
+#menu button{display:block;width:100%;text-align:left;border:0}
+@media (max-width:980px){
+ body{overflow:auto;height:auto;min-height:100vh}
+ main{grid-template-columns:210px minmax(0,1fr);grid-template-rows:none;align-content:start}
+ #insp{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+ #device{gap:9px;padding:12px}
+ header .hide{display:none}
+}
+@media (max-width:700px){
+ body{grid-template-rows:auto 1fr}
+ header{flex-wrap:wrap;padding:10px 12px;gap:8px}
+ main{grid-template-columns:minmax(0,1fr)}
+ #center{order:-1;padding:14px 8px}
+ #lib{border-right:0;border-top:1px solid var(--line);order:1}
+ #device{gap:6px;padding:9px;border-radius:16px;grid-template-columns:repeat(5,minmax(0,62px));width:100%;justify-content:center}
+ .key span{display:none}
+ .key b{font-size:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <strong>Stream Hub</strong>
+  <select id="profile" aria-label="Perfil"></select>
+  <button id="pnew" title="Novo perfil">Novo</button>
+  <button id="pren" title="Renomear perfil">Renomear</button>
+  <button id="pdel" title="Excluir perfil">Excluir</button>
+  <button id="assist" title="Assistente de IA">💬 Assistente</button>
+  <button id="settings" title="Ajustes">⚙ Ajustes</button>
+  <span class="sp"></span>
+  <span class="mut hide" id="saved"></span>
+  <span><i class="dot" id="dot"></i><span id="status">conectando…</span></span>
+  <button id="undo" title="Desfazer (Ctrl+Z)">Desfazer</button>
+  <button id="redo" title="Refazer (Ctrl+Y)">Refazer</button>
+</header>
+<main>
+  <aside id="lib">
+    <input type="text" id="search" placeholder="Buscar ação…" aria-label="Buscar ação">
+    <div id="actions"></div>
+  </aside>
+  <section id="center">
+    <nav id="crumbs" aria-label="Pasta atual"></nav>
+    <div id="device"></div>
+    <div class="bar"><span class="mut">Brilho</span><input type="range" id="bright" min="20" max="100" value="100" aria-label="Brilho"><span class="mut" id="brightv">100%</span></div>
+    <div class="mut">Arraste uma ação · dois cliques executam ou abrem · botão direito para copiar e colar</div>
+  </section>
+  <aside id="insp"></aside>
+</main>
+<div id="toast" role="status"></div>
+<div id="menu" hidden></div>
+
+<script>
+// ícones próprios das ações; os pacotes completos vêm do servidor
+const P = {
+ app:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ folder:'<path d="M3 6h6l2 2h10v11H3z"/>', back:'<path d="M10 6l-6 6 6 6M4 12h16"/>',
+ keyboard:'<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+ play:'<path d="M7 5l12 7-12 7z"/>', next:'<path d="M5 5l10 7-10 7zM19 5v14"/>', prev:'<path d="M19 5L9 12l10 7zM5 5v14"/>',
+ volume:'<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>',
+ quieter:'<path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6"/>',
+ muted:'<path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/>',
+ chart:'<path d="M4 19h16M5 15l4-5 4 3 6-8"/>',
+ bat:'<rect x="3" y="8" width="16" height="8" rx="2"/><path d="M22 11v2M6 11v2M9 11v2"/>',
+ cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 5 4 13 0 18M12 3c-4 5-4 13 0 18"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+ text:'<path d="M4 6h16M12 6v13M9 19h6"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+ camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="3.5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6L3.2 9.4l6.1-.8z"/>'
+};
+const COLORS = ['#000000','#181b22','#3452c7','#1c7f5b','#b23b4b','#7a45b8','#b86a1e','#1f7389'];
+const TINTS = ['#ffffff','#6e8bff','#3ecf8e','#ff5d6c','#c792ff','#ffb347','#4fd8ee','#000000'];
+const CATALOG = {
+ 'Geral':[['open','Abrir programa','app'],['path','Abrir pasta ou arquivo','folder'],['url','Abrir site','globe'],['folder','Pasta de teclas','folder'],['multi','Várias ações em sequência','list']],
+ 'Teclado e texto':[['hotkey','Atalho de teclado','keyboard'],['text','Digitar um texto','text']],
+ 'Mídia e som':[['mic.toggle','Ativar / desativar microfone','mic'],['sp.play','Tocar / pausar','play'],['sp.next','Próxima faixa','next'],['sp.prev','Faixa anterior','prev'],['vol.up','Aumentar volume','volume'],['vol.down','Baixar volume','quieter'],['vol.mute','Mudo do PC','muted']],
+ 'Windows':[['win.print','Capturar tela','camera'],['win.desktop','Mostrar área de trabalho','app'],['win.explorer','Explorador de arquivos','folder'],['win.tasks','Gerenciador de tarefas','list'],['win.calc','Calculadora','app'],['win.clipboard','Histórico de cópias','list'],['win.emoji','Painel de emojis','star'],['win.lock','Bloquear o PC','lock']],
+ 'Som por programa':[['som.mais','Aumentar som do programa','volume'],['som.menos','Baixar som do programa','quieter'],['som.mudo','Mutar o programa','muted']],
+ 'Spotify':[['sp.agora','Tocando agora (toca/pausa)','jogos:spotify-cor'],['spvol.mais','Volume + só do Spotify','volume'],['spvol.menos','Volume − só do Spotify','quieter'],['spvol.mudo','Mutar só o Spotify','muted'],['sp.link','Abrir playlist ou música','jogos:spotify-escuro']],
+ 'Assistente (IA)':[['ia.voz','Falar com a IA','mic'],['ia.janela','Abrir o assistente','marcas-cores:claude'],['claude.explicar','Explicar o que selecionei','marcas-cores:claude'],['claude.traduzir','Traduzir o que selecionei','marcas-cores:claude'],['claude.corrigir','Corrigir meu texto','marcas-cores:claude'],['claude.resumir','Resumir o que selecionei','marcas-cores:claude'],['claude.perguntar','Meu próprio pedido','marcas-cores:claude'],['claude.abrir','Nova conversa','marcas-cores:claude']],
+ 'Mercado':[['mkt.selic','Taxa Selic','chart'],['mkt.ipca12','Inflação (IPCA 12 meses)','chart'],['mkt.ipca','Inflação do mês (IPCA)','chart'],['mkt.cdi','CDI','chart'],['mkt.dolar','Dólar','chart'],['mkt.euro','Euro','chart'],['mkt.btc','Bitcoin','chart'],['mkt.ibov','Ibovespa','chart'],['mkt.acao','Preço de uma ação','chart']],
+ 'Jogos e som':[['jogo','Jogo instalado','play'],['som','Tocar um som','volume']],
+ 'Informações':[['clock','Relógio','clock'],['date','Data','clock'],['timer','Cronômetro regressivo','clock'],['mon.cpu','Uso da CPU','cpu'],['mon.ram','Uso da memória','cpu'],['mon.disk','Espaço livre no disco','cpu'],['logi.bat','Bateria Logitech','bat']],
+ 'Aparelho':[['deck.mais','Aumentar brilho','sun'],['deck.menos','Diminuir brilho','sun']]
+};
+const LIVE_TYPES = ['mkt.selic','mkt.ipca12','mkt.ipca','mkt.cdi','mkt.dolar','mkt.euro','mkt.btc','mkt.ibov','mkt.acao','som.mais','som.menos','som.mudo','spvol.mais','spvol.menos','spvol.mudo','sp.agora','logi.bat','mic.toggle','clock','date','timer','mon.cpu','mon.ram','mon.disk'];
+const CLOSED = 'Windows|Informações|Aparelho';
+const INFO = {back:{name:'Voltar',icon:'back'}, pendente:{name:'Ainda não disponível',icon:'star'}};
+for (const [cat, list] of Object.entries(CATALOG)) for (const [id,name,icon] of list) INFO[id] = {cat,name,icon};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const svg = (n, color='currentColor') => `<svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||P.star}</svg>`;
+const tint = k => k.iconColor || '#ffffff';
+const iconUrl = (id, color) => `/icone/${id}?cor=${color.slice(1)}`;
+const post = (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+
+const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value:'', name: INFO[type]?.name ?? 'Pasta', image:'', ...extra});
+const folder = () => mk('folder','Pasta',{keys: [mk('back'), ...Array(14).fill(null)]});
+
+let state = null, versao = 0, profile='p', path=[], sel=null, past=[], future=[], drag=null, lastPush=null;
+let saveTimer = 0, saving = false, dirty = false, values = {}, clipboard = null, programs = null;
+let pack = '', iconQuery = '', iconTimer = 0, packs = {};
+const keys = () => path.reduce((k,i) => k[i].keys, state.perfis[profile].keys);
+const snapshot = () => JSON.stringify(state);
+const nameOf = k => k.title || k.name || INFO[k.type]?.name || 'Pasta';
+
+function trimPath(){
+ if (!state.perfis[profile]) { profile = Object.keys(state.perfis)[0]; path = []; }
+ let k = state.perfis[profile].keys, ok = [];
+ for (const i of path) { if (!k[i]?.keys) break; ok.push(i); k = k[i].keys; }
+ path = ok;
+}
+function go(newPath, newProfile=profile){
+ profile = newProfile; path = newPath; sel = null; lastPush = null; values = {}; render(true);
+ post('/navegar', {perfil:profile, caminho:path});
+}
+// tag agrupa a digitação num único passo de desfazer
+function change(fn, tag){
+ if (!tag || tag !== lastPush) past.push(snapshot());
+ if (past.length > 60) past.shift();
+ lastPush = tag; future = []; fn(); trimPath(); render(!tag); saveSoon();
+}
+function travel(from, to){
+ if (!from.length) return;
+ to.push(snapshot()); state = JSON.parse(from.pop()); lastPush = null;
+ trimPath(); render(true); saveSoon();
+}
+function toast(t){ const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(e.h); e.h=setTimeout(()=>e.classList.remove('on'),2600); }
+
+// ---------- salvar (o servidor desenha no aparelho) ----------
+function saveSoon(){ dirty = true; $('#saved').textContent='Salvando…'; clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); }
+const images = {};
+function loadImage(src){
+ return images[src] ??= new Promise((ok,no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete images[src]; no(new Error('ícone')); }; i.src = src; });
+}
+const iconSource = k => k.icon.includes(':') ? iconUrl(k.icon, tint(k))
+ : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg(k.icon, tint(k)).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" '));
+// teclas com ícone são desenhadas aqui; as com imagem ou valor vivo, pelo servidor
+async function bake(list){
+ for (const k of list) {
+  if (!k) continue;
+  if (k.keys) await bake(k.keys);
+  if (k.image || k.type==='pendente' || k.type==='plugin' || LIVE_TYPES.includes(k.type)) { delete k.face; continue; }
+  const c = document.createElement('canvas'); c.width = c.height = 100;
+  const g = c.getContext('2d');
+  if (k.cor2) { const d = g.createLinearGradient(0,0,0,100); d.addColorStop(0,k.color); d.addColorStop(1,k.cor2); g.fillStyle = d; } else g.fillStyle = k.color;
+  g.fillRect(0,0,100,100);
+  const titled = k.title && k.titPos!=='oculto', pos = k.titPos || '';
+  const s = (titled?48:60) * (k.icoTam||100) / 100;
+  const cy = !titled || pos==='meio' ? 50 : pos==='cima' ? 62 : 38;
+  try { g.drawImage(await loadImage(iconSource(k)), 50-s/2, cy-s/2, s, s); } catch {}
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (titled) {
+   g.font = `${k.titTam||15}px "Segoe UI", sans-serif`;
+   let t = k.title; while (t.length>1 && g.measureText(t).width>92) t = t.slice(0,-2)+'…';
+   const ty = pos==='cima' ? 17 : pos==='meio' ? 50 : 82;
+   g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeText(t, 50, ty);
+   g.fillStyle = k.titCor || '#fff'; g.fillText(t, 50, ty);
+  }
+  if (k.borda) { g.strokeStyle = k.borda; g.lineWidth = 7; g.strokeRect(3.5,3.5,93,93); }
+  g.fillStyle = '#fff';
+  if (k.keys) { g.beginPath(); g.arc(89,11,4,0,7); g.fill(); }
+  k.face = c.toDataURL('image/png');
+ }
+}
+async function save(){
+ if (saving) return;
+ saving = true;
+ try {
+  while (dirty) {
+   dirty = false;
+   for (const p of Object.values(state.perfis)) await bake(p.keys);
+   const r = await post('/estado', {versao, estado:state});
+   if (r.status===409) { toast('O perfil mudou no aparelho ou em outra janela: recarregado'); await load(); break; }
+   if (!r.ok) throw new Error(r.status);
+   versao = (await r.json()).versao;
+  }
+  $('#saved').textContent = 'Salvo';
+ } catch (e) { $('#saved').textContent = 'Não foi salvo'; console.warn(e); }
+ finally { saving = false; }
+}
+const saved = async () => { while (dirty || saving) await new Promise(r => setTimeout(r,100)); };
+
+// ---------- aparelho na tela ----------
+function face(k, i){
+ if (!k) return '+';
+ const v = values[i];
+ const top = v && v[0] ? `<b>${esc(v[0])}</b>`
+  : v?.[2] ? `<img class="full" src="${esc(v[2])}" alt="" draggable="false">`
+  : k.image ? `<img class="full" src="/imagem/${esc(k.image)}" alt="" draggable="false">`
+  : k.icon.includes(':') ? `<img src="${esc(iconUrl(k.icon, tint(k)))}" alt="" draggable="false">` : svg(k.icon, tint(k));
+ const low = k.titPos==='oculto' ? '' : k.title || v?.[1];
+ const look = (k.titCor?`color:${k.titCor};`:'') + (k.titTam?`font-size:${k.titTam*.68}px;`:'');
+ const text = low ? `<span style="${look}">${esc(low)}</span>` : '';
+ return k.titPos==='cima' ? text + top : top + text;
+}
+function renderDevice(){
+ if (state.tema) document.documentElement.style.setProperty('--acc', state.tema); else document.documentElement.style.removeProperty('--acc');
+ const dev = $('#device'), had = dev.contains(document.activeElement);
+ dev.innerHTML = '';
+ keys().forEach((k,i) => {
+  const b = document.createElement('button');
+  b.className = 'key' + (k?'':' empty') + (sel===i?' sel':'') + (k?.keys?' folder':'') + (k?.title||values[i]?.[1]?' titled':'') + (k?.type==='pendente'?' off':'');
+  b.style.background = k ? (k.cor2 ? `linear-gradient(${k.color},${k.cor2})` : k.color) : '';
+  b.style.boxShadow = k?.borda ? `inset 0 0 0 4px ${k.borda}` : '';
+  b.style.setProperty('--ico', (k?.icoTam||100)/100);
+  b.innerHTML = face(k, i);
+  b.title = k ? nameOf(k) : '';
+  b.setAttribute('aria-label', `Tecla ${i+1}: ${k?nameOf(k):'vazia'}`);
+  b.draggable = !!k;
+  b.onclick = () => select(i);
+  b.ondblclick = () => press(i);
+  b.oncontextmenu = e => { e.preventDefault(); select(i); openMenu(e.clientX, e.clientY, i); };
+  b.ondragstart = e => { drag={from:i}; e.dataTransfer.setData('text','k'); };
+  b.ondragover = e => { if (drag && !(drag.type && k?.type==='back')) { e.preventDefault(); b.classList.add('over'); } };
+  b.ondragleave = () => b.classList.remove('over');
+  b.ondrop = e => { e.preventDefault(); drop(i); };
+  dev.append(b);
+ });
+ if (had && sel!==null) dev.children[sel].focus();
+}
+function select(i){
+ // só troca o destaque: redesenhar a grade quebraria o duplo clique
+ sel=i; iconQuery=''; [...$('#device').children].forEach((e,n) => e.classList.toggle('sel', n===i)); renderInspector();
+}
+const esc2 = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// janela própria: devolve o texto digitado (ou true) e null se cancelar
+function ask(title, {text='', input=null, ok='OK', danger=false, body=''}={}){
+ const d = document.createElement('dialog');
+ d.innerHTML = `<form method="dialog"><h2>${esc2(title)}</h2>${text?`<p class="mut">${esc2(text)}</p>`:''}${input===null?'':`<input type="text" id="dlgin" value="${esc2(input)}" maxlength="60">`}${body}<div class="row"><button value="no">Cancelar</button><button value="yes" class="${danger?'danger':'primary'}">${esc2(ok)}</button></div></form>`;
+ document.body.append(d);
+ const field = d.querySelector('#dlgin');
+ // Enter no campo confirma, em vez de acionar o primeiro botão (Cancelar)
+ if (field) field.onkeydown = e => { if (e.key==='Enter') { e.preventDefault(); d.close('yes'); } };
+ d.showModal(); (field || d.querySelector('[value=yes]')).focus();
+ return new Promise(done => d.onclose = () => { d.remove(); done(d.returnValue==='yes' ? (field ? field.value.trim() : true) : null); });
+}
+const confirmFolder = async k => !k.keys.some(x => x && x.type!=='back') || !!await ask('Apagar a pasta?', {text:'Tudo que há dentro dela também será apagado.', ok:'Apagar', danger:true});
+async function drop(i){
+ const d = drag; drag = null;
+ if (!d || d.from===i) return;
+ if (d.type && keys()[i]?.keys && !await confirmFolder(keys()[i])) return;
+ change(() => {
+  const k = keys();
+  if (d.type) k[i] = d.type==='folder' ? folder() : mk(d.type);
+  else [k[i], k[d.from]] = [k[d.from], k[i]];
+  sel = i;
+ });
+}
+async function press(i){
+ const k = keys()[i]; if (!k) return;
+ if (k.keys) return go([...path, i]);
+ if (k.type==='back') return go(path.slice(0,-1));
+ const el = $('#device').children[i]; el.classList.add('press'); setTimeout(()=>el.classList.remove('press'),140);
+ await saved(); // o servidor executa o que está salvo
+ post('/apertar', {tecla:i});
+}
+
+// ---------- copiar, colar ----------
+function copy(i){ const k = keys()[i]; if (k) { clipboard = JSON.stringify(k); toast('Tecla copiada'); } }
+async function paste(i){
+ if (!clipboard || i===null) return;
+ if (keys()[i]?.keys && !await confirmFolder(keys()[i])) return;
+ change(()=>{ keys()[i] = renumber(JSON.parse(clipboard)); sel = i; });
+}
+// cada cópia de uma tecla de plugin precisa do próprio código
+function renumber(k){ if (k?.ctx) k.ctx = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2,'0')).join('').toUpperCase(); k?.keys?.forEach(renumber); return k; }
+function duplicate(i){
+ const free = keys().findIndex(k => !k);
+ if (!keys()[i] || free<0) return toast('Não há tecla vazia');
+ change(()=>{ keys()[free] = renumber(JSON.parse(JSON.stringify(keys()[i]))); sel = free; });
+}
+async function remove(){
+ const k = sel===null ? null : keys()[sel];
+ if (!k || (k.keys && !await confirmFolder(k))) return;
+ change(()=>{ keys()[sel]=null; });
+}
+function openMenu(x, y, i){
+ const m = $('#menu'), k = keys()[i];
+ const items = [['Copiar (Ctrl+C)', k && (()=>copy(i))], ['Colar (Ctrl+V)', clipboard && (()=>paste(i))], ['Duplicar', k && (()=>duplicate(i))], ['Limpar (Delete)', k && remove]];
+ m.innerHTML = '';
+ for (const [label, fn] of items) {
+  const b = document.createElement('button'); b.textContent = label; b.disabled = !fn;
+  b.onclick = () => { m.hidden = true; fn(); }; m.append(b);
+ }
+ m.hidden = false;
+ m.style.left = Math.min(x, innerWidth-m.offsetWidth-8)+'px'; m.style.top = Math.min(y, innerHeight-m.offsetHeight-8)+'px';
+}
+
+function renderCrumbs(){
+ const nav = $('#crumbs'); nav.innerHTML='';
+ let k = state.perfis[profile].keys;
+ const names = [state.perfis[profile].nome, ...path.map(i => { const t=nameOf(k[i]); k=k[i].keys; return t; })];
+ names.forEach((n,depth) => {
+  if (depth) nav.append('›');
+  const b = document.createElement('button'); b.textContent = n;
+  b.onclick = () => go(path.slice(0,depth));
+  nav.append(b);
+ });
+}
+
+// ---------- painel da tecla ----------
+const field = (label, html) => `<label for="value">${label}</label>${html}`;
+function valueField(k){
+ const v = esc(k.value), input = ph => `<input type="text" id="value" value="${v}" placeholder="${esc(ph)}">`;
+ const area = ph => `<textarea id="value" placeholder="${esc(ph)}">${v}</textarea>`;
+ if (k.type.startsWith('ia.')) return '<p class="mut">Escolha a IA, a chave e o microfone em 💬 Assistente → ⚙. Aperte a tecla para falar e de novo para enviar.</p>';
+ if (k.type.startsWith('claude.') && !['claude.abrir','claude.perguntar'].includes(k.type)) return '<p class="mut">Selecione um texto em qualquer programa e aperte a tecla. Ele vai para a IA configurada no Assistente; sem configuração, abre no claude.ai.</p>';
+ switch (k.type) {
+  case 'mkt.acao': return field('Código da ação (ex.: PETR4, VALE3, AAPL)', input('PETR4'));
+  case 'som.mais': case 'som.menos': case 'som.mudo': return `<label for="snd">Programa</label><select id="snd"></select><p class="mut">Aparecem os programas com som aberto agora.</p>`;
+  case 'sp.link': return field('Link do Spotify', input('https://open.spotify.com/playlist/…'));
+  case 'claude.perguntar': return field('Seu pedido (o texto selecionado vai junto)', area('Responda este e-mail de forma educada:'));
+  case 'jogo': return `<label for="gq">Jogo instalado</label><input type="text" id="gq" placeholder="Buscar jogo…"><div class="list" id="games"><p class="mut">Procurando jogos…</p></div>`;
+  case 'som': return field('Arquivo de som (.mp3 ou .wav)', input('C:\\Users\\…\\som.mp3'));
+  case 'open': return `<label for="pq">Programa instalado</label><input type="text" id="pq" placeholder="Buscar programa…"><div class="list" id="programs"><p class="mut">Carregando…</p></div>` + field('Ou o caminho de um arquivo', input('C:\\Program Files\\…\\programa.exe'));
+  case 'path': return field('Pasta ou arquivo', input('C:\\Users\\…\\Documentos'));
+  case 'url': return field('Endereço', input('https://'));
+  case 'hotkey': return field('Atalho', input('Ctrl+Shift+M')) + '<div class="row"><button id="record">Gravar atalho</button></div>';
+  case 'text': return field('Texto digitado ao apertar', area('Bom dia!'));
+  case 'multi': return field('Um passo por linha', area('abrir C:\\…\\programa.exe\nesperar 1000\natalho Ctrl+L\ntexto exemplo.com\natalho Enter')) + '<p class="mut">Verbos: atalho, texto, abrir, pasta, site, esperar (milissegundos).</p>';
+  case 'timer': return field('Minutos', input('5')) + '<p class="mut">No aparelho: toque inicia e pausa.</p>';
+  default: return '';
+ }
+}
+const swatches = (list, current, attr, label) => `<label>${label}</label><div class="sw">${list.map((c,n)=>`<button data-${attr}="${c}" style="background:${c}" aria-label="${label} ${n+1}" aria-pressed="${c===current}"></button>`).join('')}</div>`;
+function renderInspector(){
+ const box = $('#insp'), k = sel===null ? null : keys()[sel];
+ if (!k) { box.innerHTML = `<h3>${sel===null?'Nenhuma tecla':'Tecla '+(sel+1)}</h3><p class="mut">${sel===null?'Clique numa tecla para editar.':'Tecla vazia. Arraste uma ação da lista, ou clique numa ação para colocá-la aqui.'}</p>`; return; }
+ const total = Object.values(packs).reduce((n,p) => n+p.total, 0);
+ const PACKS = [['',`Todos (${total.toLocaleString('pt-BR')})`], ...Object.entries(packs).sort((a,b) => (b[0]==='jogos')-(a[0]==='jogos') || b[1].colorido-a[1].colorido || a[1].titulo.localeCompare(b[1].titulo)).map(([id,p]) => [id, `${p.colorido?'● ':''}${p.titulo} (${p.total})`])];
+ box.innerHTML = `<h3>Tecla ${sel+1} · ${esc(k.keys?'Pasta':INFO[k.type]?.name ?? k.type)}</h3>
+  ${k.type==='plugin'?`<p class="mut">${esc(k.name)} (plugin)</p><iframe id="pi" title="Ajustes do plugin" style="width:100%;height:260px;border:1px solid var(--line);border-radius:8px;background:#2d2d2d" hidden></iframe>`:''}
+  ${k.type==='pendente'?`<p class="mut">${esc(k.name)}: esta ação ainda não funciona aqui.</p>`:''}
+  <label for="title">Título</label><input type="text" id="title" value="${esc(k.title)}">
+  ${valueField(k)}
+  ${k.type==='logi.bat'?'<label for="logi">Aparelho (lido do G HUB)</label><select id="logi"></select>':''}
+  ${swatches(COLORS, k.color, 'c', 'Cor do fundo')}
+  ${LIVE_TYPES.includes(k.type)?'':`${swatches(TINTS, tint(k), 't', 'Cor do ícone')}
+  <label for="iq">Ícone${k.image?' (escolher um substitui a imagem atual)':''}</label>
+  <select id="pack" aria-label="Pacote de ícones">${PACKS.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select>
+  <input type="text" id="iq" placeholder="Buscar ícone… (● = colorido)" value="${esc(iconQuery)}" style="margin-top:6px">
+  <div id="icons"></div><p class="mut" id="iconinfo"></p>`}
+  ${lookPanel(k)}
+  <div class="row"><button class="primary" id="test">${k.keys?'Abrir pasta':k.type==='back'?'Voltar agora':'Executar'}</button><button id="dup">Duplicar</button><button id="del">Limpar</button></div>`;
+ const i = sel;
+ for (const id of ['title','value']) { const e=$('#'+id); if (e) e.oninput = () => change(()=>{ keys()[i][id]=e.value; }, `${id}:${path}:${i}:${profile}`); }
+ box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => change(()=>{ keys()[i].color=b.dataset.c; }));
+ box.querySelectorAll('[data-t]').forEach(b => b.onclick = () => change(()=>{ keys()[i].iconColor=b.dataset.t; if (keys()[i].image) toast('A cor vale para os ícones, não para imagens'); }));
+ if ($('#iq')) {
+  $('#pack').value = pack;
+  $('#pack').onchange = e => { pack = e.target.value; showIcons(k); };
+  $('#iq').oninput = e => { iconQuery = e.target.value; clearTimeout(iconTimer); iconTimer = setTimeout(()=>showIcons(k), 200); };
+  showIcons(k);
+ }
+ if ($('#pi')) fetch(`/plugin-tela/${k.ctx}`).then(r => r.json()).then(d => { const f=$('#pi'); if (f && d.url && sel===i) { f.src = d.url; f.hidden = false; } });
+ if ($('#record')) $('#record').onclick = record;
+ if ($('#programs')) showPrograms(i);
+ if ($('#games')) showGames(i);
+ if ($('#snd')) showSound(i);
+ if ($('#logi')) showLogitech(i);
+ bindLook(i);
+ $('#test').onclick = () => press(i);
+ $('#dup').onclick = () => duplicate(i);
+ $('#del').onclick = remove;
+}
+// guarda o que já foi carregado, para escolher um ícone não voltar ao começo
+let grid = {key:null, list:[], total:0, top:0};
+let lookOpen = false;
+function lookPanel(k){
+ const color = (field, label, fallback) => `<label>${label}</label><div class="row" style="margin-top:0"><input type="color" data-look="${field}" value="${k[field]||fallback}" aria-label="${label}"><button type="button" data-clear="${field}"${k[field]?'':' disabled'}>Sem</button></div>`;
+ const range = (field, label, min, max, def) => `<label>${label}</label><input type="range" data-look="${field}" min="${min}" max="${max}" value="${k[field]??def}" aria-label="${label}" style="width:100%">`;
+ return `<details id="look"${lookOpen?' open':''}><summary>Aparência</summary>
+  ${color('color','Cor do fundo (livre)','#181b22')}${color('cor2','Degradê: segunda cor','#3452c7')}${color('borda','Borda','#6e8bff')}
+  <label for="tpos">Posição do título</label><select id="tpos" data-look="titPos">${[['','Embaixo'],['meio','No meio'],['cima','Em cima'],['oculto','Escondido']].map(([v,n])=>`<option value="${v}"${(k.titPos||'')===v?' selected':''}>${n}</option>`).join('')}</select>
+  ${color('titCor','Cor do título','#ffffff')}${range('titTam','Tamanho do título',10,26,15)}${range('icoTam','Tamanho do ícone',40,140,100)}
+  <div class="row"><button type="button" id="lookall">Usar este estilo na pasta toda</button></div></details>`;
+}
+function bindLook(i){
+ const box = $('#look'); if (!box) return;
+ box.ontoggle = () => lookOpen = box.open;
+ box.querySelectorAll('[data-look]').forEach(e => e.onchange = () => change(() => {
+  const f = e.dataset.look; keys()[i][f] = e.type==='range' ? +e.value : e.value;
+ }));
+ box.querySelectorAll('[data-clear]').forEach(b => b.onclick = () => change(() => {
+  const f = b.dataset.clear; if (f==='color') keys()[i].color = '#181b22'; else delete keys()[i][f];
+ }));
+ $('#lookall').onclick = () => change(() => {
+  const from = keys()[i];
+  for (const k of keys()) if (k && k!==from)
+   for (const f of ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor']) { if (from[f]===undefined) delete k[f]; else k[f] = from[f]; }
+  toast('Estilo aplicado à pasta');
+ });
+}
+async function showIcons(k){
+ const box = $('#icons'), q = iconQuery, p = pack, key = q+'|'+p;
+ if (!box) return;
+ const mine = () => box===$('#icons') && q===iconQuery && p===pack;
+ const item = id => `<button data-i="${id}" title="${id}" aria-label="${id}" aria-pressed="${!k.image && id===k.icon}">${id.includes(':')?`<img loading="lazy" src="${iconUrl(id,'#ffffff')}" alt="">`:svg(id)}</button>`;
+ const count = () => $('#iconinfo').textContent = grid.total ? `${grid.list.length.toLocaleString('pt-BR')} de ${grid.total.toLocaleString('pt-BR')} — role para ver mais` : 'Nada encontrado. Os nomes são em inglês.';
+ let busy = false;
+ const page = async () => {
+  if (busy || (grid.key===key && grid.offset>=grid.total)) return;
+  busy = true;
+  const first = grid.key!==key;
+  const r = await (await fetch(`/buscar?q=${encodeURIComponent(q)}&pacote=${p}&inicio=${first?0:grid.offset}`)).json();
+  busy = false;
+  if (!mine()) return; // resposta antiga
+  const basics = first && !q && !p ? Object.keys(P) : [];
+  if (first) { grid = {key, list:[], total:0, offset:0, top:0}; box.innerHTML = ''; }
+  const fresh = [...basics, ...r.icones];
+  grid.list.push(...fresh); grid.offset += r.icones.length; grid.total = r.total + (!q && !p ? Object.keys(P).length : 0);
+  if (!r.icones.length) grid.offset = grid.total;
+  box.insertAdjacentHTML('beforeend', fresh.map(item).join(''));
+  count();
+ };
+ box.onclick = e => {
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  const info = packs[b.dataset.i.split(':')[0]];
+  grid.top = box.scrollTop;
+  change(()=>{ Object.assign(keys()[sel], {icon:b.dataset.i, image:''}); });
+  if (info) toast(`${info.titulo} · licença ${info.licenca}`);
+ };
+ box.onscroll = () => { if (box.scrollTop + box.clientHeight > box.scrollHeight - 160) page(); };
+ if (grid.key===key) { box.innerHTML = grid.list.map(item).join(''); box.scrollTop = grid.top; count(); }
+ else await page();
+}
+async function showSound(i){
+ const box = $('#snd'), list = await (await fetch('/som')).json();
+ if (box !== $('#snd')) return;
+ const current = keys()[i].value || '';
+ const all = [...new Set([...list, current].filter(Boolean))];
+ box.innerHTML = [['','O programa que estiver na frente'], ...all.map(x => [x,x])].map(([v,n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('');
+ box.value = current;
+ box.onchange = () => change(()=>{ keys()[i].value = box.value; });
+}
+let games = null;
+async function showGames(i){
+ const box = $('#games');
+ games ??= await (await fetch('/jogos')).json();
+ if (box !== $('#games')) return;
+ const draw = () => {
+  const q = $('#gq').value.toLowerCase();
+  const hits = games.filter(g => g.nome.toLowerCase().includes(q));
+  box.innerHTML = hits.map((g,n) => `<button data-n="${n}" aria-pressed="${g.valor===keys()[i].value}">${esc(g.nome)} <span class="mut">${g.loja}</span></button>`).join('') || '<p class="mut">Nenhum jogo encontrado.</p>';
+  box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+   const g = hits[b.dataset.n];
+   change(()=>{ Object.assign(keys()[i], {value:g.valor, name:g.nome, image:g.imagem, icon:g.icone, iconColor:'#ffffff', title:g.imagem?'':g.nome}); });
+  });
+ };
+ $('#gq').oninput = draw; draw();
+}
+async function showPrograms(i){
+ const box = $('#programs');
+ programs ??= await (await fetch('/programas')).json();
+ if (box !== $('#programs')) return;
+ const draw = () => {
+  const q = $('#pq').value.toLowerCase();
+  const hits = programs.filter(a => a.nome.toLowerCase().includes(q));
+  box.innerHTML = hits.map((a,n) => `<button data-n="${n}" aria-pressed="${a.valor===keys()[i].value}">${esc(a.nome)}</button>`).join('') || '<p class="mut">Nenhum programa.</p>';
+  box.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+   const a = hits[b.dataset.n];
+   change(()=>{ Object.assign(keys()[i], {value:a.valor, name:a.nome, title:keys()[i].title || a.nome}); });
+  });
+ };
+ $('#pq').oninput = draw; draw();
+}
+function record(){
+ $('#record').textContent = 'Aperte o atalho… (Esc cancela)';
+ const names = {' ':'Espaco', ArrowLeft:'Esquerda', ArrowUp:'Cima', ArrowRight:'Direita', ArrowDown:'Baixo', Escape:'Esc'};
+ const listen = e => {
+  e.preventDefault(); e.stopPropagation();
+  if (['Control','Shift','Alt','Meta'].includes(e.key)) return;
+  removeEventListener('keydown', listen, true);
+  if (e.key==='Escape') return renderInspector();
+  const key = /^(Key|Digit)/.test(e.code) ? e.code.replace(/^(Key|Digit)/,'') : names[e.key] ?? e.key;
+  const combo = [e.ctrlKey&&'Ctrl', e.shiftKey&&'Shift', e.altKey&&'Alt', e.metaKey&&'Win', key].filter(Boolean).join('+');
+  change(()=>{ keys()[sel].value = combo; });
+ };
+ addEventListener('keydown', listen, true);
+}
+
+// ---------- lista de ações ----------
+function renderLibrary(){
+ const q = $('#search').value.toLowerCase(), box = $('#actions'); box.innerHTML='';
+ const extra = path.length ? {'Navegação':[['back','Voltar','back']]} : {};
+ const closed = () => new Set((stored('fechados') ?? CLOSED).split('|'));
+ for (const [cat,list] of Object.entries({...extra, ...CATALOG})) {
+  const hit = list.filter(a => (a[1]+' '+cat).toLowerCase().includes(q));
+  if (!hit.length) continue;
+  const d = document.createElement('details');
+  d.open = !!q || !closed().has(cat);
+  d.innerHTML = `<summary>${cat}</summary>`;
+  d.querySelector('summary').onclick = () => setTimeout(() => {
+   const set = closed();
+   d.open ? set.delete(cat) : set.add(cat); stored('fechados', [...set].join('|'));
+  });
+  for (const [id,name,icon] of hit) {
+   const b = document.createElement('button'); b.className='act'; b.draggable=true; b.innerHTML=svg(icon)+name;
+   b.ondragstart = e => { drag={type:id}; e.dataTransfer.setData('text','a'); };
+   b.onclick = () => {
+    if (sel===null) return toast('Escolha uma tecla primeiro');
+    if (keys()[sel]) return toast('Tecla ocupada: limpe-a ou arraste por cima');
+    drag={type:id}; drop(sel);
+   };
+   d.append(b);
+  }
+  box.append(d);
+ }
+ if (!box.children.length) box.innerHTML='<p class="mut" style="margin-top:14px">Nenhuma ação encontrada.</p>';
+}
+function render(withInspector){
+ $('#profile').innerHTML = Object.entries(state.perfis).map(([id,p]) => `<option value="${id}">${esc(p.nome)}</option>`).join('');
+ $('#profile').value = profile;
+ $('#pdel').disabled = Object.keys(state.perfis).length < 2;
+ $('#bright').value = state.brilho; $('#brightv').textContent = state.brilho+'%';
+ $('#device').style.filter = `brightness(${state.brilho/100})`;
+ renderDevice(); renderCrumbs(); renderLibrary();
+ if (withInspector) renderInspector();
+ $('#undo').disabled = !past.length; $('#redo').disabled = !future.length;
+}
+function status(ok, why){
+ $('#status').textContent = ok ? 'D6 conectado' : `D6: ${why}`;
+ $('#dot').style.background = ok ? '#3ecf8e' : '#e0a030';
+}
+async function load(){
+ const d = await (await fetch('/estado')).json();
+ state = d.estado; versao = d.versao; profile = d.perfil; path = d.caminho; values = d.valores;
+ sel = null; past = []; future = []; dirty = false;
+ status(d.aparelho, d.motivo); render(true);
+}
+function connect(){
+ const ev = new EventSource('/eventos');
+ ev.onerror = () => status(false, 'programa fechado');
+ ev.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.aviso) toast(m.aviso);
+  else if (m.valores) {
+   if (JSON.stringify(m.valores)===JSON.stringify(values)) return;
+   values = m.valores;
+   // troca só o conteúdo, para não atrapalhar cliques
+   Object.entries(values).forEach(([i,v]) => { const el=$('#device').children[i], k=keys()[i]; if (el && k) { el.innerHTML = face(k,i); el.classList.toggle('titled', !!(k.title||v[1])); } });
+  }
+  else if (m.nav) {
+   if (m.nav.perfil===profile && String(m.nav.caminho)===String(path)) return;
+   profile = m.nav.perfil; path = m.nav.caminho; sel = null; values = {}; trimPath(); render(true);
+  }
+  else if (m.versao) { if (m.versao > versao && !saving) load(); }
+  else status(m.aparelho, m.motivo);
+ };
+}
+
+$('#search').oninput = renderLibrary;
+$('#profile').onchange = e => go([], e.target.value);
+$('#pnew').onclick = async () => {
+ const nome = await ask('Novo perfil', {input:'', ok:'Criar'});
+ if (!nome) return;
+ if (Object.keys(state.perfis).length >= 20) return toast('Limite de 20 perfis');
+ const id = 'p' + Date.now().toString(36).slice(-8);
+ change(()=>{ state.perfis[id] = {nome, keys:Array(15).fill(null)}; });
+ await saved(); go([], id);
+};
+$('#pren').onclick = async () => {
+ const nome = await ask('Renomear perfil', {input:state.perfis[profile].nome, ok:'Salvar'});
+ if (nome) change(()=>{ state.perfis[profile].nome = nome; });
+};
+$('#pdel').onclick = async () => {
+ if (await ask(`Excluir o perfil "${state.perfis[profile].nome}"?`, {ok:'Excluir', danger:true})) change(()=>{ delete state.perfis[profile]; sel=null; });
+};
+async function send(url, data){
+ const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+ if (!r.ok) throw new Error(r.status);
+ return r.status===204 ? null : r.json();
+}
+async function checkUpdate(){
+ try {
+  const u = await fetch('/atualizacao').then(r => r.json());
+  if (!u.nova) return;
+  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Baixar e abrir o instalador agora? O Stream Hub será fechado.`, ok:'Atualizar'})) return;
+  toast('Baixando a atualização…');
+  const r = await send('/atualizar', {});
+  if (r.erro) toast(r.erro);
+ } catch { /* sem internet: tenta na próxima abertura */ }
+}
+setTimeout(checkUpdate, 4000);
+$('#assist').onclick = () => send('/ia/abrir', {}).catch(() => toast('Não consegui abrir o assistente'));
+$('#settings').onclick = async () => {
+ const [a, windows] = await Promise.all(['/ajustes','/janelas'].map(u => fetch(u).then(r => r.json())));
+ const p = state.perfis[profile], apps = [...new Set([...windows, p.app].filter(Boolean))];
+ const options = (list, chosen) => list.map(([v,n]) => `<option value="${esc2(v)}"${String(v)===String(chosen)?' selected':''}>${esc2(n)}</option>`).join('');
+ const body = `<label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
+  <select id="sapp">${options([['','Nunca'], ...apps.map(x => [x,x])], p.app||'')}</select>
+  <label for="sdim">Apagar a tela do D6 com o PC parado</label>
+  <select id="sdim">${options([[0,'Nunca'],[1,'Após 1 minuto'],[5,'Após 5 minutos'],[15,'Após 15 minutos'],[30,'Após 30 minutos']], state.escurecer||0)}</select>
+  <label for="sacc">Cor de destaque do app</label>
+  <select id="sacc">${options([['','Azul'],['#3ecf8e','Verde'],['#c792ff','Roxo'],['#ff5d6c','Vermelho'],['#ffb347','Laranja'],['#ff6ac1','Rosa'],['#4fd8ee','Ciano']], state.tema||'')}</select>
+  <label><input type="checkbox" id="sboot"${a.inicio?' checked':''}> Iniciar junto com o Windows</label>
+  <label><input type="checkbox" id="shide"${a.escondido?' checked':''}> Ao iniciar, ficar só no ícone perto do relógio</label>
+  ${a.fifine===null ? '' : `<label><input type="checkbox" id="sfif"${a.fifine?' checked':''}> Deixar o fifine Control Deck iniciar com o Windows (ele disputa o D6)</label>`}
+  <label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
+  <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
+  <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>`;
+ const picked = {app:p.app||'', dim:state.escurecer||0, boot:a.inicio, hide:a.escondido, fif:a.fifine, copy:''};
+ const done = ask('Ajustes', {body, ok:'Salvar'});
+ picked.acc = state.tema||'';
+ $('#sacc').onchange = e => picked.acc = e.target.value;
+ $('#sapp').onchange = e => picked.app = e.target.value;
+ $('#sdim').onchange = e => picked.dim = +e.target.value;
+ $('#sboot').onchange = e => picked.boot = e.target.checked;
+ $('#shide').onchange = e => picked.hide = e.target.checked;
+ if ($('#sfif')) $('#sfif').onchange = e => picked.fif = e.target.checked;
+ $('#scopy').onchange = e => picked.copy = e.target.value;
+ $('#sexp').onclick = async () => { await saved(); const r = await send('/exportar', {}); $('#sexp').textContent = 'Exportado ✓'; toast(r.arquivo); };
+ if (!await done) return;
+ if (picked.copy) {
+  if (!await ask('Restaurar esta cópia?', {text:'Os perfis atuais serão substituídos.', ok:'Restaurar', danger:true})) return;
+  await saved();
+  try { await send('/importar', {nome:picked.copy}); await load(); toast('Cópia restaurada'); }
+  catch { toast('Não consegui ler essa cópia'); }
+  return;
+ }
+ if (picked.app!==(p.app||'') || picked.dim!==(state.escurecer||0) || picked.acc!==(state.tema||''))
+  change(() => { state.perfis[profile].app = picked.app; state.escurecer = picked.dim; state.tema = picked.acc; });
+ if (picked.fif!==a.fifine) send('/inicio', {fifine:picked.fif}).catch(() => toast('Não consegui mudar a inicialização do fifine'));
+ if (picked.boot!==a.inicio || (picked.boot && picked.hide!==a.escondido)) send('/inicio', {ligado:picked.boot, escondido:picked.hide}).catch(() => toast('Iniciar com o Windows só funciona no programa instalado'));
+};
+$('#bright').oninput = e => change(() => { state.brilho = +e.target.value; }, 'brilho');
+$('#undo').onclick = () => travel(past,future);
+$('#redo').onclick = () => travel(future,past);
+addEventListener('pointerdown', e => { if (!$('#menu').contains(e.target)) $('#menu').hidden = true; });
+addEventListener('dragend', () => { drag=null; document.querySelectorAll('.over').forEach(e=>e.classList.remove('over')); });
+addEventListener('keydown', e => {
+ if (document.querySelector('dialog')) return;
+ if (e.key==='Escape') $('#menu').hidden = true;
+ if (e.target.matches('input[type=text],textarea')) return;
+ const c = (e.ctrlKey||e.metaKey) && e.key.toLowerCase();
+ if (c==='z') { e.preventDefault(); travel(past,future); }
+ else if (c==='y') { e.preventDefault(); travel(future,past); }
+ else if (c==='c' && sel!==null) copy(sel);
+ else if (c==='v' && sel!==null) paste(sel);
+ else if (e.key==='Delete') remove();
+});
+fetch('/pacotes').then(r => r.json()).then(p => { packs = p; return load(); }).then(connect);
+</script>
+</body>
+</html>
