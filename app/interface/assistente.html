@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Assistente · Stream Hub</title>
+<title>Assistente · StreamHub</title>
 <script>const temaDoApp = () => { let t = null; try { t = localStorage.getItem('tema'); } catch {} document.documentElement.dataset.tema = t==='claro' || t==='escuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'; };
 temaDoApp(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', temaDoApp); addEventListener('storage', temaDoApp);</script>
 <link rel="stylesheet" href="/tokens.css">

@@ -1,4 +1,4 @@
-"""Stream Hub como programa de Windows: janela própria e ícone perto do relógio."""
+"""StreamHub como programa de Windows: janela própria e ícone perto do relógio."""
 import ctypes
 import sys
 import threading
@@ -13,7 +13,7 @@ BASE = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__
 
 
 def aviso(texto):
-    ctypes.windll.user32.MessageBoxW(None, texto, "Stream Hub", 0x40)
+    ctypes.windll.user32.MessageBoxW(None, texto, "StreamHub", 0x40)
 
 
 def figura():
@@ -50,8 +50,8 @@ def remover():
 
     if not getattr(sys, "frozen", False):
         return
-    if ctypes.windll.user32.MessageBoxW(None, "Remover o Stream Hub deste computador?\nSeus perfis serão mantidos.",
-                                        "Stream Hub", 0x24) != 6:
+    if ctypes.windll.user32.MessageBoxW(None, "Remover o StreamHub deste computador?\nSeus perfis serão mantidos.",
+                                        "StreamHub", 0x24) != 6:
         return
     import sensor
     try:
@@ -65,7 +65,9 @@ def remover():
     extras.definir_inicio(False)
     # espera este processo sair; depois apaga só o que o instalador colocou
     comando = ("Start-Sleep 3; foreach($p in 'Programs','Desktop'){Remove-Item -LiteralPath (Join-Path "
-               "([Environment]::GetFolderPath($p)) 'Stream Hub.lnk') -ErrorAction SilentlyContinue};"
+               "([Environment]::GetFolderPath($p)) 'StreamHub.lnk') -ErrorAction SilentlyContinue;"
+               "Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath($p)) 'Stream Hub.lnk') "
+               "-ErrorAction SilentlyContinue};"
                "foreach($i in 'StreamHub.exe','_internal','icones'){Remove-Item -LiteralPath (Join-Path $env:SH_DIR $i) "
                "-Recurse -Force -ErrorAction SilentlyContinue}")
     subprocess.Popen(["powershell", "-NoProfile", "-NonInteractive", "-Command", comando],
@@ -86,7 +88,7 @@ def main():
     import servidor
 
     if getattr(sys, "frozen", False):
-        # os programas abertos pelas teclas herdariam a pasta de DLLs do Stream Hub e prenderiam
+        # os programas abertos pelas teclas herdariam a pasta de DLLs do StreamHub e prenderiam
         # arquivos dela (o Riot Client fazia isso e a atualização parava no meio)
         import ctypes
         ctypes.windll.kernel32.SetDllDirectoryW(None)
@@ -95,7 +97,7 @@ def main():
         http = servidor.iniciar()
     except OSError:  # já está aberto: traz a janela dele para a frente
         if "--bandeja" not in sys.argv and not chamar_aberto(servidor.PORTA):
-            aviso("O Stream Hub já está aberto (veja o ícone perto do relógio).")
+            aviso("O StreamHub já está aberto (veja o ícone perto do relógio).")
         return
     threading.Thread(target=http.serve_forever, daemon=True).start()
 
@@ -104,7 +106,7 @@ def main():
     visivel = threading.Event()
     if not escondida:
         visivel.set()
-    janela = webview.create_window("Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/",
+    janela = webview.create_window("StreamHub", f"http://127.0.0.1:{servidor.PORTA}/",
                                    width=1240, height=780, min_size=(820, 560), hidden=escondida, maximized=True,
                                    background_color=tema.fundo())
 
@@ -140,7 +142,7 @@ def main():
     servidor.atualizar = atualizar
 
     # janelinha do assistente: fica escondida até uma tecla ou o botão chamar
-    ajudante = webview.create_window("Assistente · Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/assistente",
+    ajudante = webview.create_window("Assistente · StreamHub", f"http://127.0.0.1:{servidor.PORTA}/assistente",
                                      width=440, height=600, min_size=(340, 420), hidden=True, on_top=True,
                                      background_color=tema.fundo())
 
@@ -165,7 +167,7 @@ def main():
     servidor.tema_mudou = barras
     for alvo in (janela, ajudante):
         alvo.events.shown += lambda *_: barras()
-    icone = pystray.Icon("streamhub", figura(), "Stream Hub", pystray.Menu(
+    icone = pystray.Icon("streamhub", figura(), "StreamHub", pystray.Menu(
         pystray.MenuItem("Abrir", abrir, default=True),
         pystray.MenuItem("Assistente", lambda *_: ia.chamar("abrir")),
         pystray.MenuItem("Iniciar com o Windows", alternar_inicio,
@@ -198,7 +200,7 @@ def main():
                         atualizar(instalador)
                         return
                 elif nova != avisada:
-                    icone.notify(f"Versão {nova} disponível. Abra o Stream Hub para atualizar.", "Stream Hub")
+                    icone.notify(f"Versão {nova} disponível. Abra o StreamHub para atualizar.", "StreamHub")
                     avisada = nova
                 abrindo = False
             except Exception as erro:  # a atualização nunca derruba o programa

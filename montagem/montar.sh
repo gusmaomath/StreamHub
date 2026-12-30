@@ -1,4 +1,4 @@
-# Gera o Stream Hub e o instalador:  bash montagem/montar.sh
+# Gera o StreamHub e o instalador:  bash montagem/montar.sh
 # PYTHON aponta para um Python com requirements.txt instalado. Os perfis em
 # build/programa/StreamHub/dados são preservados e nunca entram no instalador.
 set -e

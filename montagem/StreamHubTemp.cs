@@ -1,4 +1,4 @@
-// Leitor de temperatura do processador (AMD Ryzen) para o Stream Hub.
+// Leitor de temperatura do processador (AMD Ryzen) para o StreamHub.
 // Só lê um registrador, pelo driver PawnIO. Não escreve nada no processador.
 //   StreamHubTemp.exe                                   lê sem parar (tarefa do Windows)
 //   StreamHubTemp.exe instalar <modulo> [<instalador>]  pede administrador
@@ -190,7 +190,7 @@ static class StreamHubTemp
             if (instaladorPawnIO == null) throw new IOException("falta o instalador do PawnIO");
             string copia = Path.Combine(Destino, "PawnIO_setup.exe");
             CopiarConferido(instaladorPawnIO, copia, HashPawnIO);
-            Rodar(copia, "-install -silent");  // sem janela: o aviso e o aceite são na tela do Stream Hub
+            Rodar(copia, "-install -silent");  // sem janela: o aviso e o aceite são na tela do StreamHub
             File.Delete(copia);
             if (!File.Exists(Biblioteca)) return 3;  // desistiu de instalar o driver
         }
@@ -200,7 +200,7 @@ static class StreamHubTemp
         File.WriteAllText(xml,
             "<?xml version=\"1.0\" encoding=\"UTF-16\"?>\n" +
             "<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">" +
-            "<RegistrationInfo><Description>Lê a temperatura do processador para o Stream Hub.</Description></RegistrationInfo>" +
+            "<RegistrationInfo><Description>Lê a temperatura do processador para o StreamHub.</Description></RegistrationInfo>" +
             "<Triggers><BootTrigger><Enabled>true</Enabled></BootTrigger></Triggers>" +
             "<Principals><Principal id=\"a\"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>" +
             "<Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>" +

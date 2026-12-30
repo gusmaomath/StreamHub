@@ -2,7 +2,7 @@
 
 Quem lê é o StreamHubTemp.exe (pasta sensor/), pelo driver PawnIO. Ele fica em
 Arquivos de Programas, onde só administrador altera, e grava o número num
-arquivo que este programa apenas lê: o Stream Hub não roda como administrador.
+arquivo que este programa apenas lê: o StreamHub não roda como administrador.
 """
 import ctypes as C
 import hashlib

@@ -1,20 +1,20 @@
 TERMOS DE USO DO STREAM HUB
 Versão 1.0
 
-Ao instalar ou usar o Stream Hub, você concorda com estes termos. Se não concordar, cancele a instalação.
+Ao instalar ou usar o StreamHub, você concorda com estes termos. Se não concordar, cancele a instalação.
 
 1. Licença de uso
-O Stream Hub é um programa gratuito e de código aberto, sob a licença MIT: você pode usar, copiar, modificar e distribuir, mantendo o aviso de direitos autorais e a licença.
+O StreamHub é um programa gratuito e de código aberto, sob a licença MIT: você pode usar, copiar, modificar e distribuir, mantendo o aviso de direitos autorais e a licença.
 
 2. Programa independente
 O suporte a outros modelos além do fifine D6 é experimental.
-O Stream Hub não é um produto oficial nem tem vínculo com fifine, MiraBox, Elgato, Logitech, Spotify, Discord, Anthropic, OpenAI, Google ou outras empresas citadas. Nomes e logotipos pertencem aos seus donos.
+O StreamHub não é um produto oficial nem tem vínculo com fifine, MiraBox, Elgato, Logitech, Spotify, Discord, Anthropic, OpenAI, Google ou outras empresas citadas. Nomes e logotipos pertencem aos seus donos.
 
 3. O que o programa faz no seu computador
 Ele se comunica com o aparelho de teclas, abre programas, endereços e arquivos, envia atalhos de teclado, ajusta volumes e microfone e, quando você pede, lê o texto selecionado. Essas ações seguem a configuração das teclas. Use somente configurações e cópias de segurança em que você confia.
 
 4. Dados e privacidade
-Os perfis ficam guardados neste computador. O Stream Hub não envia dados ao autor.
+Os perfis ficam guardados neste computador. O StreamHub não envia dados ao autor.
 Algumas funções usam serviços de terceiros pela internet:
 - Assistente de IA: o texto da pergunta, o texto selecionado e o áudio da sua voz (conforme a opção de voz) são enviados ao serviço que você escolher.
 - Mercado: consulta cotações e índices em serviços públicos.

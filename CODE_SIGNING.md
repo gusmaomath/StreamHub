@@ -12,4 +12,4 @@ project is accepted by SignPath Foundation, with this attribution:
   ([release.yml](.github/workflows/release.yml)); each signing request is approved manually.
 - Changes from other people are reviewed before being merged.
 - [Privacy policy](PRIVACY.md)
-- Uninstall: Windows Settings > Apps > Stream Hub. Profiles are kept.
+- Uninstall: Windows Settings > Apps > StreamHub. Profiles are kept.

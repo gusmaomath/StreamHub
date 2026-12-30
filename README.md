@@ -1,4 +1,4 @@
-# Stream Hub
+# StreamHub
 
 Programa para Windows que controla aparelhos de teclas com telas (os "stream decks"), com interface
 própria, mais de cem mil ícones, soundboard, macros e um assistente de IA com a sua própria chave.
@@ -6,12 +6,12 @@ Gratuito e de código aberto.
 
 Projeto independente, sem vínculo com fifine, MiraBox, Elgato ou as outras marcas citadas.
 
-*English: Stream Hub is a free, open source Windows app for LCD macro keypads (fifine D6 tested;
+*English: StreamHub is a free, open source Windows app for LCD macro keypads (fifine D6 tested;
 Elgato, Ajazz and Mirabox models experimental): custom actions and folders, soundboard, macros,
 per-app sound control, live info keys and an AI assistant that uses your own key. The interface is
 in Brazilian Portuguese.*
 
-![Tela do Stream Hub: ações à esquerda, teclas do aparelho ao centro e ajustes da tecla à direita](docs/tela.png)
+![Tela do StreamHub: ações à esquerda, teclas do aparelho ao centro e ajustes da tecla à direita](docs/tela.png)
 
 ## Índice
 
@@ -57,7 +57,7 @@ clique em **Sair** no ícone perto do relógio. Para remover: Configurações do
 - **Perfis** são conjuntos independentes. Em **Ajustes → Geral**, um perfil pode abrir sozinho
   quando você usa um programa.
 - **Padrão de aparência:** em **Ajustes → Teclas**, defina título, tamanho do ícone e cores de tudo.
-- **Cópia de segurança:** em **Ajustes → Cópia**. Os arquivos ficam em `Documentos\Stream Hub`.
+- **Cópia de segurança:** em **Ajustes → Cópia**. Os arquivos ficam em `Documentos\StreamHub`.
 
 ## O que as teclas fazem
 
@@ -115,7 +115,7 @@ Para os amigos ouvirem o soundboard junto com a sua voz, em **Ajustes → Som**:
 3. No Discord, em **Voz e vídeo**, escolha **CABLE Output** como microfone e desligue a supressão de
    ruído, que corta os sons.
 
-Deixe o Stream Hub aberto. Arquivos `.wma` tocam apenas no seu fone. Este recurso ainda não foi
+Deixe o StreamHub aberto. Arquivos `.wma` tocam apenas no seu fone. Este recurso ainda não foi
 testado de ponta a ponta numa chamada; se algo falhar, abra uma [issue](../../issues).
 
 ### Temperatura do processador
@@ -150,7 +150,7 @@ e [opendeck-akp03](https://github.com/4ndv/opendeck-akp03).
 
 ## Privacidade e licença
 
-O Stream Hub não coleta dados e não envia nada ao autor. A [política de privacidade](PRIVACY.md)
+O StreamHub não coleta dados e não envia nada ao autor. A [política de privacidade](PRIVACY.md)
 lista cada caso em que ele usa a internet. O clima vem do [Open-Meteo](https://open-meteo.com/)
 (CC BY 4.0).
 

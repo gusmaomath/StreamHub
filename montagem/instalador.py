@@ -1,4 +1,4 @@
-"""Instalador do Stream Hub (um .exe só, sem pedir administrador).
+"""Instalador do StreamHub (um .exe só, sem pedir administrador).
 
 Leva o programa dentro de `app.zip`. Com STREAMHUB_DESTINO definido instala ali,
 sem criar atalhos nem registro (usado nos testes).
@@ -17,9 +17,12 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox, ttk
 
-NOME = "Stream Hub"
+NOME = "StreamHub"
 TESTE = os.environ.get("STREAMHUB_DESTINO")
-DESTINO = Path(TESTE or Path(os.environ["LOCALAPPDATA"]) / "Programs" / NOME)
+ANTIGO = "Stream Hub"  # nome usado até a 1.0.26, com espaço
+PROGRAMAS = Path(os.environ["LOCALAPPDATA"]) / "Programs"
+# quem já tem o programa continua na mesma pasta, para não mexer nos perfis
+DESTINO = Path(TESTE or PROGRAMAS / (ANTIGO if (PROGRAMAS / ANTIGO / "StreamHub.exe").is_file() else NOME))
 PACOTE = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "app.zip"
 SEM_JANELA = 0x08000000
 ERROS = (OSError, zipfile.BadZipFile, subprocess.SubprocessError)
@@ -32,7 +35,7 @@ PALETAS = {
                   tinta="#07091a", fraca="#6a6e7e", apagada="#9a9da9", destaque_texto="#006b60", veu="#ecebe6"),
 }
 DESTAQUE, SOBRE_DESTAQUE, BRASA = "#00a799", "#07091a", "#ff5b35"
-MARCA = "#8b5cf6"  # cor da logo do Stream Hub
+MARCA = "#8b5cf6"  # cor da logo do StreamHub
 
 
 
@@ -53,7 +56,7 @@ def unico():
 
 def atalho(pasta_especial, exe):
     """Cria o atalho; os caminhos vão por variáveis, sem montar texto de comando."""
-    comando = ("$p=Join-Path ([Environment]::GetFolderPath($env:SH_PASTA)) 'Stream Hub.lnk';"
+    comando = ("$p=Join-Path ([Environment]::GetFolderPath($env:SH_PASTA)) 'StreamHub.lnk';"
                "$a=(New-Object -ComObject WScript.Shell).CreateShortcut($p);"
                "$a.TargetPath=$env:SH_EXE;$a.WorkingDirectory=Split-Path $env:SH_EXE;$a.Save()")
     subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", comando], check=True,
@@ -77,6 +80,7 @@ def registrar(exe, iniciar):
 
 
 RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
+APROVADOS = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"
 
 
 def definir_inicio(exe, ligado):
@@ -98,6 +102,27 @@ def ja_inicia():
         return True
     except OSError:
         return False
+
+
+def renomear_antigos():
+    """Atalhos e início com o Windows criados com o nome antigo passam a usar o novo."""
+    # a segunda chave guarda se a pessoa desligou o início no Gerenciador de Tarefas
+    for chave in (RUN, APROVADOS):
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, chave, 0, winreg.KEY_QUERY_VALUE | winreg.KEY_SET_VALUE) as k:
+                valor, tipo = winreg.QueryValueEx(k, ANTIGO)
+                winreg.SetValueEx(k, NOME, 0, tipo, valor)
+                winreg.DeleteValue(k, ANTIGO)
+        except OSError:
+            pass
+    mover = ("foreach($p in 'Programs','Desktop'){$d=[Environment]::GetFolderPath($p);"
+             "$a=Join-Path $d 'Stream Hub.lnk';"
+             "if(Test-Path -LiteralPath $a){Move-Item -LiteralPath $a -Destination (Join-Path $d 'StreamHub.lnk') -Force}}")
+    try:
+        subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", mover], creationflags=SEM_JANELA,
+                       timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        pass  # um atalho com o nome antigo não impede a atualização
 
 
 def extrair(z, item):
@@ -126,6 +151,8 @@ def instalar(area, iniciar, progresso, atalhos=True):
     exe = DESTINO / "StreamHub.exe"
     if not TESTE:  # o Windows guarda o ícone antigo até ser avisado de que mudou
         ctypes.windll.shell32.SHChangeNotify(0x08000000, 0x1000, None, None)
+    if not TESTE:
+        renomear_antigos()
     if not TESTE and not atalhos:  # atualização: os atalhos e a inicialização ficam como estão
         anotar_versao()
     elif not TESTE:
@@ -140,6 +167,7 @@ def anotar_versao():
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER,
                           r"Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamHub") as k:
         winreg.SetValueEx(k, "DisplayVersion", 0, winreg.REG_SZ, versao())
+        winreg.SetValueEx(k, "DisplayName", 0, winreg.REG_SZ, NOME)
 
 
 def abrir_programa(exe, bandeja):

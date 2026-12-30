@@ -17,7 +17,7 @@ import biblioteca
 from PIL import Image
 
 CHAVE_INICIO = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NOME_APP = "Stream Hub"
+NOME_APP = "StreamHub"
 
 
 # ---------- jogos ----------

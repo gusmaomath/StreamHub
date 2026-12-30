@@ -1,4 +1,4 @@
-"""O Stream Hub: guarda o perfil, controla o aparelho e executa as ações.
+"""O StreamHub: guarda o perfil, controla o aparelho e executa as ações.
 
   python servidor.py   ->  http://127.0.0.1:8737  (a página é só o editor)
 

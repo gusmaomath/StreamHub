@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stream Hub</title>
+<title>StreamHub</title>
 <script>
 // antes dos estilos, para a janela não piscar no modo errado
 const temaDoApp = () => { let t = null; try { t = localStorage.getItem('tema'); } catch {} document.documentElement.dataset.tema = t==='claro' || t==='escuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'; };
@@ -168,7 +168,7 @@ dialog .row{justify-content:flex-end;margin-top:16px}
 </head>
 <body>
 <header>
-  <strong><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Stream Hub</strong><span class="mut" id="ver" title="Versão instalada"></span>
+  <strong><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>StreamHub</strong><span class="mut" id="ver" title="Versão instalada"></span>
   <select id="profile" aria-label="Perfil"></select>
   <button id="pnew" title="Novo perfil">Novo</button>
   <button id="pren" title="Renomear perfil">Renomear</button>
@@ -1072,7 +1072,7 @@ async function checkUpdate(asked){
   if (!asked && u.nova===skipped) return;
   // ligada, quem instala é o próprio app, para não atrapalhar quem está editando
   if (!asked && state?.autoatualizar!==false) { skipped = u.nova; toast(`Versão ${u.nova}: será instalada sozinha ao abrir o programa ou com a janela fechada`); return; }
-  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Atualizar agora? O Stream Hub fecha e abre de novo sozinho.`, ok:'Atualizar'})) { skipped = u.nova; return; }
+  if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Atualizar agora? O StreamHub fecha e abre de novo sozinho.`, ok:'Atualizar'})) { skipped = u.nova; return; }
   toast('Baixando a atualização…');
   const r = await send('/atualizar', {});
   if (r.erro) toast(r.erro);
@@ -1174,7 +1174,7 @@ async function openSettings(tab){
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="von"> Juntar minha voz e os sons</label>
    <label for="vmic">Seu microfone</label><select id="vmic"></select>
    <label for="vvol">Volume dos sons na chamada</label><input type="range" id="vvol" min="0" max="100" step="5" style="width:100%">
-   <p class="mut">1. Instale o VB-Cable e reinicie o PC.<br>2. No Discord, em Voz e vídeo, escolha <b>CABLE Output</b> como microfone e desligue a supressão de ruído (Krisp), senão ela corta os sons.<br>3. Deixe o Stream Hub aberto: fechado, sua voz não passa. Arquivos .wma tocam só no seu fone.</p></div>`,
+   <p class="mut">1. Instale o VB-Cable e reinicie o PC.<br>2. No Discord, em Voz e vídeo, escolha <b>CABLE Output</b> como microfone e desligue a supressão de ruído (Krisp), senão ela corta os sons.<br>3. Deixe o StreamHub aberto: fechado, sua voz não passa. Arquivos .wma tocam só no seu fone.</p></div>`,
  copia: `<label for="scopy">Cópia de segurança (em ${esc2(a.pasta)})</label>
   <div class="row" style="justify-content:flex-start;margin-top:0"><button type="button" id="sexp">Exportar agora</button></div>
   <select id="scopy" style="margin-top:6px">${options([['','Restaurar uma cópia…'], ...a.copias.map(c => [c,c])], '')}</select>

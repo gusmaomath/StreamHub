@@ -85,7 +85,7 @@ def _abrir():
         raise ValueError("O microfone escolhido não está conectado.")
     fluxo = miniaudio.DuplexStream(sample_rate=TAXA, playback_channels=CANAIS, capture_channels=CANAIS,
                                    buffersize_msec=20, playback_device_id=cabo, capture_device_id=mics[nome],
-                                   backends=[miniaudio.Backend.WASAPI], app_name="Stream Hub")
+                                   backends=[miniaudio.Backend.WASAPI], app_name="StreamHub")
     gerador = _gerador()
     next(gerador)
     fluxo.start(gerador)
