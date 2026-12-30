@@ -111,7 +111,7 @@ def main():
     if not escondida:
         visivel.set()
     janela = webview.create_window("Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/",
-                                   width=1240, height=780, min_size=(820, 560), hidden=escondida,
+                                   width=1240, height=780, min_size=(820, 560), hidden=escondida, maximized=True,
                                    background_color="#0f1115")
 
     def ao_fechar():
@@ -124,7 +124,7 @@ def main():
     def abrir(*_):
         visivel.set()
         janela.show()
-        janela.restore()
+        janela.maximize()  # sempre abre ocupando a tela toda
 
     def sair(icone, _=None):
         saindo.set()
