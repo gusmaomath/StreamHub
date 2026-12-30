@@ -7,6 +7,7 @@ from pathlib import Path
 
 import extras
 import ia
+import tema
 
 BASE = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
 
@@ -16,15 +17,8 @@ def aviso(texto):
 
 
 def figura():
-    from PIL import Image, ImageDraw
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([2, 10, 62, 54], radius=10, fill=(16, 18, 24, 255))
-    for linha in range(2):
-        for col in range(3):
-            x, y = 10 + col * 16, 18 + linha * 16
-            d.rounded_rectangle([x, y, x + 11, y + 11], radius=3, fill=(110, 139, 255, 255))
-    return img
+    from PIL import Image
+    return Image.open(Path(__file__).parent / "deck.ico").convert("RGBA").resize((64, 64))
 
 
 def chamar_aberto(porta):
@@ -112,7 +106,7 @@ def main():
         visivel.set()
     janela = webview.create_window("Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/",
                                    width=1240, height=780, min_size=(820, 560), hidden=escondida, maximized=True,
-                                   background_color="#0f1115")
+                                   background_color=tema.fundo())
 
     def ao_fechar():
         if saindo.is_set():
@@ -148,7 +142,7 @@ def main():
     # janelinha do assistente: fica escondida até uma tecla ou o botão chamar
     ajudante = webview.create_window("Assistente · Stream Hub", f"http://127.0.0.1:{servidor.PORTA}/assistente",
                                      width=440, height=600, min_size=(340, 420), hidden=True, on_top=True,
-                                     background_color="#0f1115")
+                                     background_color=tema.fundo())
 
     def ao_fechar_ajudante():
         if saindo.is_set():
@@ -162,6 +156,15 @@ def main():
 
     ajudante.events.closing += ao_fechar_ajudante
     ia.mostrar = mostrar_ajudante
+
+    def barras(escolha=None):
+        """As barras de título das janelas acompanham o modo claro ou escuro do programa."""
+        for alvo in (janela, ajudante):
+            tema.barra_de_titulo(alvo, escolha)
+
+    servidor.tema_mudou = barras
+    for alvo in (janela, ajudante):
+        alvo.events.shown += lambda *_: barras()
     icone = pystray.Icon("streamhub", figura(), "Stream Hub", pystray.Menu(
         pystray.MenuItem("Abrir", abrir, default=True),
         pystray.MenuItem("Assistente", lambda *_: ia.chamar("abrir")),

@@ -8,7 +8,9 @@
 // antes dos estilos, para a janela não piscar no modo errado
 const temaDoApp = () => { let t = null; try { t = localStorage.getItem('tema'); } catch {} document.documentElement.dataset.tema = t==='claro' || t==='escuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'; };
 temaDoApp(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', temaDoApp); addEventListener('storage', temaDoApp);
-</script>
+
+const avisaTema = () => { let t = ''; try { t = localStorage.getItem('tema') || ''; } catch {} fetch('/tema', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({escolha: t})}).catch(() => {}); };
+addEventListener('load', avisaTema);</script>
 <link rel="stylesheet" href="/tokens.css">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -1190,7 +1192,7 @@ async function openSettings(tab){
  });
  bindDiscord(); bindSensor(); showVirtual();
  document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => {
-  stored('tema', b.dataset.modo); temaDoApp();
+  stored('tema', b.dataset.modo); temaDoApp(); avisaTema();
   document.querySelectorAll('[data-modo]').forEach(x => x.setAttribute('aria-pressed', x===b));
  });
  if (tab) document.querySelector(`[data-tab="${tab}"]`)?.click();

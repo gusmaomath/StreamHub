@@ -21,7 +21,7 @@ fi
   --hidden-import _cffi_backend --paths "$R/prototipo" --paths "$R/d6-teste" --add-data "$R/prototipo/index.html;." \
   --add-data "$R/prototipo/tokens.css;." --add-data "$R/prototipo/letras;letras" \
   --add-data "$R/prototipo/assistente.html;." --add-data "$R/prototipo/versao.json;." \
-  --add-data "$B/StreamHubTemp.exe;." --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
+  --add-data "$B/StreamHubTemp.exe;." --add-data "$R/prototipo/deck.ico;." --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
 cp -r prototipo/icones programa/StreamHub/
 # o pacote do instalador é feito antes de devolver os perfis: nada pessoal vai nele
 "$PY" -c "

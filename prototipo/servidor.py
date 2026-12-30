@@ -847,6 +847,9 @@ class Pagina(BaseHTTPRequestHandler):
                 except (ValueError, OSError, KeyError, zipfile.BadZipFile) as erro:
                     return self.json({"erro": str(erro)})
                 return self.json({})
+            if self.path == "/tema":
+                tema_mudou(corpo.get("escolha") if corpo.get("escolha") in ("claro", "escuro") else "")
+                return self.json({})
             if self.path == "/virtual/instalar":  # fora da trava: espera o Windows
                 try:
                     cabo.instalar()
@@ -1044,6 +1047,7 @@ def atualizar_pagina():
 mostrar = lambda: None  # o app define: traz a janela principal para a frente
 
 
+tema_mudou = lambda escolha: None  # o app define: pinta as barras de título
 atualizar = os.startfile  # o app troca para: abrir o instalador e fechar
 
 
