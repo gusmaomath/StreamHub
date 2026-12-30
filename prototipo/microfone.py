@@ -128,6 +128,10 @@ def _ajustar(novo):
                    volume=max(0, min(100, int(novo.get("volume", 80)))))
 
 
+def recarregar():
+    _recarregar.set()
+
+
 def configurar(novo):
     anterior = (_config["ligado"], _config["mic"])
     _ajustar(novo)
@@ -137,12 +141,22 @@ def configurar(novo):
         _recarregar.set()
 
 
+def _instalado():
+    import cabo
+    return cabo.instalado()
+
+
+def _suportado():
+    import cabo
+    return cabo.suportado()
+
+
 def situacao():
     try:
         mics, cabo = _aparelhos()
     except Exception:
         mics, cabo = {}, None
-    return {**_config, "mics": sorted(mics), "cabo": cabo is not None, "ativo": _fluxo is not None, "erro": _erro}
+    return {**_config, "mics": sorted(mics), "cabo": cabo is not None, "instalado": _instalado(), "suportado": _suportado(), "ativo": _fluxo is not None, "erro": _erro}
 
 
 def _carregar(arquivo, ganho):

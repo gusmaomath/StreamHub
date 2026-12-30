@@ -473,10 +473,12 @@ function valueField(k){
    <p class="mut">Vários sons podem tocar juntos. O som sai no seu fone ou caixa; para os outros ouvirem na chamada, ligue o microfone virtual abaixo.</p>
    <details id="virt"${virtOpen?' open':''}><summary>Microfone virtual (para a chamada)</summary>
    <p class="mut" id="vstatus">Verificando…</p>
+   <div id="vinstall" hidden><button type="button" id="vinst">Instalar VB-Cable</button>
+   <p class="mut">O VB-Cable é da <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">VB-Audio</a> (www.vb-cable.com). É donationware: toda contribuição é bem-vinda. Ao instalar, você aceita a <a href="https://vb-audio.com/Services/licensing.htm" target="_blank" rel="noopener">licença deles</a>. O app baixa o pacote oficial (1,3 MB), confere e instala com a permissão de administrador do Windows.</p></div>
    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="von"> Juntar minha voz e os sons</label>
    <label for="vmic">Seu microfone</label><select id="vmic"></select>
    <label for="vvol">Volume dos sons na chamada</label><input type="range" id="vvol" min="0" max="100" step="5" style="width:100%">
-   <p class="mut">1. Instale o <a href="https://vb-audio.com/Cable/" target="_blank" rel="noopener">VB-Cable</a> (gratuito, aceita doação) e reinicie o PC.<br>2. No Discord, em Voz e vídeo, escolha <b>CABLE Output</b> como microfone e desligue a supressão de ruído (Krisp), senão ela corta os sons.<br>3. Deixe o Stream Hub aberto: fechado, sua voz não passa. Arquivos .wma tocam só no seu fone.</p></details>`;
+   <p class="mut">1. Instale o VB-Cable e reinicie o PC.<br>2. No Discord, em Voz e vídeo, escolha <b>CABLE Output</b> como microfone e desligue a supressão de ruído (Krisp), senão ela corta os sons.<br>3. Deixe o Stream Hub aberto: fechado, sua voz não passa. Arquivos .wma tocam só no seu fone.</p></details>`;
   case 'sb.parar': return '<p class="mut">Interrompe todos os sons do soundboard.</p>';
   case 'macro': return `<div class="row" style="justify-content:flex-start;margin-top:8px"><button type="button" id="mrec">${k.value?'Gravar de novo':'Gravar macro'}</button></div><p class="mut" id="minfo">${esc(macroText(k.value))}</p>
    <label for="mtimes">Repetir quantas vezes</label><input type="number" id="mtimes" min="1" max="20" value="${macroParts(k.value)[0]}">
@@ -743,7 +745,9 @@ async function showVirtual(){
  const get = () => fetch('/virtual').then(r => r.json()).catch(() => null);
  const paint = v => {
   if (!v || box !== $('#virt')) return false;
-  $('#vstatus').textContent = !v.cabo ? 'VB-Cable não encontrado. Siga o passo 1.' : v.erro || (v.ligado ? (v.ativo ? 'Ligado: sua voz está passando pelo cabo.' : 'Ligando…') : 'VB-Cable encontrado. Desligado.');
+  $('#vinstall').hidden = v.cabo || v.instalado || !v.suportado;
+  for (const id of ['von','vmic','vvol']) $('#'+id).disabled = !v.cabo;
+  $('#vstatus').textContent = !v.cabo ? (v.instalado ? 'VB-Cable instalado. Reinicie o PC para terminar.' : 'Bloqueado: falta o VB-Cable.') : v.erro || (v.ligado ? (v.ativo ? 'Ligado: sua voz está passando pelo cabo.' : 'Ligando…') : 'VB-Cable encontrado. Desligado.');
   return true;
  };
  const first = await get(); if (!paint(first)) return;
@@ -756,6 +760,13 @@ async function showVirtual(){
   for (const wait of [500, 3000]) { await new Promise(r => setTimeout(r, wait)); if (!paint(await get())) return; }
  };
  $('#von').onchange = $('#vmic').onchange = $('#vvol').onchange = apply;
+ $('#vinst').onclick = async () => {
+  if (!await ask('Instalar o VB-Cable?', {text:'É um driver de áudio da VB-Audio, donationware. O Windows vai pedir permissão de administrador e depois é preciso reiniciar o PC.', ok:'Instalar'})) return;
+  const button = $('#vinst'); if (button) { button.disabled = true; button.textContent = 'Instalando…'; }
+  const r = await send('/virtual/instalar', {}).catch(() => ({erro:'Não consegui instalar'}));
+  toast(r.erro || 'Instalado. Reinicie o PC.');
+  if (box === $('#virt')) renderInspector();
+ };
 }
 async function showSound(i){
  const box = $('#snd'), list = await (await fetch('/som')).json();

@@ -75,14 +75,14 @@ class _Execucao(C.Structure):
                 ("dwHotKey", W.DWORD), ("hIcon", W.HANDLE), ("hProcess", W.HANDLE)]
 
 
-def _como_administrador(argumentos):
-    """Roda o leitor pedindo permissão ao Windows e devolve o código de saída."""
+def _como_administrador(argumentos, programa=None):
+    """Roda o leitor (ou outro programa) pedindo permissão ao Windows e devolve o código de saída."""
     k = C.WinDLL("kernel32", use_last_error=True)
     k.WaitForSingleObject.argtypes = [W.HANDLE, W.DWORD]
     k.GetExitCodeProcess.argtypes = [W.HANDLE, C.POINTER(W.DWORD)]
     k.CloseHandle.argtypes = [W.HANDLE]
-    info = _Execucao(cbSize=C.sizeof(_Execucao), fMask=0x40, lpVerb="runas", lpFile=str(LEITOR),
-                     lpParameters=argumentos, nShow=1)
+    info = _Execucao(cbSize=C.sizeof(_Execucao), fMask=0x40, lpVerb="runas", lpFile=str(programa or LEITOR),
+                     lpParameters=argumentos, lpDirectory=str(Path(programa or LEITOR).parent), nShow=1)
     if not C.WinDLL("shell32", use_last_error=True).ShellExecuteExW(C.byref(info)):
         raise OSError("a permissão de administrador não foi dada")
     k.WaitForSingleObject(info.hProcess, 600_000)

@@ -25,6 +25,7 @@ import acoes
 import ambiente
 import atualizacao
 import audio
+import cabo
 import biblioteca
 import discord_rpc
 import extras
@@ -837,6 +838,13 @@ class Pagina(BaseHTTPRequestHandler):
                     (sensor.ativar if self.path == "/sensor/ligar" else sensor.desativar)()
                 except (ValueError, OSError, KeyError, zipfile.BadZipFile) as erro:
                     return self.json({"erro": str(erro)})
+                return self.json({})
+            if self.path == "/virtual/instalar":  # fora da trava: espera o Windows
+                try:
+                    cabo.instalar()
+                except (ValueError, OSError, zipfile.BadZipFile) as erro:
+                    return self.json({"erro": str(erro)})
+                microfone.recarregar()
                 return self.json({})
             if self.path.startswith("/discord/"):
                 try:
