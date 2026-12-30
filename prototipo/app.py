@@ -189,8 +189,10 @@ def main():
                 ja_tentou = tentativa.is_file() and tentativa.read_text(encoding="utf-8") == nova
                 if sozinho and not ja_tentou:
                     if abrindo or not visivel.is_set():  # nunca fecha o programa no meio de uma edição
+                        instalador = atualizacao.baixar()
+                        # só conta como tentativa depois de baixar: se a rede falhar, tenta de novo
                         tentativa.write_text(nova, encoding="utf-8")
-                        atualizar(atualizacao.baixar())
+                        atualizar(instalador)
                         return
                 elif nova != avisada:
                     icone.notify(f"Versão {nova} disponível. Abra o Stream Hub para atualizar.", "Stream Hub")
@@ -198,6 +200,7 @@ def main():
                 abrindo = False
             except Exception as erro:  # a atualização nunca derruba o programa
                 abrindo = False
+                nova = ""  # tenta de novo na próxima hora, não a cada 15 segundos
                 print(f"atualização: {erro}", flush=True)
 
     threading.Thread(target=vigiar, daemon=True).start()

@@ -24,4 +24,6 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" instalador/StreamHub-Instalar.exe --title "Stream Hub ${GITHUB_REF_NAME#v}" --generate-notes
+        run: |
+          (cd instalador && sha256sum StreamHub-Instalar.exe > StreamHub-Instalar.exe.sha256)
+          gh release create "$GITHUB_REF_NAME" instalador/StreamHub-Instalar.exe instalador/StreamHub-Instalar.exe.sha256 --title "Stream Hub ${GITHUB_REF_NAME#v}" --generate-notes
