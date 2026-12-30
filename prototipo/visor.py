@@ -1,7 +1,8 @@
 """Desenha as teclas de hora, data, bateria e desempenho.
 
 O mesmo desenho vai para o aparelho e para a tela do programa. Tudo é feito no dobro
-do tamanho e reduzido no fim, para os arcos e as letras saírem lisos.
+do tamanho e reduzido no fim, para os arcos e as letras saírem lisos. A tela do programa
+pede uma escala maior, para as teclas ampliadas continuarem nítidas.
 """
 import re
 import time
@@ -29,12 +30,50 @@ def _fonte(tamanho, grossa=True):
     return _fontes[chave]
 
 
+def _vezes(valor, k):
+    """Multiplica coordenadas, soltas ou em listas de pontos."""
+    return type(valor)(_vezes(v, k) for v in valor) if isinstance(valor, (list, tuple)) else valor * k
+
+
+class _Ampliado:
+    """Um ImageDraw que desenha k vezes maior; quem chama continua pensando em 200x200."""
+
+    def __init__(self, desenho, k):
+        self.d, self.k = desenho, k
+
+    def _fonte(self, fonte):
+        chave = fonte.path, fonte.size * self.k
+        if chave not in _fontes:
+            _fontes[chave] = fonte.font_variant(size=fonte.size * self.k)
+        return _fontes[chave]
+
+    def textlength(self, texto, font):
+        return self.d.textlength(texto, font=self._fonte(font)) / self.k
+
+    def text(self, xy, texto, font, **como):
+        self.d.text(_vezes(xy, self.k), texto, font=self._fonte(font), **como)
+
+    def rounded_rectangle(self, xy, raio, **como):
+        if "width" in como:
+            como["width"] *= self.k
+        self.d.rounded_rectangle(_vezes(xy, self.k), raio * self.k, **como)
+
+    def __getattr__(self, nome):  # arc, chord, ellipse, line, polygon e rectangle
+        def desenhar(xy, *resto, **como):
+            if "width" in como:
+                como["width"] *= self.k
+            getattr(self.d, nome)(_vezes(xy, self.k), *resto, **como)
+        return desenhar
+
+
 class _Tela:
     """Coordenadas de 0 a 100, como a tecla do aparelho."""
 
-    def __init__(self, base):
-        self.img = base.resize((200, 200))
-        self.d = ImageDraw.Draw(self.img, "RGBA")
+    def __init__(self, base, escala=1):
+        self.lado = 100 * escala
+        self.img = base.resize((2 * self.lado, 2 * self.lado))
+        desenho = ImageDraw.Draw(self.img, "RGBA")
+        self.d = desenho if escala == 1 else _Ampliado(desenho, escala)
 
     def texto(self, x, y, texto, tamanho, cor="white", largura=92, grossa=True):
         while tamanho > 8 and self.d.textlength(texto, font=_fonte(tamanho, grossa)) > largura * 2:
@@ -143,7 +182,7 @@ class _Tela:
         self.caixa(x - 17, y + 1, x + 21, y + 11, 5, fill=cor)
 
     def pronta(self):
-        return self.img.resize((100, 100), Image.LANCZOS)
+        return self.img.resize((self.lado, self.lado), Image.LANCZOS)
 
 
 def _separar(texto):
@@ -309,9 +348,9 @@ def _pomodoro(t, tecla, cor, vivo):
         t.texto(50, 85, (tecla.get("title") or "").strip() or fase, 13, tecla.get("titCor") or "white", 50)
 
 
-def desenhar(tecla, vivo, base, fracao=None):
+def desenhar(tecla, vivo, base, fracao=None, escala=1):
     """`base` é o fundo já pintado; `fracao` (0 a 1) enche a barra ou o anel."""
-    t = _Tela(base)
+    t = _Tela(base, escala)
     cor = tecla.get("iconColor") or "#ffffff"
     proprio = (tecla.get("title") or "").strip()
     rotulo = "" if tecla.get("titPos") == "oculto" else proprio or vivo[1]

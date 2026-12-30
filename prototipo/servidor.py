@@ -359,6 +359,9 @@ def tocar_pomodoro(k, agora=None):
         pomodoros[k] = {"desde": agora, "gasto": c["gasto"], "toque": agora}
 
 
+ESCALA_DA_TELA = 4  # as teclas da tela do programa podem ser ampliadas; o aparelho usa 100x100
+
+
 def vivos():
     """Valores das teclas da pasta aberta que mudam sozinhas."""
     achados = {}
@@ -366,7 +369,7 @@ def vivos():
         v = t and valor_da_tecla(t, i)
         if v and (visor.cuida(t["type"]) or t["type"] in COM_ESTADO):  # a tela mostra o mesmo desenho do aparelho
             png = io.BytesIO()
-            imagem_final(t, v).save(png, "PNG")
+            imagem_final(t, v, escala=ESCALA_DA_TELA).save(png, "PNG", compress_level=3)
             v = (v[0], v[1], "data:image/png;base64," + base64.b64encode(png.getvalue()).decode())
         if v:
             achados[i] = v
@@ -506,8 +509,8 @@ def avermelhar(img, tecla):
     return Image.composite(Image.new("RGB", img.size, visor.VERMELHO), img, mascara)
 
 
-def desenhar(tecla, vivo=None):
-    """Imagem 100x100 de uma tecla. `face` é o desenho feito pelo editor."""
+def desenhar(tecla, vivo=None, escala=1):
+    """Imagem 100x100 de uma tecla (maior, se `escala`, nos valores ao vivo). `face` é o desenho do editor."""
     if not tecla:
         return Image.new("RGB", (100, 100), "black")
     if vivo and tecla["type"] in COM_ESTADO:
@@ -525,7 +528,7 @@ def desenhar(tecla, vivo=None):
                 return img.convert("RGB")
     img = fundo(tecla)
     if vivo and visor.cuida(tecla["type"]):
-        return visor.desenhar(tecla, vivo, img, metricas.fracao(tecla["type"], vivo[0]))
+        return visor.desenhar(tecla, vivo, img, metricas.fracao(tecla["type"], vivo[0]), escala)
     d = ImageDraw.Draw(img)
     titulo = tecla["title"] or titulo_plugin or (vivo[1] if vivo else "")
     if tecla.get("titPos") == "oculto":
@@ -555,15 +558,16 @@ def desenhar(tecla, vivo=None):
     return img
 
 
-def imagem_final(tecla, vivo=None, borda=""):
-    """A tecla pronta, em 100x100, antes de ir para o formato do aparelho."""
+def imagem_final(tecla, vivo=None, borda="", escala=1):
+    """A tecla pronta: em 100x100 para o aparelho, ou ampliada para a tela do programa."""
     try:
-        img = desenhar(tecla, vivo)
+        img = desenhar(tecla, vivo, escala)
         if tecla and tecla["type"] == "pendente":
             img = img.point(lambda v: v * 3 // 10)  # apagada: ainda não funciona
         borda = borda or (tecla or {}).get("borda", "")
         if borda:
-            ImageDraw.Draw(img).rectangle([0, 0, 99, 99], outline=borda, width=7)
+            lado = img.width
+            ImageDraw.Draw(img).rectangle([0, 0, lado - 1, lado - 1], outline=borda, width=7 * lado // 100)
     except (OSError, ValueError):
         img = Image.new("RGB", (100, 100), "black")
     return img

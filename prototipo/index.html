@@ -275,7 +275,8 @@ const COM_MEDIDA = ['mon.cpu','mon.cpu.temp','mon.ram','mon.ram.gb','mon.gpu.tem
 const formatosDe = type => FORMATOS[type] || (COM_MEDIDA.includes(type) ? MEDIDOR : null);
 const desenhada = type => type==='clock' || type==='date' || precisaLegenda(type);
 const precisaLegenda = type => type.startsWith('mon.') || type.startsWith('mkt.') || type.startsWith('audio.') || ['logi.bat','clima','ping','pomodoro'].includes(type);
-const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || v?.[1]));
+const DE_ESTADO = ['mic.toggle','dc.mute','dc.deafen'];
+const shown = (k, v) => !!(k && k.titPos!=='oculto' && (k.title || (!DE_ESTADO.includes(k.type) && v?.[1])));
 function restyle(list, look){
  for (const k of list) {
   if (!k) continue;
@@ -375,7 +376,11 @@ const saved = async () => { while (dirty || saving) await new Promise(r => setTi
 // ---------- aparelho na tela ----------
 function face(k, i){
  if (!k) return '+';
- const v = values[i];
+ let v = values[i];
+ if (DE_ESTADO.includes(k.type)) {
+  if (v && (v[0]==='MUDO' || v[0]==='SURDO')) k = {...k, iconColor:'#ff3b4e', titCor:'#ff3b4e'};
+  v = undefined;
+ }
  if (v?.[2]?.startsWith('data:')) return `<img class="full pronta" src="${v[2]}" alt="${esc(v[0]+' '+v[1])}" draggable="false">`;
  const top = v && v[0] ? `<b>${esc(v[0])}</b>`
   : v?.[2] ? `<img class="full" src="${esc(v[2])}" alt="" draggable="false">`
