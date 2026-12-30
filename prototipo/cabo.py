@@ -9,16 +9,20 @@ import os
 import platform
 import tempfile
 import threading
+import time
+import winreg
 import zipfile
 from ctypes import wintypes as W
 from pathlib import Path
 
 import audio
+import microfone
 import sensor
 
 PACOTE = ("https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip",
           "bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90")
 INSTALADOR = "VBCABLE_Setup_x64.exe"
+SERVICO = r"SYSTEM\CurrentControlSet\Services\VBAudioVACMME"
 _uma_vez = threading.Lock()
 
 
@@ -28,8 +32,11 @@ def suportado():
 
 def instalado():
     """O driver já está no Windows (o aparelho pode só aparecer depois de reiniciar)."""
-    drivers = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "drivers"
-    return any(drivers.glob("vbaudio_cable*.sys"))
+    try:  # o arquivo do driver fica no DriverStore; o serviço é o que o registro mostra
+        winreg.CloseKey(winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, SERVICO))
+        return True
+    except OSError:
+        return False
 
 
 def _travar(arquivo):
@@ -58,8 +65,9 @@ def _devolver(antes):
 def instalar():
     if not suportado():
         raise ValueError("Neste computador, instale pelo site vb-audio.com/Cable")
-    if instalado():
-        return
+    if microfone._aparelhos()[1] is not None:
+        return  # já está funcionando
+    repetir = instalado()  # ficou pela metade: só abre o instalador para a pessoa decidir
     if not _uma_vez.acquire(blocking=False):
         raise OSError("a instalação já está em andamento")
     try:
@@ -78,12 +86,19 @@ def instalar():
                             raise ValueError("um arquivo mudou depois de extraído")
                 antes = _padroes()
                 programa = Path(pasta) / INSTALADOR
-                sensor._como_administrador("-i -h", programa)  # sem janelas
-                if not instalado():
-                    sensor._como_administrador("", programa)  # abre o instalador para clicar em Install Driver
-                if not instalado():
-                    raise OSError("o VB-Cable não foi instalado")
-                _devolver(antes)
+                try:
+                    if not repetir:
+                        sensor._como_administrador("-i -h", programa)  # sem janelas
+                        for _ in range(20):
+                            if instalado():
+                                break
+                            time.sleep(1)
+                    if repetir or not instalado():
+                        sensor._como_administrador("", programa)  # a pessoa clica em Install Driver
+                    if not instalado():
+                        raise OSError("o VB-Cable não foi instalado")
+                finally:
+                    _devolver(antes)
             finally:
                 for soltar in travas:
                     soltar()
