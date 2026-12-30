@@ -8,6 +8,7 @@ import base64
 import ctypes
 import io
 import json
+import idioma
 import os
 import time
 import urllib.error
@@ -184,7 +185,7 @@ def perguntar(mensagens):
     if SERVICOS[c["servico"]][2] == "anthropic":
         corpo = {"model": c["modelo"], "max_tokens": 16000, "messages": conversa}
         if c["instrucao"]:
-            corpo["system"] = c["instrucao"]
+            corpo["system"] = idioma.t(c["instrucao"])
         if c["modelo"].startswith(("claude-opus-5", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-fable-5-")):
             corpo["fallbacks"] = "default"  # se o modelo recusar por engano, outro responde
             cabecalhos["anthropic-beta"] = "server-side-fallback-2026-07-01"
@@ -194,7 +195,7 @@ def perguntar(mensagens):
         texto = "".join(b.get("text", "") for b in r.get("content", []) if b.get("type") == "text")
     else:
         if c["instrucao"]:
-            conversa = [{"role": "system", "content": c["instrucao"]}, *conversa]
+            conversa = [{"role": "system", "content": idioma.t(c["instrucao"])}, *conversa]
         r = _http(endereco(c) + "/chat/completions", cabecalhos,
                   json.dumps({"model": c["modelo"], "messages": conversa}).encode())
         try:

@@ -1,0 +1,664 @@
+# português ~ english ~ español   ("{}" é um trecho que muda; "\n" é quebra de linha)
+Novo ~ New ~ Nuevo
+Renomear ~ Rename ~ Renombrar
+Excluir ~ Delete ~ Eliminar
+💬 Assistente ~ 💬 Assistant ~ 💬 Asistente
+⚙ Ajustes ~ ⚙ Settings ~ ⚙ Ajustes
+conectando… ~ connecting… ~ conectando…
+Desfazer ~ Undo ~ Deshacer
+Refazer ~ Redo ~ Rehacer
+Brilho ~ Brightness ~ Brillo
+Teclas ~ Keys ~ Teclas
+Ajustar à tela ~ Fit to screen ~ Ajustar a la pantalla
+Arraste uma ação · dois cliques executam ou abrem · botão direito para copiar e colar · Ctrl + rolagem muda o tamanho ~ Drag an action · double-click to run or open · right-click to copy and paste · Ctrl + scroll changes size ~ Arrastra una acción · doble clic ejecuta o abre · clic derecho para copiar y pegar · Ctrl + rueda cambia el tamaño
+Cancelar ~ Cancel ~ Cancelar
+Ao apertar, estas teclas fazem o seguinte. Só importe se confiar em quem mandou. ~ When pressed, these keys do the following. Only import if you trust the sender. ~ Al pulsarlas, estas teclas hacen lo siguiente. Importa solo si confías en quien las envió.
+Escolha a IA, a chave e o microfone em 💬 Assistente → ⚙. Aperte a tecla para falar e de novo para enviar. ~ Choose the AI, key and microphone in 💬 Assistant → ⚙. Press the key to talk and again to send. ~ Elige la IA, la clave y el micrófono en 💬 Asistente → ⚙. Pulsa la tecla para hablar y otra vez para enviar.
+Gravar outro atalho ~ Record another shortcut ~ Grabar otro atajo
+Para funcionar em segundo plano, conecte em Ajustes → Discord. ~ To work in the background, connect in Settings → Discord. ~ Para funcionar en segundo plano, conecta en Ajustes → Discord.
+Conectado, o atalho acima não é usado. ~ Once connected, the shortcut above is not used. ~ Una vez conectado, el atajo de arriba no se usa.
+No Discord: Configurações → Atalhos de teclado → Adicionar. Escolha ~ In Discord: Settings → Keybinds → Add. Choose ~ En Discord: Ajustes → Atajos de teclado → Añadir. Elige
+, clique em gravar e aperte esta tecla no aparelho. ~ , click record and press this key on the device. ~ , haz clic en grabar y pulsa esta tecla en el aparato.
+Sem esse cadastro a tecla não funciona com o Discord em segundo plano ~ Without this the key does not work with Discord in the background ~ Sin este registro la tecla no funciona con Discord en segundo plano
+: os atalhos de fábrica dele só valem com a janela do Discord na frente. ~ : its built-in shortcuts only work with the Discord window in front. ~ : sus atajos de fábrica solo sirven con la ventana de Discord delante.
+O Windows não deixa um programa comum ler este sensor. Abra o LibreHardwareMonitor (gratuito) como administrador e ligue Options → Remote Web Server → Run, na porta 8085. A tecla passa a mostrar sozinha. ~ Windows does not let a regular program read this sensor. Open LibreHardwareMonitor (free) as administrator and enable Options → Remote Web Server → Run, on port 8085. The key will then show it on its own. ~ Windows no deja que un programa normal lea este sensor. Abre LibreHardwareMonitor (gratis) como administrador y activa Options → Remote Web Server → Run, en el puerto 8085. La tecla lo mostrará sola.
+Programa ~ Program ~ Programa
+Aparecem os programas com som aberto agora. ~ Programs playing sound right now appear here. ~ Aparecen los programas con sonido abierto ahora.
+Primeiro aparelho ~ First device ~ Primer dispositivo
+Segundo aparelho ~ Second device ~ Segundo dispositivo
+Cada toque passa para o outro. A tecla mostra qual está em uso. ~ Each press switches to the other. The key shows which one is in use. ~ Cada pulsación cambia al otro. La tecla muestra cuál está en uso.
+Temperatura agora e chance de chuva hoje, do Open-Meteo. Só o nome da cidade é enviado. ~ Current temperature and chance of rain today, from Open-Meteo. Only the city name is sent. ~ Temperatura actual y probabilidad de lluvia hoy, de Open-Meteo. Solo se envía el nombre de la ciudad.
+Verde até 59 ms, amarelo até 119 ms, vermelho acima. Pode ser o endereço de um servidor de jogo. ~ Green up to 59 ms, yellow up to 119 ms, red above. It can be a game server address. ~ Verde hasta 59 ms, amarillo hasta 119 ms, rojo por encima. Puede ser la dirección de un servidor de juego.
+Toque inicia e pausa. Dois toques seguidos zeram. A tecla pisca quando a pausa começa. ~ Press to start and pause. Press twice to reset. The key blinks when the break starts. ~ Pulsa para iniciar y pausar. Dos pulsaciones seguidas reinician. La tecla parpadea cuando empieza el descanso.
+Quem grava o clipe ~ What records the clip ~ Quién graba el clip
+Windows, Barra de Jogo (Win+Alt+G) ~ Windows, Game Bar (Win+Alt+G) ~ Windows, Barra de juego (Win+Alt+G)
+Outro atalho ~ Another shortcut ~ Otro atajo
+Alt+F10, com a Repetição instantânea ligada no app da NVIDIA. ~ Alt+F10, with Instant Replay turned on in the NVIDIA app. ~ Alt+F10, con Repetición instantánea activada en la app de NVIDIA.
+Win+Alt+G, com a gravação em segundo plano ligada em Configurações → Jogos → Capturas. ~ Win+Alt+G, with background recording turned on in Settings → Gaming → Captures. ~ Win+Alt+G, con la grabación en segundo plano activada en Configuración → Juegos → Capturas.
+Jogo instalado ~ Installed game ~ Juego instalado
+Procurando jogos… ~ Looking for games… ~ Buscando juegos…
+Som ~ Sound ~ Sonido
+Volume ~ Volume ~ Volumen
+Adicionar sons… ~ Add sounds… ~ Añadir sonidos…
+Remover da biblioteca ~ Remove from library ~ Quitar de la biblioteca
+Montar pasta com meus sons ~ Build a folder with my sounds ~ Crear carpeta con mis sonidos
+Microfone virtual e VB-Cable… ~ Virtual microphone and VB-Cable… ~ Micrófono virtual y VB-Cable…
+Interrompe todos os sons do soundboard. ~ Stops all soundboard sounds. ~ Detiene todos los sonidos del soundboard.
+Repetir quantas vezes ~ Repeat how many times ~ Cuántas veces repetir
+Grava só o teclado, com os mesmos intervalos (até 1 minuto). Toque de novo na tecla para parar. A tecla Windows não é gravada. Em jogos online, macros podem ser proibidas e causar banimento. ~ Records the keyboard only, with the same timing (up to 1 minute). Press the key again to stop. The Windows key is not recorded. In online games, macros may be forbidden and get you banned. ~ Graba solo el teclado, con los mismos intervalos (hasta 1 minuto). Pulsa la tecla otra vez para parar. La tecla Windows no se graba. En juegos en línea las macros pueden estar prohibidas y causar expulsión.
+Programa instalado ~ Installed program ~ Programa instalado
+Carregando… ~ Loading… ~ Cargando…
+Gravar atalho ~ Record shortcut ~ Grabar atajo
+Verbos: atalho, texto, abrir, pasta, site, esperar (milissegundos). ~ Verbs: atalho (shortcut), texto (text), abrir (open), pasta (folder), site, esperar (wait, ms). ~ Verbos: atalho (atajo), texto, abrir, pasta (carpeta), site (sitio), esperar (milisegundos).
+No aparelho: toque inicia e pausa. ~ On the device: press to start and pause. ~ En el aparato: pulsa para iniciar y pausar.
+Título ~ Title ~ Título
+Aparelho (lido do G HUB) ~ Device (read from G HUB) ~ Dispositivo (leído de G HUB)
+Formato ~ Format ~ Formato
+＋ Adicionar meus ícones ~ ＋ Add my icons ~ ＋ Añadir mis iconos
+Seus ícones. Clique com o botão direito para remover um. ~ Your icons. Right-click one to remove it. ~ Tus iconos. Clic derecho para quitar uno.
+Duplicar ~ Duplicate ~ Duplicar
+Limpar ~ Clear ~ Limpiar
+Sem ~ None ~ Ninguno
+Aparência ~ Appearance ~ Apariencia
+Idioma ~ Language ~ Idioma
+Sistema ~ System ~ Sistema
+Claro ~ Light ~ Claro
+Escuro ~ Dark ~ Oscuro
+Posição do título ~ Title position ~ Posición del título
+Usar este estilo na pasta toda ~ Use this style in the whole folder ~ Usar este estilo en toda la carpeta
+Tornar padrão ~ Make default ~ Hacer predeterminado
+Um arquivo do PC (digitar o caminho) ~ A file on the PC (type the path) ~ Un archivo del PC (escribir la ruta)
+Som removido ~ Sound removed ~ Sonido quitado
+O padrão do Windows ~ The Windows default ~ El predeterminado de Windows
+Padrão do Windows ~ Windows default ~ Predeterminado de Windows
+Escolha… ~ Choose… ~ Elegir…
+Aparelho desconectado ~ Device disconnected ~ Dispositivo desconectado
+Nenhum aparelho lido ainda. Confira se o G HUB está aberto e clique na tecla de novo. ~ No device read yet. Check that G HUB is open and click the key again. ~ Aún no se leyó ningún dispositivo. Comprueba que G HUB esté abierto y vuelve a hacer clic en la tecla.
+Nenhum jogo encontrado. ~ No games found. ~ No se encontraron juegos.
+Nenhum programa. ~ No programs. ~ Ningún programa.
+Atalhos com a tecla Windows não podem ser gravados: digite no campo, por exemplo Win+Alt+G. ~ Shortcuts with the Windows key cannot be recorded: type them in the field, e.g. Win+Alt+G. ~ Los atajos con la tecla Windows no se pueden grabar: escríbelos en el campo, por ejemplo Win+Alt+G.
+Nenhuma ação encontrada. ~ No actions found. ~ No se encontraron acciones.
+Apagar a tela do aparelho com o PC parado ~ Turn off the device screen when the PC is idle ~ Apagar la pantalla del aparato con el PC inactivo
+Cor de destaque do app ~ App accent color ~ Color de acento de la app
+Tamanho do ícone: ~ Icon size: ~ Tamaño del icono:
+Cor do fundo ~ Background color ~ Color de fondo
+Cor do ícone ~ Icon color ~ Color del icono
+Cor do texto ~ Text color ~ Color del texto
+Faz mudo, ensurdecer e sair da chamada funcionarem com o Discord em segundo plano, e a tecla mostra o estado. ~ Makes mute, deafen and leave call work with Discord in the background, and the key shows the state. ~ Hace que silenciar, ensordecer y salir de la llamada funcionen con Discord en segundo plano, y la tecla muestra el estado.
+Abra ~ Open ~ Abre
+com a mesma conta e clique em ~ with the same account and click ~ con la misma cuenta y haz clic en
+Em ~ In ~ En
+, adicione o Redirect ~ , add the Redirect ~ , añade el Redirect
+e salve. ~ and save. ~ y guarda.
+Ainda em OAuth2, copie o ~ Still in OAuth2, copy the ~ Aún en OAuth2, copia el
+e gere o ~ and generate the ~ y genera el
+Cole aqui, clique em Conectar e aceite a janela que o Discord abrir. ~ Paste here, click Connect and accept the window Discord opens. ~ Pega aquí, haz clic en Conectar y acepta la ventana que abra Discord.
+Conectar ~ Connect ~ Conectar
+Esquecer os códigos ~ Forget the codes ~ Olvidar los códigos
+Ler a temperatura do processador sem outro programa ~ Read the CPU temperature without another program ~ Leer la temperatura del procesador sin otro programa
+Ao marcar, você concorda em instalar o ~ By checking, you agree to install ~ Al marcar, aceptas instalar
+Versão instalada: ~ Installed version: ~ Versión instalada:
+Versão instalada ~ Installed version ~ Versión instalada
+Ligada, a versão nova é baixada e instalada ao abrir o programa ou com a janela fechada. Desligada, você só é avisado. ~ When on, a new version is downloaded and installed when the program opens or while the window is closed. When off, you are only notified. ~ Activada, la versión nueva se descarga e instala al abrir el programa o con la ventana cerrada. Desactivada, solo se te avisa.
+Atualizar sozinho ~ Update automatically ~ Actualizar solo
+Procurar atualizações ~ Check for updates ~ Buscar actualizaciones
+Opcional. Com o VB-Cable, os amigos ouvem os sons junto com a sua voz. Estas opções valem na hora. ~ Optional. With VB-Cable, your friends hear the sounds along with your voice. These options apply immediately. ~ Opcional. Con VB-Cable, tus amigos oyen los sonidos junto con tu voz. Estas opciones se aplican al instante.
+Verificando… ~ Checking… ~ Comprobando…
+Instalar VB-Cable ~ Install VB-Cable ~ Instalar VB-Cable
+O VB-Cable é da ~ VB-Cable is made by ~ VB-Cable es de
+(www.vb-cable.com). É donationware: toda contribuição é bem-vinda. Ao instalar, você aceita a ~ (www.vb-cable.com). It is donationware: every contribution is welcome. By installing you accept ~ (www.vb-cable.com). Es donationware: toda contribución es bienvenida. Al instalar aceptas la
+licença deles ~ their license ~ licencia de ellos
+Juntar minha voz e os sons ~ Mix my voice with the sounds ~ Unir mi voz y los sonidos
+Seu microfone ~ Your microphone ~ Tu micrófono
+Volume dos sons na chamada ~ Sound volume in the call ~ Volumen de los sonidos en la llamada
+1. Instale o VB-Cable e reinicie o PC. ~ 1. Install VB-Cable and restart the PC. ~ 1. Instala VB-Cable y reinicia el PC.
+2. No Discord, em Voz e vídeo, escolha ~ 2. In Discord, under Voice & Video, choose ~ 2. En Discord, en Voz y vídeo, elige
+como microfone e desligue a supressão de ruído (Krisp), senão ela corta os sons. ~ as the microphone and turn off noise suppression (Krisp), or it cuts the sounds. ~ como micrófono y desactiva la supresión de ruido (Krisp), o cortará los sonidos.
+3. Deixe o StreamHub aberto: fechado, sua voz não passa. Arquivos .wma tocam só no seu fone. ~ 3. Keep StreamHub open: when closed, your voice does not pass through. .wma files play only in your headphones. ~ 3. Deja StreamHub abierto: cerrado, tu voz no pasa. Los archivos .wma solo suenan en tus auriculares.
+Exportar agora ~ Export now ~ Exportar ahora
+Passar para outra pessoa ~ Share with someone ~ Pasar a otra persona
+Importar perfil ou pasta… ~ Import profile or folder… ~ Importar perfil o carpeta…
+Para exportar só uma pasta, clique nela com o botão direito. ~ To export just one folder, right-click it. ~ Para exportar solo una carpeta, haz clic derecho en ella.
+Perfil ~ Profile ~ Perfil
+Meu perfil ~ My profile ~ Mi perfil
+Novo perfil ~ New profile ~ Perfil nuevo
+Renomear perfil ~ Rename profile ~ Renombrar perfil
+Excluir perfil ~ Delete profile ~ Eliminar perfil
+Assistente de IA ~ AI assistant ~ Asistente de IA
+Ajustes ~ Settings ~ Ajustes
+Mostrar ou esconder a lista de ações ~ Show or hide the action list ~ Mostrar u ocultar la lista de acciones
+Lista de ações ~ Action list ~ Lista de acciones
+Mostrar ou esconder os ajustes da tecla ~ Show or hide key settings ~ Mostrar u ocultar los ajustes de la tecla
+Ajustes da tecla ~ Key settings ~ Ajustes de la tecla
+Desfazer (Ctrl+Z) ~ Undo (Ctrl+Z) ~ Deshacer (Ctrl+Z)
+Refazer (Ctrl+Y) ~ Redo (Ctrl+Y) ~ Rehacer (Ctrl+Y)
+Buscar ação… ~ Search action… ~ Buscar acción…
+Buscar ação ~ Search action ~ Buscar acción
+Largura da lista de ações ~ Action list width ~ Ancho de la lista de acciones
+Arraste para mudar a largura ~ Drag to change the width ~ Arrastra para cambiar el ancho
+Pasta atual ~ Current folder ~ Carpeta actual
+Diminuir as teclas ~ Make keys smaller ~ Reducir las teclas
+Tamanho das teclas ~ Key size ~ Tamaño de las teclas
+Aumentar as teclas ~ Make keys bigger ~ Agrandar las teclas
+Ocupar o espaço disponível ~ Fill the available space ~ Ocupar el espacio disponible
+Largura dos ajustes da tecla ~ Key settings width ~ Ancho de los ajustes de la tecla
+Buscar jogo… ~ Search game… ~ Buscar juego…
+Buscar programa… ~ Search program… ~ Buscar programa…
+Ajustes do plugin ~ Plugin settings ~ Ajustes del plugin
+Pacote de ícones ~ Icon pack ~ Paquete de iconos
+Buscar ícone… (● = colorido) ~ Search icon… (● = colored) ~ Buscar icono… (● = en color)
+Geral ~ General ~ General
+Abrir programa ~ Open program ~ Abrir programa
+Abrir pasta ou arquivo ~ Open folder or file ~ Abrir carpeta o archivo
+Abrir site ~ Open website ~ Abrir sitio web
+Pasta de teclas ~ Key folder ~ Carpeta de teclas
+Várias ações em sequência ~ Several actions in sequence ~ Varias acciones en secuencia
+Soundboard: tocar som ~ Soundboard: play sound ~ Soundboard: reproducir sonido
+Parar todos os sons ~ Stop all sounds ~ Detener todos los sonidos
+Macro gravada ~ Recorded macro ~ Macro grabada
+Teclado e texto ~ Keyboard and text ~ Teclado y texto
+Atalho de teclado ~ Keyboard shortcut ~ Atajo de teclado
+Digitar um texto ~ Type a text ~ Escribir un texto
+Mídia e som ~ Media and sound ~ Multimedia y sonido
+Ativar / desativar microfone ~ Mute / unmute microphone ~ Activar / desactivar micrófono
+Tocar / pausar ~ Play / pause ~ Reproducir / pausar
+Próxima faixa ~ Next track ~ Pista siguiente
+Faixa anterior ~ Previous track ~ Pista anterior
+Aumentar volume ~ Volume up ~ Subir volumen
+Baixar volume ~ Volume down ~ Bajar volumen
+Mudo do PC ~ Mute PC ~ Silenciar PC
+Trocar saída de som ~ Switch sound output ~ Cambiar salida de sonido
+Trocar microfone ~ Switch microphone ~ Cambiar micrófono
+Capturar tela ~ Screenshot ~ Capturar pantalla
+Mostrar área de trabalho ~ Show desktop ~ Mostrar escritorio
+Explorador de arquivos ~ File Explorer ~ Explorador de archivos
+Gerenciador de tarefas ~ Task Manager ~ Administrador de tareas
+Calculadora ~ Calculator ~ Calculadora
+Histórico de cópias ~ Clipboard history ~ Historial del portapapeles
+Painel de emojis ~ Emoji panel ~ Panel de emojis
+Bloquear o PC ~ Lock PC ~ Bloquear el PC
+Som por programa ~ Sound per program ~ Sonido por programa
+Aumentar som do programa ~ Program volume up ~ Subir sonido del programa
+Baixar som do programa ~ Program volume down ~ Bajar sonido del programa
+Mutar o programa ~ Mute program ~ Silenciar programa
+Tocando agora (toca/pausa) ~ Now playing (play/pause) ~ Sonando ahora (reproducir/pausar)
+Volume + só do Spotify ~ Spotify volume + ~ Volumen + solo de Spotify
+Volume − só do Spotify ~ Spotify volume − ~ Volumen − solo de Spotify
+Mutar só o Spotify ~ Mute only Spotify ~ Silenciar solo Spotify
+Abrir playlist ou música ~ Open playlist or song ~ Abrir lista o canción
+Mutar / desmutar ~ Mute / unmute ~ Silenciar / activar
+Ensurdecer (som e microfone) ~ Deafen (sound and microphone) ~ Ensordecer (sonido y micrófono)
+Sair da chamada ~ Leave call ~ Salir de la llamada
+Modo streamer ~ Streamer mode ~ Modo streamer
+Mostrar / esconder overlay ~ Show / hide overlay ~ Mostrar / ocultar overlay
+Abrir o Discord ~ Open Discord ~ Abrir Discord
+Ir para um canal ~ Go to a channel ~ Ir a un canal
+Assistente (IA) ~ Assistant (AI) ~ Asistente (IA)
+Falar com a IA ~ Talk to the AI ~ Hablar con la IA
+Abrir o assistente ~ Open the assistant ~ Abrir el asistente
+Explicar o que selecionei ~ Explain my selection ~ Explicar lo seleccionado
+Traduzir o que selecionei ~ Translate my selection ~ Traducir lo seleccionado
+Corrigir meu texto ~ Fix my text ~ Corregir mi texto
+Resumir o que selecionei ~ Summarize my selection ~ Resumir lo seleccionado
+Meu próprio pedido ~ My own prompt ~ Mi propia petición
+Nova conversa ~ New chat ~ Conversación nueva
+Mercado ~ Markets ~ Mercado
+Dólar ~ Dollar ~ Dólar
+Libra ~ Pound ~ Libra
+Peso argentino ~ Argentine peso ~ Peso argentino
+Peso arg. ~ ARS ~ Peso arg.
+IFIX (fundos imobiliários) ~ IFIX (Brazil REITs) ~ IFIX (fondos inmobiliarios)
+Ação brasileira ~ Brazilian stock ~ Acción brasileña
+Nasdaq (EUA) ~ Nasdaq (US) ~ Nasdaq (EE. UU.)
+Dow Jones (EUA) ~ Dow Jones (US) ~ Dow Jones (EE. UU.)
+VIX (índice do medo) ~ VIX (fear index) ~ VIX (índice del miedo)
+Ação americana ~ US stock ~ Acción estadounidense
+Ouro ~ Gold ~ Oro
+Prata ~ Silver ~ Plata
+Ouro (onça) ~ Gold (oz) ~ Oro (onza)
+Prata (onça) ~ Silver (oz) ~ Plata (onza)
+Petróleo Brent ~ Brent oil ~ Petróleo Brent
+Taxa Selic ~ Selic rate (Brazil) ~ Tasa Selic (Brasil)
+Inflação do mês (IPCA) ~ Monthly inflation (IPCA) ~ Inflación del mes (IPCA)
+Inflação (IPCA 12 meses) ~ Inflation (IPCA 12 months) ~ Inflación (IPCA 12 meses)
+IPCA mês ~ IPCA month ~ IPCA mes
+IGP-M do mês ~ Monthly IGP-M ~ IGP-M del mes
+IGP-M mês ~ IGP-M month ~ IGP-M mes
+Rendimento da poupança ~ Savings yield (Brazil) ~ Rendimiento del ahorro
+Poupança ~ Savings ~ Ahorro
+Jogos ~ Games ~ Juegos
+Salvar clipe (últimos segundos) ~ Save clip (last seconds) ~ Guardar clip (últimos segundos)
+Desempenho ~ Performance ~ Rendimiento
+Uso do processador ~ CPU usage ~ Uso del procesador
+Frequência do processador ~ CPU frequency ~ Frecuencia del procesador
+Temperatura do processador ~ CPU temperature ~ Temperatura del procesador
+Temperatura da placa de vídeo ~ GPU temperature ~ Temperatura de la tarjeta gráfica
+Uso da placa de vídeo ~ GPU usage ~ Uso de la tarjeta gráfica
+Memória de vídeo em uso ~ Video memory in use ~ Memoria de vídeo en uso
+Frequência da placa de vídeo ~ GPU frequency ~ Frecuencia de la tarjeta gráfica
+Frequência da memória de vídeo ~ Video memory frequency ~ Frecuencia de la memoria de vídeo
+Consumo da placa de vídeo ~ GPU power draw ~ Consumo de la tarjeta gráfica
+Ventoinha da placa de vídeo ~ GPU fan ~ Ventilador de la tarjeta gráfica
+Uso da memória (%) ~ Memory usage (%) ~ Uso de memoria (%)
+Memória em uso (GB) ~ Memory in use (GB) ~ Memoria en uso (GB)
+Frequência da memória ~ Memory frequency ~ Frecuencia de la memoria
+Rede: download ~ Network: download ~ Red: descarga
+Rede: upload ~ Network: upload ~ Red: subida
+Disco: atividade ~ Disk: activity ~ Disco: actividad
+Disco: leitura ~ Disk: read ~ Disco: lectura
+Disco: gravação ~ Disk: write ~ Disco: escritura
+Temperatura do SSD ~ SSD temperature ~ Temperatura del SSD
+Espaço livre no disco ~ Free disk space ~ Espacio libre en disco
+Processos abertos ~ Open processes ~ Procesos abiertos
+Tempo com o PC ligado ~ PC uptime ~ Tiempo con el PC encendido
+Informações ~ Information ~ Información
+Relógio ~ Clock ~ Reloj
+Data ~ Date ~ Fecha
+Cronômetro regressivo ~ Countdown timer ~ Cuenta atrás
+Clima ~ Weather ~ Clima
+Ping da internet ~ Internet ping ~ Ping de internet
+Bateria Logitech ~ Logitech battery ~ Batería Logitech
+Aparelho ~ Device ~ Aparato
+Aumentar brilho ~ Brightness up ~ Subir brillo
+Diminuir brilho ~ Brightness down ~ Bajar brillo
+Voltar ~ Back ~ Volver
+Ainda não disponível ~ Not available yet ~ Aún no disponible
+Pasta ~ Folder ~ Carpeta
+24 horas (14:30) ~ 24-hour (14:30) ~ 24 horas (14:30)
+Com segundos ~ With seconds ~ Con segundos
+12 horas (2:30 PM) ~ 12-hour (2:30 PM) ~ 12 horas (2:30 PM)
+Hora e data ~ Time and date ~ Hora y fecha
+29/12 e dia da semana ~ 29/12 and weekday ~ 29/12 y día de la semana
+Com o ano (29/12/26) ~ With year (29/12/26) ~ Con el año (29/12/26)
+Dia e mês (29 DEZ) ~ Day and month (29 DEC) ~ Día y mes (29 DIC)
+Folhinha de calendário ~ Calendar page ~ Hoja de calendario
+Símbolo, porcentagem e nome ~ Symbol, percentage and name ~ Símbolo, porcentaje y nombre
+Só o símbolo grande ~ Big symbol only ~ Solo el símbolo grande
+Anel colorido ~ Colored ring ~ Anillo de color
+Só a porcentagem ~ Percentage only ~ Solo el porcentaje
+Em reais (R$) ~ In reais (R$) ~ En reales (R$)
+Em dólar (US$) ~ In dollars (US$) ~ En dólares (US$)
+Número e barra ~ Number and bar ~ Número y barra
+Só o número ~ Number only ~ Solo el número
+Salvando… ~ Saving… ~ Guardando…
+Salvo ~ Saved ~ Guardado
+Não foi salvo ~ Not saved ~ No se guardó
+O perfil mudou no aparelho ou em outra janela: recarregado ~ The profile changed on the device or in another window: reloaded ~ El perfil cambió en el aparato o en otra ventana: recargado
+Tecla {}: {} ~ Key {}: {} ~ Tecla {}: {}
+vazia ~ empty ~ vacía
+Apagar a pasta? ~ Delete the folder? ~ ¿Borrar la carpeta?
+Tudo que há dentro dela também será apagado. ~ Everything inside it will also be deleted. ~ Todo lo que contiene también se borrará.
+Apagar ~ Delete ~ Borrar
+Tecla copiada ~ Key copied ~ Tecla copiada
+Não há tecla vazia ~ There is no empty key ~ No hay ninguna tecla vacía
+Exportar esta pasta ~ Export this folder ~ Exportar esta carpeta
+Copiar (Ctrl+C) ~ Copy (Ctrl+C) ~ Copiar (Ctrl+C)
+Colar (Ctrl+V) ~ Paste (Ctrl+V) ~ Pegar (Ctrl+V)
+Limpar (Delete) ~ Clear (Delete) ~ Limpiar (Supr)
+Não consegui exportar ~ Could not export ~ No pude exportar
+Arquivo criado ~ File created ~ Archivo creado
+{} Antes de enviar a alguém: ele leva os caminhos, links e textos gravados nas teclas. Teclas de plugin ficam de fora. Os ícones e sons da sua biblioteca vão junto enquanto couberem; sons indicados por caminho ficam no seu PC. ~ {} Before sending it to someone: it carries the paths, links and texts saved in the keys. Plugin keys are left out. Your library icons and sounds go along while they fit; sounds referenced by path stay on your PC. ~ {} Antes de enviarlo: lleva las rutas, enlaces y textos guardados en las teclas. Las teclas de plugin quedan fuera. Los iconos y sonidos de tu biblioteca van mientras quepan; los sonidos indicados por ruta se quedan en tu PC.
+Entendi ~ Got it ~ Entendido
+Arquivo grande demais ~ File too large ~ Archivo demasiado grande
+Importar {} "{}"? ~ Import {} "{}"? ~ ¿Importar {} "{}"?
+{} teclas. ~ {} keys. ~ {} teclas.
+Importar ~ Import ~ Importar
+Atalho enviado ao Discord ~ Shortcut sent to Discord ~ Atajo enviado a Discord
+Link do canal ~ Channel link ~ Enlace del canal
+Código da ação (ex.: PETR4, VALE3, MXRF11) ~ Stock ticker (e.g. PETR4, VALE3, MXRF11) ~ Código de la acción (ej.: PETR4, VALE3, MXRF11)
+Código nos EUA (ex.: AAPL, NVDA, TSLA, MSFT) ~ US ticker (e.g. AAPL, NVDA, TSLA, MSFT) ~ Código en EE. UU. (ej.: AAPL, NVDA, TSLA, MSFT)
+Cidade ~ City ~ Ciudad
+Endereço medido ~ Address measured ~ Dirección medida
+Minutos de foco / pausa ~ Focus / break minutes ~ Minutos de foco / descanso
+Atalho enviado ~ Shortcut sent ~ Atajo enviado
+Link do Spotify ~ Spotify link ~ Enlace de Spotify
+Seu pedido (o texto selecionado vai junto) ~ Your prompt (the selected text goes along) ~ Tu petición (el texto seleccionado va incluido)
+Responda este e-mail de forma educada: ~ Reply to this email politely: ~ Responde este correo de forma cordial:
+Ou o caminho de um arquivo ~ Or a file path ~ O la ruta de un archivo
+Pasta ou arquivo ~ Folder or file ~ Carpeta o archivo
+Endereço ~ Address ~ Dirección
+Atalho ~ Shortcut ~ Atajo
+Texto digitado ao apertar ~ Text typed when pressed ~ Texto que se escribe al pulsar
+Bom dia! ~ Good morning! ~ ¡Buenos días!
+Um passo por linha ~ One step per line ~ Un paso por línea
+Minutos ~ Minutes ~ Minutos
+Todos ({}) ~ All ({}) ~ Todos ({})
+(escolher um substitui a imagem atual) ~ (choosing one replaces the current image) ~ (elegir uno sustituye la imagen actual)
+A cor vale para os ícones, não para imagens ~ The color applies to icons, not images ~ El color vale para los iconos, no para imágenes
+As próximas teclas terão este estilo ~ New keys will use this style ~ Las próximas teclas tendrán este estilo
+Estilo aplicado à pasta ~ Style applied to the folder ~ Estilo aplicado a la carpeta
+{} de {} — role para ver mais ~ {} of {} — scroll for more ~ {} de {} — desplaza para ver más
+Nada encontrado. Os nomes são em inglês. ~ Nothing found. Names are in English. ~ No se encontró nada. Los nombres están en inglés.
+{} · licença {} ~ {} · license {} ~ {} · licencia {}
+Não consegui abrir essas imagens ~ Could not open those images ~ No pude abrir esas imágenes
+Ícone adicionado ~ Icon added ~ Icono añadido
+{} ícones adicionados ~ {} icons added ~ {} iconos añadidos
+Em uso em {} tecla(s). Troque o ícone delas antes. ~ Used by {} key(s). Change their icon first. ~ En uso en {} tecla(s). Cambia primero su icono.
+Remover este ícone? ~ Remove this icon? ~ ¿Quitar este icono?
+Ele sai da sua biblioteca. ~ It leaves your library. ~ Saldrá de tu biblioteca.
+Remover ~ Remove ~ Quitar
+Arquivos acima de 3,5 MB ficam de fora ~ Files over 3.5 MB are skipped ~ Los archivos de más de 3,5 MB quedan fuera
+Não consegui adicionar ~ Could not add ~ No pude añadir
+Som adicionado ~ Sound added ~ Sonido añadido
+{} sons adicionados ~ {} sounds added ~ {} sonidos añadidos
+Remover este som? ~ Remove this sound? ~ ¿Quitar este sonido?
+{} tecla(s) usam este som e vão parar de tocar. ~ {} key(s) use this sound and will stop playing it. ~ {} tecla(s) usan este sonido y dejarán de reproducirlo.
+Adicione sons primeiro ~ Add sounds first ~ Añade sonidos primero
+Não há tecla vazia para a pasta ~ There is no empty key for the folder ~ No hay tecla vacía para la carpeta
+Sons ~ Sounds ~ Sonidos
+Parar ~ Stop ~ Parar
+Couberam {} sons na pasta ~ {} sounds fit in the folder ~ Cupieron {} sonidos en la carpeta
+Pasta criada na tecla {} ~ Folder created on key {} ~ Carpeta creada en la tecla {}
+{} teclas: {} ~ {} keys: {} ~ {} teclas: {}
+Nada gravado ainda. ~ Nothing recorded yet. ~ Aún no hay nada grabado.
+Gravando: {} ~ Recording: {} ~ Grabando: {}
+Parar gravação ~ Stop recording ~ Detener grabación
+Gravando: digite agora e depois clique em "Parar gravação". ~ Recording: type now, then click "Stop recording". ~ Grabando: escribe ahora y luego haz clic en "Detener grabación".
+Abrir o instalador ~ Open the installer ~ Abrir el instalador
+Driver instalado. Reinicie o PC; se continuar assim, abra o instalador. ~ Driver installed. Restart the PC; if this persists, open the installer. ~ Driver instalado. Reinicia el PC; si sigue así, abre el instalador.
+Bloqueado: falta o VB-Cable. ~ Blocked: VB-Cable is missing. ~ Bloqueado: falta VB-Cable.
+Ligado: sua voz está passando pelo cabo. ~ On: your voice is going through the cable. ~ Activado: tu voz pasa por el cable.
+Ligando… ~ Turning on… ~ Activando…
+VB-Cable encontrado. Desligado. ~ VB-Cable found. Off. ~ VB-Cable encontrado. Desactivado.
+Não consegui salvar ~ Could not save ~ No pude guardar
+Instalar o VB-Cable? ~ Install VB-Cable? ~ ¿Instalar VB-Cable?
+É um driver de áudio da VB-Audio, donationware. O Windows vai pedir permissão de administrador e depois é preciso reiniciar o PC. ~ It is an audio driver by VB-Audio, donationware. Windows will ask for administrator permission and you must restart the PC afterwards. ~ Es un driver de audio de VB-Audio, donationware. Windows pedirá permiso de administrador y después hay que reiniciar el PC.
+Instalar ~ Install ~ Instalar
+Instalando… ~ Installing… ~ Instalando…
+Não consegui instalar ~ Could not install ~ No pude instalar
+Instalado. Reinicie o PC. ~ Installed. Restart the PC. ~ Instalado. Reinicia el PC.
+O programa que estiver na frente ~ Whatever program is in front ~ El programa que esté delante
+O primeiro com bateria ~ The first with a battery ~ El primero con batería
+Aperte o atalho… (Esc cancela) ~ Press the shortcut… (Esc cancels) ~ Pulsa el atajo… (Esc cancela)
+Navegação ~ Navigation ~ Navegación
+Escolha uma tecla primeiro ~ Select a key first ~ Elige una tecla primero
+Tecla ocupada: limpe-a ou arraste por cima ~ Key in use: clear it or drag over it ~ Tecla ocupada: límpiala o arrastra encima
+{} conectado ~ {} connected ~ {} conectado
+programa fechado ~ program closed ~ programa cerrado
+Criar ~ Create ~ Crear
+Limite de 20 perfis ~ Limit of 20 profiles ~ Límite de 20 perfiles
+Salvar ~ Save ~ Guardar
+Excluir o perfil "{}"? ~ Delete the profile "{}"? ~ ¿Eliminar el perfil "{}"?
+Você já tem a versão mais nova ({}) ~ You already have the latest version ({}) ~ Ya tienes la versión más reciente ({})
+Não consegui consultar o GitHub agora ~ Could not reach GitHub right now ~ No pude consultar GitHub ahora
+Versão {}: será instalada sozinha ao abrir o programa ou com a janela fechada ~ Version {}: it will install itself when the program opens or while the window is closed ~ Versión {}: se instalará sola al abrir el programa o con la ventana cerrada
+Versão {} disponível ~ Version {} available ~ Versión {} disponible
+Versão {} disponível. Abra o StreamHub para atualizar. ~ Version {} available. Open StreamHub to update. ~ Versión {} disponible. Abre StreamHub para actualizar.
+Você está na {}. Atualizar agora? O StreamHub fecha e abre de novo sozinho. ~ You are on {}. Update now? StreamHub will close and reopen on its own. ~ Tienes la {}. ¿Actualizar ahora? StreamHub se cerrará y abrirá solo.
+Atualizar ~ Update ~ Actualizar
+Baixando a atualização… ~ Downloading the update… ~ Descargando la actualización…
+Não consegui procurar atualizações ~ Could not check for updates ~ No pude buscar actualizaciones
+Não consegui abrir o assistente ~ Could not open the assistant ~ No pude abrir el asistente
+Baixando e pedindo permissão ao Windows… ~ Downloading and asking Windows for permission… ~ Descargando y pidiendo permiso a Windows…
+Removendo… ~ Removing… ~ Quitando…
+não consegui falar com o programa ~ could not talk to the program ~ no pude hablar con el programa
+Ligado, esperando a primeira leitura… ~ On, waiting for the first reading… ~ Activado, esperando la primera lectura…
+✔ Lendo: {}°C ~ ✔ Reading: {}°C ~ ✔ Leyendo: {}°C
+Desligado ~ Off ~ Desactivado
+Disponível só para processadores AMD Ryzen ~ Only available for AMD Ryzen processors ~ Disponible solo para procesadores AMD Ryzen
+Aceite o pedido na janela do Discord… ~ Accept the request in the Discord window… ~ Acepta la petición en la ventana de Discord…
+guardado (cole outro para trocar) ~ saved (paste another to change) ~ guardado (pega otro para cambiarlo)
+✔ Conectado ao Discord ~ ✔ Connected to Discord ~ ✔ Conectado a Discord
+Autorizado; esperando o Discord ~ Authorized; waiting for Discord ~ Autorizado; esperando a Discord
+Não conectado ~ Not connected ~ No conectado
+Temperatura ~ Temperature ~ Temperatura
+Versão ~ Version ~ Versión
+Cópia ~ Backup ~ Copia
+Discord ~ Discord ~ Discord
+Não consegui importar ~ Could not import ~ No pude importar
+Exportado ✓ ~ Exported ✓ ~ Exportado ✓
+Restaurar esta cópia? ~ Restore this backup? ~ ¿Restaurar esta copia?
+Os perfis atuais serão substituídos. ~ Current profiles will be replaced. ~ Los perfiles actuales se reemplazarán.
+Restaurar ~ Restore ~ Restaurar
+Cópia restaurada ~ Backup restored ~ Copia restaurada
+Não consegui ler essa cópia ~ Could not read that backup ~ No pude leer esa copia
+Padrão aplicado a todas as teclas ~ Default applied to all keys ~ Predeterminado aplicado a todas las teclas
+Padrão salvo ~ Default saved ~ Predeterminado guardado
+Iniciar com o Windows só funciona no programa instalado ~ Start with Windows only works in the installed program ~ Iniciar con Windows solo funciona en el programa instalado
+Iniciar com o Windows só funciona no programa instalado. ~ Start with Windows only works in the installed program. ~ Iniciar con Windows solo funciona en el programa instalado.
+Iniciar com o Windows ~ Start with Windows ~ Iniciar con Windows
+Abrir ~ Open ~ Abrir
+Sair ~ Quit ~ Salir
+Assistente ~ Assistant ~ Asistente
+Assistente · StreamHub ~ Assistant · StreamHub ~ Asistente · StreamHub
+Nova ~ New ~ Nueva
+Serviço de IA ~ AI service ~ Servicio de IA
+Endereço da API ~ API address ~ Dirección de la API
+Chave de API ~ API key ~ Clave de API
+Fica criptografada neste usuário do Windows. O uso é cobrado pelo serviço na sua conta. ~ It is stored encrypted for this Windows user. Usage is billed by the service to your account. ~ Se guarda cifrada para este usuario de Windows. El servicio cobra el uso en tu cuenta.
+Modelo ~ Model ~ Modelo
+Buscar modelos ~ Find models ~ Buscar modelos
+Apagar chaves ~ Delete keys ~ Borrar claves
+Como a IA deve responder ~ How the AI should answer ~ Cómo debe responder la IA
+Responda em português, de forma curta e direta. ~ Answer in English, short and to the point. ~ Responde en español, de forma breve y directa.
+Voz ~ Voice ~ Voz
+Digitação por voz do Windows (Win+H) ~ Windows voice typing (Win+H) ~ Dictado por voz de Windows (Win+H)
+Transcrição por API (escolhe o microfone) ~ API transcription (choose the microphone) ~ Transcripción por API (eliges el micrófono)
+Microfone ~ Microphone ~ Micrófono
+Endereço da transcrição ~ Transcription address ~ Dirección de transcripción
+Modelo de transcrição ~ Transcription model ~ Modelo de transcripción
+Chave da transcrição ~ Transcription key ~ Clave de transcripción
+O áudio é enviado para este endereço. ~ The audio is sent to this address. ~ El audio se envía a esta dirección.
+Usa o microfone padrão do Windows e o serviço de voz da Microsoft. ~ Uses the Windows default microphone and Microsoft's voice service. ~ Usa el micrófono predeterminado de Windows y el servicio de voz de Microsoft.
+🎤 Falar ~ 🎤 Talk ~ 🎤 Hablar
+Enviar ~ Send ~ Enviar
+Começar outra conversa ~ Start another chat ~ Empezar otra conversación
+Configurar ~ Set up ~ Configurar
+Pergunte… (Enter envia) ~ Ask… (Enter sends) ~ Pregunta… (Enter envía)
+Pergunta ~ Question ~ Pregunta
+Pensando… ~ Thinking… ~ Pensando…
+■ Parar e enviar ~ ■ Stop and send ~ ■ Parar y enviar
+Ouvindo… ~ Listening… ~ Escuchando…
+Transcrevendo… ~ Transcribing… ~ Transcribiendo…
+Não ouvi nada ~ I heard nothing ~ No oí nada
+Chave salva (deixe vazio para manter) ~ Key saved (leave empty to keep it) ~ Clave guardada (deja vacío para mantenerla)
+Cole a sua chave ~ Paste your key ~ Pega tu clave
+Cole a chave da transcrição ~ Paste the transcription key ~ Pega la clave de transcripción
+· não configurado ~ · not set up ~ · sin configurar
+Buscando… ~ Searching… ~ Buscando…
+{} modelos: apague o campo Modelo para ver a lista ~ {} models: clear the Model field to see the list ~ {} modelos: vacía el campo Modelo para ver la lista
+Chaves apagadas ~ Keys deleted ~ Claves borradas
+Para começar, abra ⚙, escolha a IA, cole a sua chave e salve. ~ To start, open ⚙, choose the AI, paste your key and save. ~ Para empezar, abre ⚙, elige la IA, pega tu clave y guarda.
+Nenhuma tecla ~ No key ~ Ninguna tecla
+Clique numa tecla para editar. ~ Click a key to edit it. ~ Haz clic en una tecla para editarla.
+Tecla {} ~ Key {} ~ Tecla {}
+Tecla {} · {} ~ Key {} · {} ~ Tecla {} · {}
+procurando o aparelho ~ looking for the device ~ buscando el aparato
+aparelho não encontrado ~ device not found ~ aparato no encontrado
+feche o fifine Control Deck ~ close fifine Control Deck ~ cierra fifine Control Deck
+conexão com o aparelho perdida ~ connection to the device lost ~ conexión con el aparato perdida
+Nunca ~ Never ~ Nunca
+Após 1 minuto ~ After 1 minute ~ Después de 1 minuto
+Após {} minutos ~ After {} minutes ~ Después de {} minutos
+Abrir o perfil "{}" sozinho quando eu usar ~ Open the profile "{}" automatically when I use ~ Abrir el perfil "{}" solo cuando use
+# teclas desenhadas no aparelho
+seg ~ Mon ~ lun
+ter ~ Tue ~ mar
+qua ~ Wed ~ mié
+qui ~ Thu ~ jue
+sex ~ Fri ~ vie
+sáb ~ Sat ~ sáb
+dom ~ Sun ~ dom
+FEV ~ FEB ~ FEB
+ABR ~ APR ~ ABR
+MAI ~ MAY ~ MAY
+AGO ~ AUG ~ AGO
+SET ~ SEP ~ SEP
+OUT ~ OCT ~ OCT
+DEZ ~ DEC ~ DIC
+JAN ~ JAN ~ ENE
+foco ~ focus ~ foco
+pausa ~ break ~ pausa
+pausado ~ paused ~ en pausa
+sem mic ~ no mic ~ sin mic
+sem som ~ no sound ~ sin sonido
+sem rede ~ offline ~ sin red
+sem sensor ~ no sensor ~ sin sensor
+sem leitura ~ no reading ~ sin lectura
+sem contadores ~ no counters ~ sin contadores
+Gravação ~ Write ~ Escritura
+Leitura ~ Read ~ Lectura
+não achei\nnuvem\n ~ not found\nnuvem\n ~ no hallado\nnuvem\n
+# avisos do programa
+Simulação ~ Simulation ~ Simulación
+escolha um programa da lista ou um arquivo que exista ~ choose a program from the list or a file that exists ~ elige un programa de la lista o un archivo que exista
+o programa antigo tomaria o aparelho; troque a ação desta tecla ~ the old program would take over the device; change this key's action ~ el programa antiguo tomaría el aparato; cambia la acción de esta tecla
+esse caminho não existe ~ that path does not exist ~ esa ruta no existe
+o endereço precisa começar com https:// ~ the address must start with https:// ~ la dirección debe empezar con https://
+use de 1 a 30 passos ~ use 1 to 30 steps ~ usa de 1 a 30 pasos
+Não funcionou: {} ~ It did not work: {} ~ No funcionó: {}
+Não funcionou ~ It did not work ~ No funcionó
+esse programa não está instalado ~ that program is not installed ~ ese programa no está instalado
+linha não entendida: {} ~ line not understood: {} ~ línea no entendida: {}
+cole o link de um canal do Discord ~ paste a Discord channel link ~ pega el enlace de un canal de Discord
+cole o link de uma playlist, álbum ou música do Spotify ~ paste a Spotify playlist, album or song link ~ pega el enlace de una lista, álbum o canción de Spotify
+escolha um jogo da lista ~ choose a game from the list ~ elige un juego de la lista
+esse som não está mais na biblioteca ~ that sound is no longer in the library ~ ese sonido ya no está en la biblioteca
+{}: ainda não disponível ~ {}: not available yet ~ {}: aún no disponible
+{} não está tocando som ~ {} is not playing sound ~ {} no está reproduciendo sonido
+o programa ~ the program ~ el programa
+não há versão nova ~ there is no new version ~ no hay versión nueva
+não consegui conferir o arquivo; baixe pela página do release ~ could not verify the file; download it from the release page ~ no pude verificar el archivo; descárgalo desde la página del release
+o arquivo baixado não confere; tente de novo ~ the downloaded file does not match; try again ~ el archivo descargado no coincide; inténtalo de nuevo
+escolha dois aparelhos diferentes no painel da tecla ~ choose two different devices in the key panel ~ elige dos dispositivos distintos en el panel de la tecla
+o outro aparelho está desligado ou desconectado ~ the other device is off or disconnected ~ el otro dispositivo está apagado o desconectado
+arquivo grande demais (máximo de 3,5 MB) ~ file too large (3.5 MB maximum) ~ archivo demasiado grande (máximo 3,5 MB)
+imagem não reconhecida ~ image not recognized ~ imagen no reconocida
+Meus ícones ~ My icons ~ Mis iconos
+o Discord não está aberto ~ Discord is not open ~ Discord no está abierto
+o Application ID é o número de 17 a 20 dígitos do portal do Discord ~ the Application ID is the 17 to 20 digit number from the Discord portal ~ el Application ID es el número de 17 a 20 dígitos del portal de Discord
+cole o Client Secret do aplicativo ~ paste the app's Client Secret ~ pega el Client Secret de la aplicación
+autorize de novo em Ajustes > Discord ~ authorize again in Settings > Discord ~ autoriza de nuevo en Ajustes > Discord
+salve o Application ID e o Client Secret antes ~ save the Application ID and Client Secret first ~ guarda antes el Application ID y el Client Secret
+aceite o pedido de autorização no Discord primeiro ~ accept the authorization request in Discord first ~ acepta primero la autorización en Discord
+o Discord fechou a ligação ~ Discord closed the connection ~ Discord cerró la conexión
+o Discord não respondeu ~ Discord did not respond ~ Discord no respondió
+o Discord recusou a ligação; confira o Application ID ~ Discord refused the connection; check the Application ID ~ Discord rechazó la conexión; revisa el Application ID
+só funciona no programa instalado ~ only works in the installed program ~ solo funciona en el programa instalado
+cópia não encontrada ~ backup not found ~ copia no encontrada
+cópia grande demais ~ backup too large ~ copia demasiado grande
+Macro em execução (toque de novo para parar) ~ Macro running (press again to stop) ~ Macro en ejecución (pulsa otra vez para parar)
+Macro parada ~ Macro stopped ~ Macro detenida
+grave a macro primeiro ~ record the macro first ~ graba primero la macro
+a macro passaria de 1 minuto ~ the macro would exceed 1 minute ~ la macro pasaría de 1 minuto
+macro não reconhecida: grave de novo ~ macro not recognized: record it again ~ macro no reconocida: grábala de nuevo
+O VB-Cable não foi encontrado. Instale, reinicie o PC e volte aqui. ~ VB-Cable was not found. Install it, restart the PC and come back. ~ No se encontró VB-Cable. Instálalo, reinicia el PC y vuelve.
+Escolha o seu microfone na lista (o padrão do Windows não serve aqui). ~ Choose your microphone from the list (the Windows default does not work here). ~ Elige tu micrófono en la lista (el predeterminado de Windows no sirve aquí).
+O microfone escolhido não está conectado. ~ The chosen microphone is not connected. ~ El micrófono elegido no está conectado.
+Não consegui abrir o microfone ou o cabo. ~ Could not open the microphone or the cable. ~ No pude abrir el micrófono o el cable.
+arquivo não reconhecido ~ file not recognized ~ archivo no reconocido
+o driver PawnIO não foi instalado ~ the PawnIO driver was not installed ~ el driver PawnIO no se instaló
+a permissão de administrador não foi dada ~ administrator permission was not granted ~ no se concedió el permiso de administrador
+Esta leitura só funciona em processadores AMD Ryzen ~ This reading only works on AMD Ryzen processors ~ Esta lectura solo funciona en procesadores AMD Ryzen
+já está em andamento ~ already in progress ~ ya está en curso
+a instalação já está em andamento ~ installation already in progress ~ la instalación ya está en curso
+o VB-Cable não foi instalado ~ VB-Cable was not installed ~ VB-Cable no se instaló
+o G HUB não respondeu ~ G HUB did not respond ~ G HUB no respondió
+o G HUB recusou a ligação ~ G HUB refused the connection ~ G HUB rechazó la conexión
+essa tecla não é uma pasta ~ that key is not a folder ~ esa tecla no es una carpeta
+Pasta colocada na tecla {} ~ Folder placed on key {} ~ Carpeta puesta en la tecla {}
+# assistente
+falta configurar: escolha o serviço, o modelo e cole a sua chave em ⚙ ~ not set up yet: choose the service, the model and paste your key in ⚙ ~ falta configurar: elige el servicio, el modelo y pega tu clave en ⚙
+escreva ou fale a pergunta ~ type or speak your question ~ escribe o di tu pregunta
+não consegui falar com o serviço; confira a internet e o endereço ~ could not reach the service; check your internet and the address ~ no pude conectar con el servicio; revisa internet y la dirección
+o modelo não quis responder a esse pedido ~ the model declined this request ~ el modelo no quiso responder a esta petición
+não consegui abrir esse microfone ~ could not open that microphone ~ no pude abrir ese micrófono
+falta a chave da transcrição de voz em ⚙ ~ the voice transcription key is missing in ⚙ ~ falta la clave de transcripción de voz en ⚙
+(sem resposta) ~ (no answer) ~ (sin respuesta)
+Outro (compatível com OpenAI) ~ Other (OpenAI compatible) ~ Otro (compatible con OpenAI)
+Explique de forma simples e direta: ~ Explain simply and directly: ~ Explica de forma simple y directa:
+Traduza para português; se já estiver em português, traduza para inglês: ~ Translate to English; if it is already in English, translate to Spanish: ~ Traduce al español; si ya está en español, traduce al inglés:
+Corrija a ortografia e a gramática, mantendo o meu jeito de escrever. Devolva só o texto corrigido: ~ Fix spelling and grammar, keeping my writing style. Return only the corrected text: ~ Corrige la ortografía y la gramática manteniendo mi estilo. Devuelve solo el texto corregido:
+Resuma em poucos tópicos: ~ Summarize in a few bullet points: ~ Resume en pocos puntos:
+Texto grande: cole na conversa com Ctrl+V ~ Long text: paste it into the chat with Ctrl+V ~ Texto largo: pégalo en la conversación con Ctrl+V
+Remover o StreamHub deste computador?\nSeus perfis serão mantidos. ~ Remove StreamHub from this computer?\nYour profiles will be kept. ~ ¿Quitar StreamHub de este equipo?\nTus perfiles se conservarán.
+O StreamHub já está aberto (veja o ícone perto do relógio). ~ StreamHub is already open (see the icon near the clock). ~ StreamHub ya está abierto (mira el icono junto al reloj).
+# instalador
+Boas-vindas ~ Welcome ~ Bienvenida
+Termos de uso ~ Terms of use ~ Términos de uso
+Opções ~ Options ~ Opciones
+Instalação ~ Installation ~ Instalación
+Concluído ~ Done ~ Listo
+Versão {} ~ Version {} ~ Versión {}
+Avançar ~ Next ~ Siguiente
+Concluir ~ Finish ~ Finalizar
+Instalação do {} ~ {} Setup ~ Instalación de {}
+Atualização do {} ~ {} Update ~ Actualización de {}
+Bem-vindo ao {} ~ Welcome to {} ~ Bienvenido a {}
+Este assistente vai instalar o programa que controla o seu aparelho de teclas. ~ This wizard will install the program that controls your key deck. ~ Este asistente instalará el programa que controla tu aparato de teclas.
+•  Teclas personalizáveis, com milhares de ícones ~ •  Customizable keys with thousands of icons ~ •  Teclas personalizables con miles de iconos
+•  Som, Spotify, jogos e cotações ~ •  Sound, Spotify, games and market quotes ~ •  Sonido, Spotify, juegos y cotizaciones
+•  Assistente de IA com a sua própria chave ~ •  AI assistant with your own key ~ •  Asistente de IA con tu propia clave
+A instalação é feita só para o seu usuário e não pede senha de administrador. ~ It installs for your user only and does not ask for an administrator password. ~ Se instala solo para tu usuario y no pide contraseña de administrador.
+Leia e aceite para continuar. ~ Read and accept to continue. ~ Lee y acepta para continuar.
+Ver licenças dos ícones ~ See icon licenses ~ Ver licencias de los iconos
+Li e aceito os termos de uso ~ I have read and accept the terms of use ~ He leído y acepto los términos de uso
+Opções de instalação ~ Installation options ~ Opciones de instalación
+Pasta de instalação ~ Installation folder ~ Carpeta de instalación
+Criar atalho na área de trabalho ~ Create a desktop shortcut ~ Crear acceso directo en el escritorio
+Iniciar junto com o Windows ~ Start with Windows ~ Iniciar junto con Windows
+O atalho no menu Iniciar é sempre criado. Ajustes e arquivos de uma instalação anterior são mantidos. ~ A Start menu shortcut is always created. Settings and files from a previous installation are kept. ~ El acceso en el menú Inicio se crea siempre. Los ajustes y archivos de una instalación anterior se conservan.
+Instalando ~ Installing ~ Instalando
+Copiando arquivos… ~ Copying files… ~ Copiando archivos…
+Criando atalhos… ~ Creating shortcuts… ~ Creando accesos directos…
+Instalação concluída ~ Installation complete ~ Instalación completada
+O {} está pronto para usar. ~ {} is ready to use. ~ {} está listo para usar.
+Já usava o programa em outra pasta? Abra Ajustes e escolha a sua cópia em Restaurar uma cópia. ~ Used the program in another folder before? Open Settings and choose your backup under Restore. ~ ¿Ya usabas el programa en otra carpeta? Abre Ajustes y elige tu copia en Restaurar una copia.
+Abrir o {} agora ~ Open {} now ~ Abrir {} ahora
+Feche o {} (ícone perto do relógio, Sair) e tente de novo. ~ Close {} (icon near the clock, Quit) and try again. ~ Cierra {} (icono junto al reloj, Salir) y vuelve a intentarlo.
+Não consegui instalar:\n{} ~ Could not install:\n{} ~ No pude instalar:\n{}
+Não consegui atualizar:\n{} ~ Could not update:\n{} ~ No pude actualizar:\n{}
+Cancelar a instalação? ~ Cancel the installation? ~ ¿Cancelar la instalación?
+Atualizando para a versão {}… ~ Updating to version {}… ~ Actualizando a la versión {}…
+Já há uma instalação do {} em andamento. ~ An installation of {} is already running. ~ Ya hay una instalación de {} en curso.
+# painel da tecla e ajustes
+S&P 500 (EUA) ~ S&P 500 (US) ~ S&P 500 (EE. UU.)
+Cor do fundo {} ~ Background color {} ~ Color de fondo {}
+Cor do ícone {} ~ Icon color {} ~ Color del icono {}
+Cor do texto {} ~ Text color {} ~ Color del texto {}
+Ícone ~ Icon ~ Icono
+● Jogos e apps (estilizados) ({}) ~ ● Games and apps (styled) ({}) ~ ● Juegos y apps (estilizados) ({})
+● Marcas coloridas ({}) ~ ● Colored brands ({}) ~ ● Marcas en color ({})
+● Meus ícones ({}) ~ ● My icons ({}) ~ ● Mis iconos ({})
+Simple Icons (marcas) ({}) ~ Simple Icons (brands) ({}) ~ Simple Icons (marcas) ({})
+Cor do fundo (livre) ~ Background color (custom) ~ Color de fondo (libre)
+Degradê: segunda cor ~ Gradient: second color ~ Degradado: segundo color
+Borda ~ Border ~ Borde
+Embaixo ~ Bottom ~ Abajo
+No meio ~ Middle ~ En el centro
+Em cima ~ Top ~ Arriba
+Escondido ~ Hidden ~ Oculto
+Cor do título ~ Title color ~ Color del título
+Tamanho do título ~ Title size ~ Tamaño del título
+Tamanho do ícone ~ Icon size ~ Tamaño del icono
+Executar ~ Run ~ Ejecutar
+Abrir pasta ~ Open folder ~ Abrir carpeta
+Caminho do arquivo (.mp3 ou .wav) ~ File path (.mp3 or .wav) ~ Ruta del archivo (.mp3 o .wav)
+Vários sons podem tocar juntos. O som sai no seu fone ou caixa; para os outros ouvirem na chamada, ligue o microfone virtual. ~ Several sounds can play together. Sound goes to your headphones or speakers; for others to hear it in a call, turn on the virtual microphone. ~ Pueden sonar varios a la vez. El sonido sale por tus auriculares o altavoces; para que otros lo oigan en la llamada, activa el micrófono virtual.
+Gravar macro ~ Record macro ~ Grabar macro
+No Discord, clique com o botão direito no canal → Copiar link. A tecla abre o canal; num canal de voz, você ainda clica para entrar. ~ In Discord, right-click the channel → Copy link. The key opens the channel; for a voice channel you still click to join. ~ En Discord, clic derecho en el canal → Copiar enlace. La tecla abre el canal; en un canal de voz todavía haces clic para entrar.
+Selecione um texto em qualquer programa e aperte a tecla. Ele vai para a IA configurada no Assistente; sem configuração, abre no claude.ai. ~ Select text in any program and press the key. It goes to the AI set up in the Assistant; without setup, it opens in claude.ai. ~ Selecciona un texto en cualquier programa y pulsa la tecla. Va a la IA configurada en el Asistente; sin configuración, se abre en claude.ai.
+Toggle Mute (Alternar silenciar) ~ Toggle Mute ~ Toggle Mute (Activar/desactivar silencio)
+Toggle Deafen (Alternar ensurdecer) ~ Toggle Deafen ~ Toggle Deafen (Activar/desactivar ensordecer)
+Disconnect from Voice Channel (Desconectar do canal de voz) ~ Disconnect from Voice Channel ~ Disconnect from Voice Channel (Desconectar del canal de voz)
+Toggle Streamer Mode (Modo streamer) ~ Toggle Streamer Mode ~ Toggle Streamer Mode (Modo streamer)
+Toggle Overlay (Alternar overlay) ~ Toggle Overlay ~ Toggle Overlay (Activar/desactivar overlay)
+, um driver de outro autor (namazso, pawnio.eu), se ainda não houver. Ele é baixado do GitHub do autor junto com o módulo de leitura e instalado sem janela própria; o Windows pede permissão de administrador e um leitor pequeno passa a iniciar com o Windows. Se o Windows pedir para reiniciar, a leitura começa depois. Só para AMD Ryzen. Alguns anticheats podem implicar com o PawnIO; para tirar o driver, desinstale o PawnIO nos Aplicativos do Windows. ~ , a driver by another author (namazso, pawnio.eu), if not already present. It is downloaded from the author's GitHub with the reading module and installed without its own window; Windows asks for administrator permission and a small reader then starts with Windows. If Windows asks for a restart, readings begin afterwards. AMD Ryzen only. Some anti-cheats may object to PawnIO; to remove the driver, uninstall PawnIO in Windows Apps. ~ , un driver de otro autor (namazso, pawnio.eu), si aún no está. Se descarga del GitHub del autor con el módulo de lectura y se instala sin ventana propia; Windows pide permiso de administrador y un pequeño lector pasa a iniciarse con Windows. Si Windows pide reiniciar, la lectura empieza después. Solo AMD Ryzen. Algunos anticheats pueden quejarse de PawnIO; para quitar el driver, desinstala PawnIO en las aplicaciones de Windows.
+. O app baixa o pacote oficial (1,3 MB), confere e instala com a permissão de administrador do Windows. ~ . The app downloads the official package (1.3 MB), verifies it and installs it with Windows administrator permission. ~ . La app descarga el paquete oficial (1,3 MB), lo verifica y lo instala con el permiso de administrador de Windows.
+Atualizar automaticamente ~ Update automatically ~ Actualizar automáticamente
+Cópia de segurança (em {}) ~ Backup (in {}) ~ Copia de seguridad (en {})
+Restaurar uma cópia… ~ Restore a backup… ~ Restaurar una copia…
+Exportar o perfil "{}" ~ Export the profile "{}" ~ Exportar el perfil "{}"
+Verde-água ~ Teal ~ Verde azulado
+Azul ~ Blue ~ Azul
+Verde ~ Green ~ Verde
+Roxo ~ Purple ~ Morado
+Vermelho ~ Red ~ Rojo
+Laranja ~ Orange ~ Naranja
+Rosa ~ Pink ~ Rosa
+Ciano ~ Cyan ~ Cian
+Ao iniciar, ficar só no ícone perto do relógio ~ On startup, stay only in the icon near the clock ~ Al iniciar, quedarse solo en el icono junto al reloj
+Usar um padrão em tudo que eu colocar ~ Use a default style on everything I add ~ Usar un estilo predeterminado en todo lo que añada
+Sem título ~ No title ~ Sin título
+Aplicar também às teclas que já existem ~ Also apply to existing keys ~ Aplicar también a las teclas existentes
+Mostrar borda branca no aparelho ao apertar uma tecla ~ Show a white border on the device when a key is pressed ~ Mostrar borde blanco en el aparato al pulsar una tecla

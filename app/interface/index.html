@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script src="/idioma.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StreamHub</title>
 <script>
@@ -169,7 +170,7 @@ dialog .row{justify-content:flex-end;margin-top:16px}
 <body>
 <header>
   <strong><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>StreamHub</strong><span class="mut" id="ver" title="Versão instalada"></span>
-  <select id="profile" aria-label="Perfil"></select>
+  <select id="profile" aria-label="Perfil" data-nao></select>
   <button id="pnew" title="Novo perfil">Novo</button>
   <button id="pren" title="Renomear perfil">Renomear</button>
   <button id="pdel" title="Excluir perfil">Excluir</button>
@@ -190,7 +191,7 @@ dialog .row{justify-content:flex-end;margin-top:16px}
   </aside>
   <div class="alca" id="aesq" role="separator" aria-orientation="vertical" aria-label="Largura da lista de ações" tabindex="0" title="Arraste para mudar a largura"></div>
   <section id="center">
-    <nav id="crumbs" aria-label="Pasta atual"></nav>
+    <nav id="crumbs" aria-label="Pasta atual" data-nao></nav>
     <div id="device"></div>
     <div class="bar">
       <div><span class="mut">Brilho</span><input type="range" id="bright" min="20" max="100" value="100" aria-label="Brilho"><span class="mut"><b id="brightv">100%</b></span></div>
@@ -265,7 +266,8 @@ const stored = (k, v) => { try { if (v===undefined) return localStorage.getItem(
 
 // campos de aparência que podem virar o padrão das teclas novas (state.padrao)
 const LOOK = ['color','cor2','borda','titPos','titCor','titTam','icoTam','iconColor'];
-const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || (({'mkt.acaous':'AAPL', clipe:'Alt+F10', pomodoro:'25/5', ping:'1.1.1.1'})[type] || ''), name: INFO[type]?.name ?? 'Pasta', image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
+const tr = s => DIC[s] ?? s; // para o que fica gravado no perfil
+const mk = (type, title='', extra={}) => ({type, title, icon: INFO[type]?.icon ?? 'folder', iconColor:'#ffffff', color:'#181b22', value: DC_KEYS[type] || (({'mkt.acaous':'AAPL', clipe:'Alt+F10', pomodoro:'25/5', ping:'1.1.1.1'})[type] || ''), name: tr(INFO[type]?.name ?? 'Pasta'), image:'', ...state?.padrao, ...(precisaLegenda(type) ? {titPos:''} : {}), ...extra});
 // formatos das teclas desenhadas (visor.py); o primeiro é o de fábrica
 const FORMATOS = {
  clock:[['','24 horas (14:30)'],['seg','Com segundos'],['12','12 horas (2:30 PM)'],['dia','Hora e data']],
@@ -288,7 +290,7 @@ function restyle(list, look){
 }
 let deck = {modelo:'fifine D6', colunas:5, linhas:3};
 const total = () => deck.colunas * deck.linhas;
-const folder = () => mk('folder','Pasta',{keys: [mk('back'), ...Array(total()-1).fill(null)]});
+const folder = () => mk('folder',tr('Pasta'),{keys: [mk('back'), ...Array(total()-1).fill(null)]});
 
 let state = null, versao = 0, profile='p', path=[], sel=null, past=[], future=[], drag=null, lastPush=null;
 let saveTimer = 0, saving = false, dirty = false, values = {}, clipboard = null, programs = null;
@@ -766,7 +768,7 @@ async function showBoard(i){
   const free = keys().findIndex((k,n) => !k && n < total());
   if (free<0) return toast('Não há tecla vazia para a pasta');
   const dir = folder(); dir.title = 'Sons';
-  dir.keys[1] = mk('sb.parar', 'Parar');
+  dir.keys[1] = mk('sb.parar', tr('Parar'));
   sounds.slice(0, total()-2).forEach((x,n) => dir.keys[n+2] = mk('som', x.nome.slice(0,14), {value:'lib:'+x.arquivo}));
   change(()=>{ keys()[free] = dir; });
   toast(sounds.length > total()-2 ? `Couberam ${total()-2} sons na pasta` : `Pasta criada na tecla ${free+1}`);
@@ -926,7 +928,7 @@ function renderLibrary(){
  const extra = path.length ? {'Navegação':[['back','Voltar','back']]} : {};
  const closed = () => new Set((stored('fechados') ?? CLOSED).split('|'));
  for (const [cat,list] of Object.entries({...extra, ...CATALOG})) {
-  const hit = list.filter(a => (a[1]+' '+cat).toLowerCase().includes(q));
+  const hit = list.filter(a => (a[1]+' '+cat+' '+tr(a[1])+' '+tr(cat)).toLowerCase().includes(q));
   if (!hit.length) continue;
   const d = document.createElement('details');
   d.open = !!q || !closed().has(cat);
@@ -1132,7 +1134,8 @@ async function openSettings(tab){
  const tabs = [['geral','Geral'], ['teclas','Teclas'], ['discord','Discord'], ['sensor','Temperatura'], ['som','Som'], ['versao','Versão'], ['copia','Cópia']];
  const check = (id, on, text) => `<label><input type="checkbox" id="${id}"${on?' checked':''}> ${text}</label>`;
  const panes = {
- geral: `<label>Aparência</label><div class="segmentos" role="group" aria-label="Aparência">${[['','Sistema'],['claro','Claro'],['escuro','Escuro']].map(([v,n]) => `<button type="button" data-modo="${v}" aria-pressed="${(stored('tema')||'')===v}">${n}</button>`).join('')}</div>
+ geral: `<label>Idioma</label><div class="segmentos" role="group" aria-label="Idioma" data-nao>${[['','Windows'],['pt','Português'],['en','English'],['es','Español']].map(([v,n]) => `<button type="button" data-lingua="${v}" aria-pressed="${ESCOLHA_IDIOMA===v}">${n}</button>`).join('')}</div>
+  <label>Aparência</label><div class="segmentos" role="group" aria-label="Aparência">${[['','Sistema'],['claro','Claro'],['escuro','Escuro']].map(([v,n]) => `<button type="button" data-modo="${v}" aria-pressed="${(stored('tema')||'')===v}">${n}</button>`).join('')}</div>
   <label for="sapp">Abrir o perfil "${esc2(p.nome)}" sozinho quando eu usar</label>
   <select id="sapp">${options([['','Nunca'], ...apps.map(x => [x,x])], p.app||'')}</select>
   <label for="sdim">Apagar a tela do aparelho com o PC parado</label>
@@ -1191,6 +1194,9 @@ async function openSettings(tab){
   document.querySelectorAll('[data-pane]').forEach(x => x.hidden = x.dataset.pane!==b.dataset.tab);
  });
  bindDiscord(); bindSensor(); showVirtual();
+ document.querySelectorAll('[data-lingua]').forEach(b => b.onclick = async () => {
+  await post('/idioma', {idioma: b.dataset.lingua}); stored('idioma', b.dataset.lingua); location.reload();
+ });
  document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => {
   stored('tema', b.dataset.modo); temaDoApp(); avisaTema();
   document.querySelectorAll('[data-modo]').forEach(x => x.setAttribute('aria-pressed', x===b));

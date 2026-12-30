@@ -3,6 +3,7 @@
 Não usa chave de API: abre o site, onde você já está conectado.
 """
 import ctypes
+import idioma
 import time
 import urllib.parse
 from ctypes import wintypes as W
@@ -74,7 +75,7 @@ def selecao(teclar):
 def perguntar(instrucao, teclar, abrir):
     """Abre a conversa. Devolve um aviso se o texto precisar ser colado à mão."""
     texto = selecao(teclar)
-    pedido = f"{instrucao.strip()}\n\n{texto}".strip()
+    pedido = f"{idioma.t(instrucao.strip())}\n\n{texto}".strip()
     endereco = "https://claude.ai/new"
     if not pedido:
         abrir(endereco)

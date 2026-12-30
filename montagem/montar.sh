@@ -21,6 +21,7 @@ fi
   --hidden-import _cffi_backend --paths "$R/app" --add-data "$R/app/interface/index.html;." \
   --add-data "$R/app/interface/tokens.css;." --add-data "$R/app/interface/letras;letras" \
   --add-data "$R/app/interface/assistente.html;." --add-data "$R/app/versao.json;." \
+  --add-data "$R/app/idiomas.txt;." --add-data "$R/app/interface/idioma.js;." \
   --add-data "$B/StreamHubTemp.exe;." --add-data "$R/app/deck.ico;." --distpath "$R/build/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR app/app.py
 cp -r app/icones build/programa/StreamHub/
 # o pacote do instalador é feito antes de devolver os perfis: nada pessoal vai nele
@@ -38,5 +39,6 @@ fi
 "$PY" -m PyInstaller --noconfirm --clean --noupx --onefile --windowed --version-file "$B/StreamHub-Instalar.versao" --name StreamHub-Instalar --icon "$R/app/deck.ico" \
   --add-data "$B/app.zip;." --add-data "$R/app/deck.ico;." --add-data "$R/montagem/termos.txt;." \
   --add-data "$R/app/versao.json;." --add-data "$R/app/icones/CREDITOS.md;." \
+  --add-data "$R/app/idiomas.txt;." --paths "$R/app" \
   --distpath "$R/build/instalador" --workpath "$B/inst" --specpath "$B/inst" --log-level ERROR montagem/instalador.py
 ls -lh build/instalador

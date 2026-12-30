@@ -31,6 +31,7 @@ import discord_rpc
 import extras
 import ia
 import icones
+import idioma
 import logi
 import mercado
 import metricas
@@ -232,8 +233,8 @@ def carregar():
             print(f"perfil ilegível ({arquivo.name}): {erro}", flush=True)
             if arquivo == ARQUIVO:  # guardado à parte, para não se perder
                 os.replace(ARQUIVO, ARQUIVO.with_suffix(".quebrado"))
-    vazio = {"nome": "Meu perfil", "keys": [None] * 15}
-    return {"brilho": 100, "perfis": {"p": vazio, "s": {"nome": "Novo perfil", "keys": [None] * 15}}}
+    vazio = {"nome": idioma.t("Meu perfil"), "keys": [None] * 15}
+    return {"brilho": 100, "perfis": {"p": vazio, "s": {"nome": idioma.t("Novo perfil"), "keys": [None] * 15}}}
 
 
 def salvar():
@@ -553,7 +554,7 @@ def desenhar(tecla, vivo=None, escala=1):
         figura.thumbnail((lado, lado))
         img.paste(figura, (50 - figura.width // 2, (4 if titulo else 50 - figura.height // 2)), figura)
     else:
-        d.text((50, meio), (tecla.get("name") or tecla["type"])[:10], font=fonte(16), fill="white", anchor="mm")
+        d.text((50, meio), idioma.t(tecla.get("name") or tecla["type"])[:10], font=fonte(16), fill="white", anchor="mm")
     if titulo:
         escrever(d, titulo, 86, tecla)
     return img
@@ -741,6 +742,8 @@ class Pagina(BaseHTTPRequestHandler):
             return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
             return self.responder(200, "text/html; charset=utf-8", (INTERFACE / "assistente.html").read_bytes())
+        if url.path == "/idioma.js":
+            return self.responder(200, "text/javascript; charset=utf-8", idioma.script().encode())
         if url.path == "/tokens.css":
             return self.responder(200, "text/css; charset=utf-8", (INTERFACE / "tokens.css").read_bytes())
         if url.path in ("/letras/geist.woff2", "/letras/jetbrains-mono.woff2"):
@@ -847,6 +850,9 @@ class Pagina(BaseHTTPRequestHandler):
                     (sensor.ativar if self.path == "/sensor/ligar" else sensor.desativar)()
                 except (ValueError, OSError, KeyError, zipfile.BadZipFile) as erro:
                     return self.json({"erro": str(erro)})
+                return self.json({})
+            if self.path == "/idioma":
+                idioma.escolher(corpo.get("idioma"))
                 return self.json({})
             if self.path == "/tema":
                 tema_mudou(corpo.get("escolha") if corpo.get("escolha") in ("claro", "escuro") else "")
@@ -1058,6 +1064,7 @@ class Servidor(ThreadingHTTPServer):
 
 
 def iniciar():
+    idioma.configurar(DADOS)
     """Carrega o perfil, ocupa a porta e liga as threads. Falta só serve_forever()."""
     ia.pasta = DADOS
     discord_rpc.pasta = DADOS

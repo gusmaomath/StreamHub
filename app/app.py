@@ -7,13 +7,15 @@ from pathlib import Path
 
 import extras
 import ia
+import idioma
+from idioma import t
 import tema
 
 BASE = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
 
 
 def aviso(texto):
-    ctypes.windll.user32.MessageBoxW(None, texto, "StreamHub", 0x40)
+    ctypes.windll.user32.MessageBoxW(None, t(texto), "StreamHub", 0x40)
 
 
 def figura():
@@ -50,7 +52,7 @@ def remover():
 
     if not getattr(sys, "frozen", False):
         return
-    if ctypes.windll.user32.MessageBoxW(None, "Remover o StreamHub deste computador?\nSeus perfis serão mantidos.",
+    if ctypes.windll.user32.MessageBoxW(None, t("Remover o StreamHub deste computador?\nSeus perfis serão mantidos."),
                                         "StreamHub", 0x24) != 6:
         return
     import sensor
@@ -75,6 +77,7 @@ def remover():
 
 
 def main():
+    idioma.configurar(BASE / "dados")
     if "--remover" in sys.argv:
         return remover()
     (BASE / "dados").mkdir(exist_ok=True)
@@ -168,11 +171,11 @@ def main():
     for alvo in (janela, ajudante):
         alvo.events.shown += lambda *_: barras()
     icone = pystray.Icon("streamhub", figura(), "StreamHub", pystray.Menu(
-        pystray.MenuItem("Abrir", abrir, default=True),
-        pystray.MenuItem("Assistente", lambda *_: ia.chamar("abrir")),
-        pystray.MenuItem("Iniciar com o Windows", alternar_inicio,
+        pystray.MenuItem(lambda _: t("Abrir"), abrir, default=True),
+        pystray.MenuItem(lambda _: t("Assistente"), lambda *_: ia.chamar("abrir")),
+        pystray.MenuItem(lambda _: t("Iniciar com o Windows"), alternar_inicio,
                          checked=lambda _: extras.inicia_com_windows()),
-        pystray.MenuItem("Sair", sair)))
+        pystray.MenuItem(lambda _: t("Sair"), sair)))
     icone.run_detached()
 
     def vigiar():
@@ -200,7 +203,7 @@ def main():
                         atualizar(instalador)
                         return
                 elif nova != avisada:
-                    icone.notify(f"Versão {nova} disponível. Abra o StreamHub para atualizar.", "StreamHub")
+                    icone.notify(t(f"Versão {nova} disponível. Abra o StreamHub para atualizar."), "StreamHub")
                     avisada = nova
                 abrindo = False
             except Exception as erro:  # a atualização nunca derruba o programa

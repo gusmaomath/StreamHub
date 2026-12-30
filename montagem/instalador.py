@@ -17,6 +17,11 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import messagebox, ttk
 
+if not getattr(sys, "frozen", False):  # do código, o tradutor está em app/
+    sys.path.append(str(Path(__file__).parent.parent / "app"))
+import idioma
+from idioma import t
+
 NOME = "StreamHub"
 TESTE = os.environ.get("STREAMHUB_DESTINO")
 ANTIGO = "Stream Hub"  # nome usado até a 1.0.26, com espaço
@@ -233,7 +238,7 @@ class Janela:
         s = janela.winfo_fpixels("1i") / 96
         self.px = px = lambda v: round(v * s)
         self.fonte = "Segoe UI Variable Text" if "Segoe UI Variable Text" in self.familias() else "Segoe UI"
-        janela.title(titulo)
+        janela.title(t(titulo))
         janela.resizable(False, False)
         janela.geometry(f"{px(largura)}x{px(altura)}+{(janela.winfo_screenwidth() - px(largura)) // 2}"
                         f"+{(janela.winfo_screenheight() - px(altura)) // 3}")
@@ -299,7 +304,7 @@ class Interruptor(tk.Frame):
         self.chave = tk.Canvas(self, width=px(34), height=px(20), bg=c["superficie"], takefocus=1,
                                highlightthickness=1, highlightbackground=c["superficie"], highlightcolor=DESTAQUE)
         self.chave.pack(side="left")
-        rotulo = tk.Label(self, text=texto, bg=c["superficie"], fg=c["tinta"], font=(dono.fonte, 10))
+        rotulo = tk.Label(self, text=t(texto), bg=c["superficie"], fg=c["tinta"], font=(dono.fonte, 10))
         rotulo.pack(side="left", padx=(px(10), 0))
         for alvo in (self.chave, rotulo):
             alvo.bind("<Button-1>", self.virar)
@@ -339,11 +344,11 @@ class Assistente(Janela):
         rodape = tk.Frame(direita, bg=c["superficie"], padx=px(20), pady=px(14))
         rodape.pack(side="bottom", fill="x")
         tk.Frame(direita, height=1, bg=c["veu"]).pack(side="bottom", fill="x")
-        self.cancelar = ttk.Button(rodape, text="Cancelar", command=self.fechar)
+        self.cancelar = ttk.Button(rodape, text=t("Cancelar"), command=self.fechar)
         self.cancelar.pack(side="left")
         self.avancar = ttk.Button(rodape, command=self.seguir, style="Destaque.TButton")
         self.avancar.pack(side="right")
-        self.voltar = ttk.Button(rodape, text="Voltar", command=lambda: self.mostrar(self.passo - 1))
+        self.voltar = ttk.Button(rodape, text=t("Voltar"), command=lambda: self.mostrar(self.passo - 1))
         self.voltar.pack(side="right", padx=px(8))
         self.corpo = tk.Frame(direita, bg=c["superficie"], padx=px(28), pady=px(24))
         self.corpo.pack(fill="both", expand=True)
@@ -367,13 +372,13 @@ class Assistente(Janela):
                              fill=DESTAQUE if atual else c["elevado"] if feito else "")
             tela.create_text(px(32), y, text="✓" if feito else str(n + 1), font=(self.fonte, 8, "bold"),
                              fill=SOBRE_DESTAQUE if atual else c["destaque_texto"] if feito else c["apagada"])
-            tela.create_text(px(52), y, text=nome, anchor="w", fill=c["tinta"] if atual else c["fraca"],
+            tela.create_text(px(52), y, text=t(nome), anchor="w", fill=c["tinta"] if atual else c["fraca"],
                              font=(self.fonte, 10, "bold" if atual else "normal"))
-        tela.create_text(px(22), px(445), text=f"Versão {versao()}", anchor="w", fill=c["apagada"],
+        tela.create_text(px(22), px(445), text=t(f"Versão {versao()}"), anchor="w", fill=c["apagada"],
                          font=("Consolas", 8))
 
     def rotulo(self, texto, tamanho=10, cor="tinta", negrito=False, antes=0, depois=8):
-        r = tk.Label(self.corpo, text=texto, bg=self.c["superficie"], fg=self.c[cor], justify="left", anchor="w",
+        r = tk.Label(self.corpo, text=t(texto), bg=self.c["superficie"], fg=self.c[cor], justify="left", anchor="w",
                      wraplength=self.px(440), font=(self.fonte, tamanho, "bold" if negrito else "normal"))
         r.pack(fill="x", pady=(self.px(antes), self.px(depois)))
         return r
@@ -385,7 +390,7 @@ class Assistente(Janela):
             filho.destroy()
         self.voltar.config(state="normal" if passo in (1, 2) else "disabled")
         self.cancelar.config(state="disabled" if passo >= 3 else "normal")
-        self.avancar.config(text=("Avançar", "Avançar", "Instalar", "Instalando…", "Concluir")[passo],
+        self.avancar.config(text=t(("Avançar", "Avançar", "Instalar", "Instalando…", "Concluir")[passo]),
                             state="disabled" if passo == 3 or (passo == 1 and not self.aceito.get()) else "normal")
         (self.boas_vindas, self.termos, self.opcoes, self.progresso, self.fim)[passo]()
 
@@ -456,7 +461,7 @@ class Assistente(Janela):
 
     def comecar(self):
         if not TESTE and aberto():
-            return messagebox.showwarning(NOME, f"Feche o {NOME} (ícone perto do relógio, Sair) e tente de novo.")
+            return messagebox.showwarning(NOME, t(f"Feche o {NOME} (ícone perto do relógio, Sair) e tente de novo."))
         self.mostrar(3)
         self.instalando = True
         area, com_windows = self.area.get(), self.iniciar.get()
@@ -470,12 +475,12 @@ class Assistente(Janela):
         def andamento(valor):
             self.barra["value"] = valor
             if valor >= 100:
-                self.situacao.config(text="Criando atalhos…")
+                self.situacao.config(text=t("Criando atalhos…"))
 
         def fim(exe, erro):
             self.instalando = False
             if erro:
-                messagebox.showerror(NOME, f"Não consegui instalar:\n{erro}")
+                messagebox.showerror(NOME, t(f"Não consegui instalar:\n{erro}"))
                 return self.mostrar(2)
             self.exe = exe
             self.mostrar(4)
@@ -485,7 +490,7 @@ class Assistente(Janela):
     def fechar(self):
         if self.instalando:
             return
-        if self.passo == 4 or messagebox.askyesno(NOME, "Cancelar a instalação?"):
+        if self.passo == 4 or messagebox.askyesno(NOME, t("Cancelar a instalação?")):
             self.janela.destroy()
 
 
@@ -497,7 +502,7 @@ class Atualizacao(Janela):
         c, px = self.c, self.px
         self.bandeja, self.falhou = bandeja, False
         self.janela.protocol("WM_DELETE_WINDOW", lambda: None)
-        tk.Label(self.janela, text=f"Atualizando para a versão {versao()}…", bg=c["superficie"], fg=c["tinta"],
+        tk.Label(self.janela, text=t(f"Atualizando para a versão {versao()}…"), bg=c["superficie"], fg=c["tinta"],
                  font=(self.fonte, 10)).pack(padx=px(20), pady=(px(26), px(14)), anchor="w")
         self.barra = ttk.Progressbar(self.janela, maximum=100, length=px(380))
         self.barra.pack()
@@ -516,7 +521,7 @@ class Atualizacao(Janela):
                 self.falhou = True
                 self.janela.withdraw()
                 if not TESTE:
-                    messagebox.showerror(NOME, f"Não consegui atualizar:\n{erro}")
+                    messagebox.showerror(NOME, t(f"Não consegui atualizar:\n{erro}"))
             exe = DESTINO / "StreamHub.exe"
             if not TESTE and exe.is_file() and not aberto():
                 abrir_programa(exe, self.bandeja)
@@ -526,9 +531,10 @@ class Atualizacao(Janela):
 
 
 def main():
+    idioma.configurar(DESTINO / "dados")  # a mesma escolha feita no programa
     if not unico():
         if "--silencioso" not in sys.argv and not e_atualizacao():
-            ctypes.windll.user32.MessageBoxW(None, f"Já há uma instalação do {NOME} em andamento.", NOME, 0x40)
+            ctypes.windll.user32.MessageBoxW(None, t(f"Já há uma instalação do {NOME} em andamento."), NOME, 0x40)
         return  # quem chegou primeiro faz o serviço
     if "--silencioso" in sys.argv:
         instalar(False, False, lambda _: None)

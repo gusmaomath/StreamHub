@@ -9,6 +9,8 @@ import time
 
 from PIL import Image, ImageDraw, ImageFont
 
+import idioma
+
 VERDE, AMARELO, VERMELHO, AZUL = "#2fd07a", "#ffb23e", "#ff3b4e", "#4c8dff"
 SEMANA = ("seg", "ter", "qua", "qui", "sex", "sáb", "dom")
 MESES = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
@@ -76,6 +78,7 @@ class _Tela:
         self.d = desenho if escala == 1 else _Ampliado(desenho, escala)
 
     def texto(self, x, y, texto, tamanho, cor="white", largura=92, grossa=True):
+        texto = idioma.t(texto)
         while tamanho > 8 and self.d.textlength(texto, font=_fonte(tamanho, grossa)) > largura * 2:
             tamanho -= 1
         self.d.text((x * 2, y * 2), texto, font=_fonte(tamanho, grossa), fill=cor, anchor="mm")
@@ -211,7 +214,7 @@ def _relogio(t, tecla, cor, titulo):
     elif formato == "12":
         linhas = f"{agora.tm_hour % 12 or 12}:{agora.tm_min:02}", "AM" if agora.tm_hour < 12 else "PM"
     elif formato == "dia":
-        linhas = hora, f"{SEMANA[agora.tm_wday]} {time.strftime('%d/%m', agora)}"
+        linhas = hora, f"{idioma.t(SEMANA[agora.tm_wday])} {time.strftime('%d/%m', agora)}"
     else:
         linhas = hora, ""
     baixo = titulo or linhas[1]
@@ -225,7 +228,7 @@ def _relogio(t, tecla, cor, titulo):
 
 def _data(t, tecla, cor, titulo):
     agora, formato = time.localtime(), tecla.get("formato", "")
-    dia, semana, mes = str(agora.tm_mday), SEMANA[agora.tm_wday], MESES[agora.tm_mon - 1]
+    dia, semana, mes = str(agora.tm_mday), idioma.t(SEMANA[agora.tm_wday]), idioma.t(MESES[agora.tm_mon - 1])
     if formato == "folha":
         t.d.rectangle([0, 0, 200, 56], fill="#d83a45")
         t.texto(50, 14, mes, 18)

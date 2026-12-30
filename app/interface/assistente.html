@@ -2,10 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script src="/idioma.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assistente · StreamHub</title>
 <script>const temaDoApp = () => { let t = null; try { t = localStorage.getItem('tema'); } catch {} document.documentElement.dataset.tema = t==='claro' || t==='escuro' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'; };
-temaDoApp(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', temaDoApp); addEventListener('storage', temaDoApp);</script>
+temaDoApp(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', temaDoApp); addEventListener('storage', temaDoApp); addEventListener('storage', e => { if (e.key === 'idioma') location.reload(); });</script>
 <link rel="stylesheet" href="/tokens.css">
 <style>
 :root,:root[data-tema="claro"]{--bg:var(--superficie);--pane:var(--canvas);--line:var(--borda);--text:var(--tinta);--mut:var(--tinta-fraca);--acc:var(--destaque)}
@@ -121,6 +122,7 @@ async function fillConfig(){
  cfg = await api('/ia/config');
  $('#servico').innerHTML = Object.entries(cfg.servicos).map(([k,s]) => `<option value="${k}">${s.titulo}</option>`).join('');
  for (const f of ['servico','base','modelo','instrucao','voz','voz_base','voz_modelo']) $('#'+f).value = cfg[f];
+ $('#instrucao').value = DIC[cfg.instrucao] ?? cfg.instrucao;
  const mics = await api('/ia/microfones');
  $('#microfone').innerHTML = '<option value="-1">Padrão do Windows</option>' + mics.map(m => `<option value="${m.id}"></option>`).join('');
  mics.forEach((m,i) => $('#microfone').options[i+1].textContent = m.nome);
