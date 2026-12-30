@@ -1,14 +1,11 @@
 # saídas de montagem e tudo que é pessoal
 /build/
-/programa/
-/instalador/
-/copia-do-perfil/
-/PLANO.md
+/local/
 dados/
 __pycache__/
 *.pyc
-d6-teste/resultado.txt
-d6-teste/previa.png
+app/resultado.txt
+app/previa.png
 ia.json
 perfil*.json
 *.streamhub

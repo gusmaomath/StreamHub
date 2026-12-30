@@ -17,13 +17,13 @@ jobs:
       - name: Anota a versão e o repositório no programa
         shell: bash
         run: |
-          printf '{"versao": "%s", "repo": "%s"}\n' "${GITHUB_REF_NAME#v}" "$GITHUB_REPOSITORY" > prototipo/versao.json
-      - run: bash montar.sh
+          printf '{"versao": "%s", "repo": "%s"}\n' "${GITHUB_REF_NAME#v}" "$GITHUB_REPOSITORY" > app/versao.json
+      - run: bash montagem/montar.sh
         shell: bash
       - name: Cria o release com o instalador
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          (cd instalador && sha256sum StreamHub-Instalar.exe > StreamHub-Instalar.exe.sha256)
-          gh release create "$GITHUB_REF_NAME" instalador/StreamHub-Instalar.exe instalador/StreamHub-Instalar.exe.sha256 --title "Stream Hub ${GITHUB_REF_NAME#v}" --generate-notes
+          (cd build/instalador && sha256sum StreamHub-Instalar.exe > StreamHub-Instalar.exe.sha256)
+          gh release create "$GITHUB_REF_NAME" build/instalador/StreamHub-Instalar.exe build/instalador/StreamHub-Instalar.exe.sha256 --title "Stream Hub ${GITHUB_REF_NAME#v}" --generate-notes

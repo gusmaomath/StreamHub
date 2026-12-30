@@ -3,6 +3,10 @@
   python migrar.py <pasta dados>
 Só muda essas teclas; o que você editou fica como está.
 """
+import sys as _sys
+from pathlib import Path as _Path
+
+_sys.path.insert(0, str(_Path(__file__).resolve().parent.parent / "app"))
 import json
 import shutil
 import sys

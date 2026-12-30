@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 AQUI = Path(__file__).parent
-DADOS = AQUI / "dados"
+DADOS = AQUI.parent / "app" / "dados"
 PERFIS = Path(os.environ["APPDATA"]) / "HotSpot" / "StreamDock" / "profiles"
 MIDIA = {"playpause": "sp.play", "next": "sp.next", "previous": "sp.prev"}
 

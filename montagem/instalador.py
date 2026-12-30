@@ -153,7 +153,10 @@ def e_atualizacao():
 def recurso(nome, outro=None):
     """Arquivo embutido no instalador; rodando do código, procura ao lado dele."""
     pasta = getattr(sys, "_MEIPASS", None)
-    return Path(pasta) / nome if pasta else Path(__file__).parent / (outro or nome)
+    if pasta:
+        return Path(pasta) / nome
+    aqui = Path(__file__).parent  # do código: o que não está aqui está em app/
+    return aqui / nome if (aqui / nome).is_file() else aqui.parent / "app" / (outro or nome)
 
 
 def modo():

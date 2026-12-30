@@ -42,7 +42,8 @@ import som
 import visor
 
 AQUI = Path(__file__).parent
-sys.path.insert(0, str(AQUI.parent / "d6-teste"))
+# no executável os arquivos da interface ficam na raiz; rodando do código, na pasta interface
+INTERFACE = AQUI if getattr(sys, "frozen", False) else AQUI / "interface"
 import d6  # noqa: E402
 import aparelhos  # noqa: E402  (usa o d6)
 
@@ -694,7 +695,7 @@ class Pagina(BaseHTTPRequestHandler):
         if not self.permitido():
             return self.responder(403)
         if self.path == "/":
-            return self.responder(200, "text/html; charset=utf-8", (AQUI / "index.html").read_bytes())
+            return self.responder(200, "text/html; charset=utf-8", (INTERFACE / "index.html").read_bytes())
         if self.path == "/estado":
             with trava:
                 teclas_atuais()
@@ -739,11 +740,11 @@ class Pagina(BaseHTTPRequestHandler):
         if url.path == "/atualizacao":
             return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
-            return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
+            return self.responder(200, "text/html; charset=utf-8", (INTERFACE / "assistente.html").read_bytes())
         if url.path == "/tokens.css":
-            return self.responder(200, "text/css; charset=utf-8", (AQUI / "tokens.css").read_bytes())
+            return self.responder(200, "text/css; charset=utf-8", (INTERFACE / "tokens.css").read_bytes())
         if url.path in ("/letras/geist.woff2", "/letras/jetbrains-mono.woff2"):
-            return self.responder(200, "font/woff2", (AQUI / url.path[1:]).read_bytes())
+            return self.responder(200, "font/woff2", (INTERFACE / url.path[1:]).read_bytes())
         if url.path == "/audio":
             saida, _ = audio.aparelhos(audio.SAIDA)
             entrada, _ = audio.aparelhos(audio.ENTRADA)

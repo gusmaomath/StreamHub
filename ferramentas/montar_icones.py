@@ -1,6 +1,6 @@
 """Junta os pacotes de ícones baixados em um zip por pacote, com as licenças.
 
-  python -I montar_icones.py <pasta dos SVG> <pasta dos @iconify-json>
+  python -I ferramentas/montar_icones.py <pasta dos SVG> <pasta dos @iconify-json>
 """
 import json
 import re
@@ -8,7 +8,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-DESTINO = Path(__file__).resolve().parent / "icones"
+DESTINO = Path(__file__).resolve().parent.parent / "app" / "icones"
 NOME = re.compile(r"[a-z0-9_-]+")
 # pacote -> (título, licença, pasta extraída, [(subpasta, padrão)])
 SVGS = {

@@ -1,6 +1,6 @@
 """Gera pacotes coloridos a partir do Simple Icons (CC0) já baixado.
 
-  python -I montar_jogos.py <pasta 'package' do simple-icons>
+  python -I ferramentas/montar_jogos.py <pasta 'package' do simple-icons>
 
 jogos: logotipos de jogos e do que se usa junto, em quatro estilos.
 marcas-cores: todas as marcas num bloco com a cor oficial.
@@ -11,7 +11,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-DESTINO = Path(__file__).resolve().parent / "icones"
+DESTINO = Path(__file__).resolve().parent.parent / "app" / "icones"
 JOGOS = """discord valorant leagueoflegends riotgames steam steamdeck epicgames fortnite counterstrike dota2
 roblox battledotnet ea ubisoft rockstargames gogdotcom playstation playstation5 playstation4 twitch obsstudio
 youtube youtubegaming spotify kick nvidia amd razer logitech logitechg corsair steelseries msi asus

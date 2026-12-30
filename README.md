@@ -132,7 +132,7 @@ usa o módulo de leitura de [PawnIO.Modules](https://github.com/namazso/PawnIO.M
 | Experimental (nunca testado no aparelho) | Elgato Stream Deck (1ª geração, V2, MK.2, Mini, XL, Neo, +); Ajazz AKP153 e AKP03; Mirabox HSV293S e N3; Mars Gaming MSD-ONE e MSD-TWO; Soomfon; TreasLin N3; Redragon SS-551; Mad Dog; Streonor; TMICE; Womier; Monstargear e outros da mesma família |
 
 Os botões giratórios e as faixas de toque ainda não têm função. A lista completa está em
-[aparelhos.py](prototipo/aparelhos.py), escrita a partir de
+[aparelhos.py](app/aparelhos.py), escrita a partir de
 [python-elgato-streamdeck](https://github.com/abcminiuser/python-elgato-streamdeck),
 [mirajazz](https://github.com/4ndv/mirajazz), [opendeck-akp153](https://github.com/4ndv/opendeck-akp153)
 e [opendeck-akp03](https://github.com/4ndv/opendeck-akp03).
@@ -154,9 +154,9 @@ O Stream Hub não coleta dados e não envia nada ao autor. A [política de priva
 lista cada caso em que ele usa a internet. O clima vem do [Open-Meteo](https://open-meteo.com/)
 (CC BY 4.0).
 
-Código sob a [licença MIT](LICENSE). Veja também os [termos de uso](prototipo/termos.txt), a
+Código sob a [licença MIT](LICENSE). Veja também os [termos de uso](montagem/termos.txt), a
 [Code signing policy](CODE_SIGNING.md) e os créditos dos
-[ícones](prototipo/icones/CREDITOS.md), que têm licenças próprias. As funções de plugins antigos
+[ícones](app/icones/CREDITOS.md), que têm licenças próprias. As funções de plugins antigos
 dependem do programa da fifine instalado no PC.
 
 ## Para desenvolver
@@ -168,10 +168,17 @@ pip install -r requirements.txt
 ```
 
 ```powershell
-python prototipo/app.py
+python app/app.py
 ```
 
-Para gerar o executável e o instalador, use o Git Bash: `bash montar.sh`.
+Para gerar o executável e o instalador, use o Git Bash: `bash montagem/montar.sh`. O resultado sai em `build/`.
+
+| Pasta | O que tem |
+| --- | --- |
+| `app/` | O programa; a tela fica em `app/interface/` e os ícones em `app/icones/` |
+| `montagem/` | O que gera o executável e o instalador |
+| `ferramentas/` | Scripts de uso ocasional (gerar ícones, importar perfis) |
+| `docs/` | Imagens da documentação |
 
 Para publicar uma versão, envie uma etiqueta. O GitHub monta o instalador e cria o release:
 

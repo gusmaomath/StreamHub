@@ -3,7 +3,7 @@ import json
 import sys
 from pathlib import Path
 
-versao = json.loads((Path(__file__).parent / "versao.json").read_text(encoding="utf-8"))["versao"]
+versao = json.loads((Path(__file__).parent.parent / "app" / "versao.json").read_text(encoding="utf-8"))["versao"]
 numeros = tuple(([int(n) for n in versao.split(".") if n.isdigit()] + [0, 0, 0, 0])[:4])
 
 for arquivo, descricao in (("StreamHub", "Stream Hub"), ("StreamHub-Instalar", "Instalador do Stream Hub")):
