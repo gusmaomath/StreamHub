@@ -9,6 +9,7 @@ Ele usa a internet nestes casos:
 | Ao abrir o programa, para saber se há versão nova | GitHub | A consulta em si (seu endereço IP) |
 | Quando há teclas de mercado | Banco Central do Brasil, AwesomeAPI, Yahoo Finance | O código do índice, moeda ou ação |
 | Quando você liga a leitura de temperatura do processador | GitHub (páginas do autor do PawnIO) | A consulta em si (seu endereço IP) |
+| Com o microfone virtual ligado | Nada sai pelo Stream Hub | O seu microfone é copiado para o cabo virtual, sem gravar. Quem transmite é o programa de chamada |
 | Quando há uma tecla de clima | Open-Meteo | O nome da cidade escolhida e as coordenadas dela |
 | Quando há uma tecla de ping | O endereço escolhido (de fábrica, 1.1.1.1) | Um sinal de ping, sem conteúdo seu |
 | Quando você usa o assistente de IA | O serviço que você configurar | A pergunta, o texto selecionado e, conforme a opção de voz, o áudio |

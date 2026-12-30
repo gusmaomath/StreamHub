@@ -18,7 +18,7 @@ fi
   -out:"$(cygpath -w "$B/StreamHubTemp.exe")" "$(cygpath -w "$R/sensor/StreamHubTemp.cs")"
 "$B/StreamHubTemp.exe" testar
 "$PY" -m PyInstaller --noconfirm --clean --noupx --windowed --version-file "$B/StreamHub.versao" --name StreamHub --icon "$R/prototipo/deck.ico" \
-  --paths "$R/prototipo" --paths "$R/d6-teste" --add-data "$R/prototipo/index.html;." \
+  --hidden-import _cffi_backend --paths "$R/prototipo" --paths "$R/d6-teste" --add-data "$R/prototipo/index.html;." \
   --add-data "$R/prototipo/assistente.html;." --add-data "$R/prototipo/versao.json;." \
   --add-data "$B/StreamHubTemp.exe;." --distpath "$R/programa" --workpath "$B/app" --specpath "$B/app" --log-level ERROR prototipo/app.py
 cp -r prototipo/icones programa/StreamHub/

@@ -16,6 +16,7 @@ import claude_tecla
 import audio
 import biblioteca
 import macro
+import microfone
 import discord_rpc
 import extras
 import ia
@@ -225,11 +226,14 @@ def executar(tecla):
                     if not guardado:
                         raise ValueError("esse som não está mais na biblioteca")
                     extras.tocar(guardado, tecla.get("volume", 100))
+                    microfone.tocar(guardado, tecla.get("volume", 100))
                 else:
                     extras.tocar(valor, tecla.get("volume", 100))
+                    microfone.tocar(valor, tecla.get("volume", 100))
         elif tipo == "sb.parar":
             if not SIMULAR:
                 extras.parar_sons()
+                microfone.parar_sons()
         elif tipo == "macro":
             macro.ler(valor)
             if not SIMULAR:

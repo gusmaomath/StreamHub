@@ -33,6 +33,7 @@ import icones
 import logi
 import mercado
 import metricas
+import microfone
 import pacote
 import plugins
 import sensor
@@ -718,6 +719,8 @@ class Pagina(BaseHTTPRequestHandler):
                 return self.json({"total": len(meus), "icones": pagina})
             resto = icones.buscar(texto, pacote_, max(0, inicio - len(meus)), 120 - len(pagina))
             return self.json({"total": len(meus) + resto["total"], "icones": pagina + resto["icones"]})
+        if url.path == "/virtual":
+            return self.json(microfone.situacao())
         if url.path == "/biblioteca":
             return self.json({t: [{"arquivo": a, "nome": n} for a, n in biblioteca.lista(t)]
                               for t in biblioteca.PASTAS})
@@ -855,6 +858,12 @@ class Pagina(BaseHTTPRequestHandler):
                     return self.json({"erro": str(erro)})
                 self.json({})
                 return atualizar(instalador)
+            if self.path == "/virtual":
+                try:
+                    microfone.configurar(corpo)
+                except (ValueError, TypeError, OSError) as erro:
+                    return self.json({"erro": str(erro)})
+                return self.json({})
             if self.path.startswith("/biblioteca/"):
                 try:
                     if corpo.get("tipo") not in biblioteca.PASTAS:
@@ -1031,6 +1040,7 @@ def iniciar():
     """Carrega o perfil, ocupa a porta e liga as threads. Falta só serve_forever()."""
     ia.pasta = DADOS
     discord_rpc.pasta = DADOS
+    microfone.iniciar(DADOS, acoes.SIMULAR)
     app["estado"] = carregar()
     usar_modelo(ultimo_modelo())
     servidor = Servidor(("127.0.0.1", PORTA), Pagina)

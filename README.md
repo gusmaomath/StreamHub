@@ -52,6 +52,8 @@ Conferido o arquivo, clique em **Mais informações** e **Executar assim mesmo**
   ping, Pomodoro, atalho de clipe e exportação de perfis ou pastas
 - Soundboard (vários sons juntos, com volume por tecla), macro de teclado gravada e biblioteca
   de ícones próprios
+- Microfone virtual: junta a sua voz aos sons do soundboard (precisa do
+  [VB-Cable](https://vb-audio.com/Cable/), instalado à parte)
 - Funções de plugins antigos dependem do programa da fifine instalado no PC
 
 O código é aberto sob a [licença MIT](LICENSE). Veja também os [termos de uso](prototipo/termos.txt). Os pacotes de ícones têm licenças
