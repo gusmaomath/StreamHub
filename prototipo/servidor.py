@@ -736,6 +736,10 @@ class Pagina(BaseHTTPRequestHandler):
             return self.json(atualizacao.situacao(url.query == "agora=1"))
         if url.path == "/assistente":
             return self.responder(200, "text/html; charset=utf-8", (AQUI / "assistente.html").read_bytes())
+        if url.path == "/tokens.css":
+            return self.responder(200, "text/css; charset=utf-8", (AQUI / "tokens.css").read_bytes())
+        if url.path in ("/letras/geist.woff2", "/letras/jetbrains-mono.woff2"):
+            return self.responder(200, "font/woff2", (AQUI / url.path[1:]).read_bytes())
         if url.path == "/audio":
             saida, _ = audio.aparelhos(audio.SAIDA)
             entrada, _ = audio.aparelhos(audio.ENTRADA)

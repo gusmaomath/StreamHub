@@ -11,7 +11,7 @@ Elgato, Ajazz and Mirabox models experimental): custom actions and folders, soun
 per-app sound control, live info keys and an AI assistant that uses your own key. The interface is
 in Brazilian Portuguese.*
 
-![Tela do Stream Hub: lista de ações à esquerda e as teclas do aparelho ao centro](docs/tela.png)
+![Tela do Stream Hub: ações à esquerda, teclas do aparelho ao centro e ajustes da tecla à direita](docs/tela.png)
 
 ## Índice
 
@@ -49,6 +49,9 @@ clique em **Sair** no ícone perto do relógio. Para remover: Configurações do
 2. **Ajuste a tecla** no painel da direita: título, ícone, cores e o que ela faz.
 3. **Teste** com dois cliques na tela ou apertando no aparelho.
 
+- **Teclas maiores:** use o controle **Teclas** abaixo do aparelho ou Ctrl + rolagem; arraste as bordas dos
+  painéis, ou esconda cada um pelos botões no topo.
+- **Claro ou escuro:** em **Ajustes → Geral**; por padrão segue o Windows.
 - **Botão direito** numa tecla copia, cola, duplica ou exporta uma pasta.
 - **Pasta de teclas** abre um novo conjunto de teclas, com o botão de voltar.
 - **Perfis** são conjuntos independentes. Em **Ajustes → Geral**, um perfil pode abrir sozinho
