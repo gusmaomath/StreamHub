@@ -124,6 +124,8 @@ def instalar(area, iniciar, progresso, atalhos=True):
             extrair(z, item)
             progresso(100 * n / len(itens))
     exe = DESTINO / "StreamHub.exe"
+    if not TESTE:  # o Windows guarda o ícone antigo até ser avisado de que mudou
+        ctypes.windll.shell32.SHChangeNotify(0x08000000, 0x1000, None, None)
     if not TESTE and not atalhos:  # atualização: os atalhos e a inicialização ficam como estão
         anotar_versao()
     elif not TESTE:
