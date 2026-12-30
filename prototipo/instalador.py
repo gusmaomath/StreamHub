@@ -58,13 +58,28 @@ def registrar(exe, iniciar):
             winreg.SetValueEx(k, NOME, 0, winreg.REG_SZ, f'"{exe}" --bandeja')
 
 
+def extrair(z, item):
+    try:
+        z.extract(item, DESTINO)
+    except PermissionError:
+        # outro programa está usando o arquivo (uma DLL): o Windows não deixa regravar, mas deixa renomear
+        alvo = DESTINO / item.filename
+        alvo.rename(alvo.with_name(f"{alvo.name}.{time.time_ns()}.antigo"))
+        z.extract(item, DESTINO)
+
+
 def instalar(area, iniciar, progresso, atalhos=True):
     """Os perfis (pasta `dados`) de uma instalação anterior são mantidos."""
     DESTINO.mkdir(parents=True, exist_ok=True)
+    for sobra in DESTINO.rglob("*.antigo"):  # o que estava em uso numa atualização anterior
+        try:
+            sobra.unlink()
+        except OSError:
+            pass
     with zipfile.ZipFile(PACOTE) as z:
         itens = z.infolist()
         for n, item in enumerate(itens, 1):
-            z.extract(item, DESTINO)
+            extrair(z, item)
             progresso(100 * n / len(itens))
     exe = DESTINO / "StreamHub.exe"
     if not TESTE and not atalhos:  # atualização: os atalhos e a inicialização ficam como estão

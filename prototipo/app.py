@@ -91,6 +91,12 @@ def main():
     import atualizacao
     import servidor
 
+    if getattr(sys, "frozen", False):
+        # os programas abertos pelas teclas herdariam a pasta de DLLs do Stream Hub e prenderiam
+        # arquivos dela (o Riot Client fazia isso e a atualização parava no meio)
+        import ctypes
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
+
     try:
         http = servidor.iniciar()
     except OSError:  # já está aberto: traz a janela dele para a frente
