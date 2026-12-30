@@ -32,6 +32,7 @@ PALETAS = {
                   tinta="#07091a", fraca="#6a6e7e", apagada="#9a9da9", destaque_texto="#006b60", veu="#ecebe6"),
 }
 DESTAQUE, SOBRE_DESTAQUE, BRASA = "#00a799", "#07091a", "#ff5b35"
+MARCA = "#8b5cf6"  # cor da logo do Stream Hub
 
 
 
@@ -324,7 +325,7 @@ class Assistente(Janela):
         tela.delete("all")
         for n in range(4):  # a marca: três quadrados verde-água e um brasa
             x, y = px(24 + n % 2 * 17), px(28 + n // 2 * 17)
-            tela.create_rectangle(x, y, x + px(13), y + px(13), fill=BRASA if n == 3 else DESTAQUE, outline="")
+            tela.create_rectangle(x, y, x + px(13), y + px(13), fill=BRASA if n == 3 else MARCA, outline="")
         tela.create_text(px(22), px(82), text=NOME, anchor="w", fill=c["tinta"], font=(self.fonte, 15, "bold"))
         for n, nome in enumerate(PASSOS):
             y, atual, feito = px(132 + n * 38), n == self.passo, n < self.passo
