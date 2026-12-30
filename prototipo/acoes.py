@@ -14,6 +14,8 @@ from pathlib import Path
 
 import claude_tecla
 import audio
+import biblioteca
+import macro
 import discord_rpc
 import extras
 import ia
@@ -218,7 +220,20 @@ def executar(tecla):
             iniciar(valor)
         elif tipo == "som":
             if not SIMULAR:
-                extras.tocar(valor)
+                if valor.startswith("lib:"):
+                    guardado = biblioteca.caminho("som", valor[4:])
+                    if not guardado:
+                        raise ValueError("esse som não está mais na biblioteca")
+                    extras.tocar(guardado, tecla.get("volume", 100))
+                else:
+                    extras.tocar(valor, tecla.get("volume", 100))
+        elif tipo == "sb.parar":
+            if not SIMULAR:
+                extras.parar_sons()
+        elif tipo == "macro":
+            macro.ler(valor)
+            if not SIMULAR:
+                return macro.alternar(valor)
         elif tipo == "url":
             abrir_site(valor)
         elif tipo == "hotkey":

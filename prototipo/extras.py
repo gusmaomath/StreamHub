@@ -12,6 +12,8 @@ import zipfile
 from ctypes import wintypes as W
 from pathlib import Path
 
+import biblioteca
+
 from PIL import Image
 
 CHAVE_INICIO = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -106,22 +108,45 @@ _tocador = None
 def _tocar_na_fila():
     # o MCI fecha o som quando a thread que o abriu termina: por isso uma thread fixa
     mci = ctypes.windll.winmm.mciSendStringW
+    abertos, proximo = [], 0
+    modo = ctypes.create_unicode_buffer(32)
     while True:
-        arquivo = _sons.get()
-        mci("close streamhub", None, 0, None)
-        if not mci(f'open "{arquivo}" type mpegvideo alias streamhub', None, 0, None):
-            mci("play streamhub", None, 0, None)
+        pedido = _sons.get()
+        for nome in list(abertos):  # fecha os que já terminaram
+            mci(f"status {nome} mode", modo, 32, None)
+            if pedido is None or modo.value != "playing":
+                mci(f"close {nome}", None, 0, None)
+                abertos.remove(nome)
+        if pedido is None:
+            continue
+        arquivo, volume = pedido
+        if len(abertos) >= 8:
+            mci(f"close {abertos.pop(0)}", None, 0, None)
+        proximo += 1
+        nome = f"streamhub{proximo}"
+        if not mci(f'open "{arquivo}" type mpegvideo alias {nome}', None, 0, None):
+            mci(f"setaudio {nome} volume to {volume * 10}", None, 0, None)
+            mci(f"play {nome}", None, 0, None)
+            abertos.append(nome)
 
 
-def tocar(arquivo):
+def _fila():
     global _tocador
-    alvo = Path(arquivo.strip().strip('"'))
-    if alvo.suffix.lower() not in (".mp3", ".wav", ".wma") or not alvo.is_file() or '"' in str(alvo):
-        raise ValueError("escolha um arquivo .mp3 ou .wav que exista")
     if not _tocador:
         _tocador = threading.Thread(target=_tocar_na_fila, daemon=True)
         _tocador.start()
-    _sons.put(str(alvo))
+    return _sons
+
+
+def tocar(arquivo, volume=100):
+    alvo = Path(str(arquivo).strip().strip('"'))
+    if alvo.suffix.lower() not in (".mp3", ".wav", ".wma") or not alvo.is_file() or '"' in str(alvo):
+        raise ValueError("escolha um arquivo .mp3 ou .wav que exista")
+    _fila().put((str(alvo), max(0, min(100, int(volume)))))
+
+
+def parar_sons():
+    _fila().put(None)
 
 
 # ---------- janela em uso ----------
@@ -273,8 +298,9 @@ def exportar(dados, estado):
     arquivo = pasta / f"copia-{time.strftime('%Y%m%d-%H%M%S')}.streamhub"
     with zipfile.ZipFile(arquivo, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("perfil.json", json.dumps(estado, ensure_ascii=False))
-        for imagem in (dados / "imagens").glob("*"):
-            z.write(imagem, f"imagens/{imagem.name}")
+        for pasta_de_dados in ("imagens", "meus-icones", "sons"):
+            for item in (dados / pasta_de_dados).glob("*"):
+                z.write(item, f"{pasta_de_dados}/{item.name}")
     return str(arquivo)
 
 
@@ -295,4 +321,5 @@ def importar(dados, nome, nome_de_imagem):
             curto = item.removeprefix("imagens/")
             if item.startswith("imagens/") and nome_de_imagem.fullmatch(curto):
                 (dados / "imagens" / curto).write_bytes(z.read(item))
+        biblioteca.restaurar(z)
     return estado

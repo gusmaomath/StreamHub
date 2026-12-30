@@ -13,7 +13,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
 button:hover:not(:disabled){background:var(--hover)}
 button:disabled{opacity:.35;cursor:default}
-input[type=text],input[type=password],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+input[type=text],input[type=password],input[type=number],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
 textarea{resize:vertical;min-height:88px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 /* usando o mouse não fica contorno no que foi clicado; pelo teclado (Tab) ele volta */
@@ -161,7 +161,7 @@ const COLORS = ['#000000','#181b22','#3452c7','#1c7f5b','#b23b4b','#7a45b8','#b8
 const TINTS = ['#ffffff','#6e8bff','#3ecf8e','#ff5d6c','#c792ff','#ffb347','#4fd8ee','#000000'];
 const CATALOG = {
  'Geral':[['open','Abrir programa','app'],['path','Abrir pasta ou arquivo','folder'],['url','Abrir site','globe'],['folder','Pasta de teclas','folder'],['multi','Várias ações em sequência','list']],
- 'Teclado e texto':[['hotkey','Atalho de teclado','keyboard'],['text','Digitar um texto','text']],
+ 'Teclado e texto':[['hotkey','Atalho de teclado','keyboard'],['text','Digitar um texto','text'],['macro','Macro gravada','keyboard']],
  'Mídia e som':[['mic.toggle','Ativar / desativar microfone','mic'],['sp.play','Tocar / pausar','play'],['sp.next','Próxima faixa','next'],['sp.prev','Faixa anterior','prev'],['vol.up','Aumentar volume','volume'],['vol.down','Baixar volume','quieter'],['vol.mute','Mudo do PC','muted'],['audio.saida','Trocar saída de som','volume'],['audio.mic','Trocar microfone','mic']],
  'Windows':[['win.print','Capturar tela','camera'],['win.desktop','Mostrar área de trabalho','app'],['win.explorer','Explorador de arquivos','folder'],['win.tasks','Gerenciador de tarefas','list'],['win.calc','Calculadora','app'],['win.clipboard','Histórico de cópias','list'],['win.emoji','Painel de emojis','star'],['win.lock','Bloquear o PC','lock']],
  'Som por programa':[['som.mais','Aumentar som do programa','volume'],['som.menos','Baixar som do programa','quieter'],['som.mudo','Mutar o programa','muted']],
@@ -169,7 +169,7 @@ const CATALOG = {
  'Discord':[['dc.mute','Mutar / desmutar','lucide:mic-off'],['dc.deafen','Ensurdecer (som e microfone)','lucide:headphone-off'],['dc.disconnect','Sair da chamada','lucide:phone-off'],['dc.streamer','Modo streamer','lucide:radio'],['dc.overlay','Mostrar / esconder overlay','lucide:layers'],['dc.abrir','Abrir o Discord','jogos:discord-cor'],['dc.canal','Ir para um canal','lucide:hash']],
  'Assistente (IA)':[['ia.voz','Falar com a IA','mic'],['ia.janela','Abrir o assistente','marcas-cores:claude'],['claude.explicar','Explicar o que selecionei','marcas-cores:claude'],['claude.traduzir','Traduzir o que selecionei','marcas-cores:claude'],['claude.corrigir','Corrigir meu texto','marcas-cores:claude'],['claude.resumir','Resumir o que selecionei','marcas-cores:claude'],['claude.perguntar','Meu próprio pedido','marcas-cores:claude'],['claude.abrir','Nova conversa','marcas-cores:claude']],
  'Mercado':[['mkt.dolar','Dólar','chart'],['mkt.euro','Euro','chart'],['mkt.libra','Libra','chart'],['mkt.peso','Peso argentino','chart'],['mkt.btc','Bitcoin','chart'],['mkt.eth','Ethereum','chart'],['mkt.sol','Solana','chart'],['mkt.xrp','XRP','chart'],['mkt.bnb','BNB','chart'],['mkt.doge','Dogecoin','chart'],['mkt.ibov','Ibovespa','chart'],['mkt.ifix','IFIX (fundos imobiliários)','chart'],['mkt.acao','Ação brasileira','chart'],['mkt.sp500','S&P 500 (EUA)','chart'],['mkt.nasdaq','Nasdaq (EUA)','chart'],['mkt.dow','Dow Jones (EUA)','chart'],['mkt.vix','VIX (índice do medo)','chart'],['mkt.acaous','Ação americana','chart'],['mkt.ouro','Ouro','chart'],['mkt.prata','Prata','chart'],['mkt.petroleo','Petróleo Brent','chart'],['mkt.selic','Taxa Selic','chart'],['mkt.cdi','CDI','chart'],['mkt.ipca','Inflação do mês (IPCA)','chart'],['mkt.ipca12','Inflação (IPCA 12 meses)','chart'],['mkt.igpm','IGP-M do mês','chart'],['mkt.poupanca','Rendimento da poupança','chart']],
- 'Jogos e som':[['jogo','Jogo instalado','play'],['clipe','Salvar clipe (últimos segundos)','camera'],['som','Tocar um som','volume']],
+ 'Jogos e som':[['jogo','Jogo instalado','play'],['clipe','Salvar clipe (últimos segundos)','camera'],['som','Soundboard: tocar som','volume'],['sb.parar','Parar todos os sons','muted']],
  'Desempenho':[['mon.cpu','Uso do processador','cpu'],['mon.cpu.clock','Frequência do processador','cpu'],['mon.cpu.temp','Temperatura do processador','cpu'],['mon.gpu.temp','Temperatura da placa de vídeo','cpu'],['mon.gpu.uso','Uso da placa de vídeo','cpu'],['mon.gpu.vram','Memória de vídeo em uso','cpu'],['mon.gpu.clock','Frequência da placa de vídeo','cpu'],['mon.gpu.memclock','Frequência da memória de vídeo','cpu'],['mon.gpu.watts','Consumo da placa de vídeo','sun'],['mon.gpu.fan','Ventoinha da placa de vídeo','cpu'],['mon.ram','Uso da memória (%)','list'],['mon.ram.gb','Memória em uso (GB)','list'],['mon.ram.mhz','Frequência da memória','list'],['mon.rede.baixar','Rede: download','chart'],['mon.rede.enviar','Rede: upload','chart'],['mon.disco.ativo','Disco: atividade','chart'],['mon.disco.ler','Disco: leitura','chart'],['mon.disco.gravar','Disco: gravação','chart'],['mon.disco.temp','Temperatura do SSD','cpu'],['mon.disk','Espaço livre no disco','folder'],['mon.sys.processos','Processos abertos','list'],['mon.sys.threads','Threads','list'],['mon.sys.ligado','Tempo com o PC ligado','clock']],
  'Informações':[['clock','Relógio','clock'],['date','Data','clock'],['timer','Cronômetro regressivo','clock'],['pomodoro','Pomodoro','clock'],['clima','Clima','globe'],['ping','Ping da internet','globe'],['logi.bat','Bateria Logitech','bat']],
  'Aparelho':[['deck.mais','Aumentar brilho','sun'],['deck.menos','Diminuir brilho','sun']]
@@ -415,7 +415,7 @@ async function exportPart(key){
  await saved();
  const r = await send('/parte/exportar', {tecla:key}).catch(() => null);
  if (!r) return toast('Não consegui exportar');
- await ask('Arquivo criado', {text:`${r.arquivo}\n\nAntes de enviar a alguém: ele leva os caminhos, links e textos gravados nas teclas. Teclas de plugin ficam de fora.`, ok:'Entendi'});
+ await ask('Arquivo criado', {text:`${r.arquivo}\n\nAntes de enviar a alguém: ele leva os caminhos, links e textos gravados nas teclas. Teclas de plugin ficam de fora. Os ícones e sons da sua biblioteca vão junto enquanto couberem; sons indicados por caminho ficam no seu PC.`, ok:'Entendi'});
 }
 async function importPart(file){
  if (file.size > 4000000) return toast('Arquivo grande demais');
@@ -464,7 +464,16 @@ function valueField(k){
   case 'sp.link': return field('Link do Spotify', input('https://open.spotify.com/playlist/…'));
   case 'claude.perguntar': return field('Seu pedido (o texto selecionado vai junto)', area('Responda este e-mail de forma educada:'));
   case 'jogo': return `<label for="gq">Jogo instalado</label><input type="text" id="gq" placeholder="Buscar jogo…"><div class="list" id="games"><p class="mut">Procurando jogos…</p></div>`;
-  case 'som': return field('Arquivo de som (.mp3 ou .wav)', input('C:\\Users\\…\\som.mp3'));
+  case 'som': return `<label for="sfile">Som</label><select id="sfile"></select>
+   <div id="spath">${field('Caminho do arquivo (.mp3 ou .wav)', input('C:\\Users\\…\\som.mp3'))}</div>
+   <label for="svol">Volume</label><input type="range" id="svol" min="0" max="100" step="5" value="${k.volume??100}" style="width:100%">
+   <div class="row" style="justify-content:flex-start;flex-wrap:wrap"><button type="button" id="sadd">Adicionar sons…</button><button type="button" id="sdel">Remover da biblioteca</button><button type="button" id="sboard">Montar pasta com meus sons</button></div>
+   <input type="file" id="sadded" accept=".mp3,.wav,.wma" multiple hidden>
+   <p class="mut">Vários sons podem tocar juntos. O som sai no seu fone ou caixa; para os outros ouvirem na chamada é preciso um cabo de áudio virtual.</p>`;
+  case 'sb.parar': return '<p class="mut">Interrompe todos os sons do soundboard.</p>';
+  case 'macro': return `<div class="row" style="justify-content:flex-start;margin-top:8px"><button type="button" id="mrec">${k.value?'Gravar de novo':'Gravar macro'}</button></div><p class="mut" id="minfo">${esc(macroText(k.value))}</p>
+   <label for="mtimes">Repetir quantas vezes</label><input type="number" id="mtimes" min="1" max="20" value="${macroParts(k.value)[0]}">
+   <p class="mut">Grava só o teclado, com os mesmos intervalos (até 1 minuto). Toque de novo na tecla para parar. A tecla Windows não é gravada. Em jogos online, macros podem ser proibidas e causar banimento.</p>`;
   case 'open': return `<label for="pq">Programa instalado</label><input type="text" id="pq" placeholder="Buscar programa…"><div class="list" id="programs"><p class="mut">Carregando…</p></div>` + field('Ou o caminho de um arquivo', input('C:\\Program Files\\…\\programa.exe'));
   case 'path': return field('Pasta ou arquivo', input('C:\\Users\\…\\Documentos'));
   case 'url': return field('Endereço', input('https://'));
@@ -493,6 +502,9 @@ function renderInspector(){
   ${LIVE_TYPES.includes(k.type)?'':`${swatches(TINTS, tint(k), 't', 'Cor do ícone')}
   <label for="iq">Ícone${k.image?' (escolher um substitui a imagem atual)':''}</label>
   <select id="pack" aria-label="Pacote de ícones">${PACKS.map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join('')}</select>
+  <div class="row" style="justify-content:flex-start;margin-top:6px"><button type="button" id="iadd">＋ Adicionar meus ícones</button></div>
+  <input type="file" id="iadded" accept="image/*" multiple hidden>
+  ${pack==='meu'?'<p class="mut">Seus ícones. Clique com o botão direito para remover um.</p>':''}
   <input type="text" id="iq" placeholder="Buscar ícone… (● = colorido)" value="${esc(iconQuery)}" style="margin-top:6px">
   <div id="icons"></div><p class="mut" id="iconinfo"></p>`}
   ${lookPanel(k)}
@@ -518,6 +530,9 @@ function renderInspector(){
  if ($('#games')) showGames(i);
  if ($('#snd')) showSound(i);
  if ($('#aud1')) showAudio(i);
+ if ($('#sfile')) showBoard(i);
+ if ($('#mrec')) bindMacro(i);
+ if ($('#iadd')) bindMine(i);
  if ($('#logi')) showLogitech(i);
  if ($('#formato')) { $('#formato').value = k.formato || ''; $('#formato').onchange = e => change(()=>{ keys()[i].formato = e.target.value; }); }
  bindLook(i);
@@ -561,7 +576,9 @@ async function showIcons(k){
  const box = $('#icons'), q = iconQuery, p = pack, key = q+'|'+p;
  if (!box) return;
  const mine = () => box===$('#icons') && q===iconQuery && p===pack;
- const item = id => `<button data-i="${id}" title="${id}" aria-label="${id}" aria-pressed="${!k.image && id===k.icon}">${id.includes(':')?`<img loading="lazy" src="${iconUrl(id,'#ffffff')}" alt="">`:svg(id)}</button>`;
+ const mine_ = await myNames();
+ if (!mine()) return;
+ const item = id => `<button data-i="${id}" title="${esc(mine_[id] ?? id)}" aria-label="${esc(mine_[id] ?? id)}" aria-pressed="${!k.image && id===k.icon}">${id.includes(':')?`<img loading="lazy" src="${iconUrl(id,'#ffffff')}" alt="">`:svg(id)}</button>`;
  const count = () => $('#iconinfo').textContent = grid.total ? `${grid.list.length.toLocaleString('pt-BR')} de ${grid.total.toLocaleString('pt-BR')} — role para ver mais` : 'Nada encontrado. Os nomes são em inglês.';
  let busy = false;
  const page = async () => {
@@ -584,11 +601,133 @@ async function showIcons(k){
   const info = packs[b.dataset.i.split(':')[0]];
   grid.top = box.scrollTop;
   change(()=>{ Object.assign(keys()[sel], {icon:b.dataset.i, image:''}); });
-  if (info) toast(`${info.titulo} · licença ${info.licenca}`);
+  if (info && !b.dataset.i.startsWith('meu:')) toast(`${info.titulo} · licença ${info.licenca}`);
+ };
+ box.oncontextmenu = e => {
+  const b = e.target.closest('[data-i^="meu:"]'); if (!b) return;
+  e.preventDefault(); removeIcon(b.dataset.i);
  };
  box.onscroll = () => { if (box.scrollTop + box.clientHeight > box.scrollHeight - 160) page(); };
  if (grid.key===key) { box.innerHTML = grid.list.map(item).join(''); box.scrollTop = grid.top; count(); }
  else await page();
+}
+// ---------- biblioteca da pessoa: ícones, sons e macros ----------
+const library = () => fetch('/biblioteca').then(r => r.json());
+const myNames = () => library().then(b => Object.fromEntries(b.icone.map(x => ['meu:'+x.arquivo.slice(0,-4), x.nome]))).catch(() => ({}));
+const everyKey = () => { const out = []; const walk = l => l.forEach(k => { if (k) { out.push(k); if (k.keys) walk(k.keys); } }); Object.values(state.perfis).forEach(p => walk(p.keys)); return out; };
+const base64of = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = no; r.readAsDataURL(blob); });
+async function reloadIcons(){ packs = await (await fetch('/pacotes')).json(); grid = {key:null, list:[], total:0, top:0}; renderInspector(); }
+// qualquer imagem que a tela abra vira um PNG quadrado, sem distorcer
+async function toIcon(file){
+ const url = URL.createObjectURL(file);
+ try {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = c.height = 192;
+  const w = img.naturalWidth || 192, h = img.naturalHeight || 192, s = 192 / Math.max(w, h);
+  c.getContext('2d').drawImage(img, (192-w*s)/2, (192-h*s)/2, w*s, h*s);
+  return c.toDataURL('image/png').split(',')[1];
+ } finally { URL.revokeObjectURL(url); }
+}
+function bindMine(i){
+ const input = $('#iadded');
+ $('#iadd').onclick = () => input.click();
+ input.onchange = async () => {
+  let done = 0, last = null;
+  for (const file of input.files) {
+   const dados = await toIcon(file).catch(() => null);
+   const r = dados && await send('/biblioteca/adicionar', {tipo:'icone', nome:file.name, dados}).catch(() => null);
+   if (r?.arquivo) { done++; last = r.arquivo; }
+  }
+  if (!done) return toast('Não consegui abrir essas imagens');
+  pack = 'meu'; iconQuery = '';
+  if (done===1 && keys()[i] && !keys()[i].keys) change(()=>{ Object.assign(keys()[i], {icon:'meu:'+last.slice(0,-4), image:''}); });
+  await reloadIcons();
+  toast(done===1 ? 'Ícone adicionado' : `${done} ícones adicionados`);
+ };
+}
+async function removeIcon(id){
+ const used = everyKey().filter(k => k.icon===id && !k.image).length;
+ if (used) return toast(`Em uso em ${used} tecla(s). Troque o ícone delas antes.`);
+ if (!await ask('Remover este ícone?', {text:'Ele sai da sua biblioteca.', ok:'Remover', danger:true})) return;
+ await send('/biblioteca/remover', {tipo:'icone', arquivo:id.slice(4)+'.png'});
+ await reloadIcons();
+}
+async function showBoard(i){
+ const box = $('#sfile'), sounds = (await library()).som;
+ if (box !== $('#sfile')) return;
+ const value = keys()[i].value || '', lib = value.startsWith('lib:');
+ const gone = lib && !sounds.some(x => 'lib:'+x.arquivo===value);
+ box.innerHTML = '<option value="">Um arquivo do PC (digitar o caminho)</option>' + sounds.map(x => `<option value="lib:${esc(x.arquivo)}">${esc(x.nome)}</option>`).join('') + (gone ? `<option value="${esc(value)}">Som removido</option>` : '');
+ box.value = lib ? value : '';
+ $('#spath').hidden = lib;
+ $('#sdel').disabled = !lib;
+ const pick = v => change(()=>{ const k = keys()[i]; k.value = v; if (!k.title) k.title = sounds.find(x => 'lib:'+x.arquivo===v)?.nome.slice(0,14) || ''; });
+ box.onchange = () => pick(box.value);
+ $('#svol').onchange = e => change(()=>{ keys()[i].volume = +e.target.value; });
+ const input = $('#sadded');
+ $('#sadd').onclick = () => input.click();
+ input.onchange = async () => {
+  let done = 0, last = '', problem = '';
+  for (const file of input.files) {
+   if (file.size > 3500000) { problem = 'Arquivos acima de 3,5 MB ficam de fora'; continue; }
+   const r = await send('/biblioteca/adicionar', {tipo:'som', nome:file.name, dados:await base64of(file)}).catch(() => null);
+   if (r?.arquivo) { done++; last = r.arquivo; } else problem = r?.erro || 'Não consegui adicionar';
+  }
+  if (done===1 && !keys()[i].value) { sounds.push({arquivo:last, nome:input.files[0].name.replace(/\.\w+$/, '')}); pick('lib:'+last); }
+  else renderInspector();
+  toast(problem || (done===1 ? 'Som adicionado' : `${done} sons adicionados`));
+ };
+ $('#sdel').onclick = async () => {
+  const used = everyKey().filter(k => k.type==='som' && k.value===value).length;
+  if (!await ask('Remover este som?', {text:used ? `${used} tecla(s) usam este som e vão parar de tocar.` : 'Ele sai da sua biblioteca.', ok:'Remover', danger:true})) return;
+  await send('/biblioteca/remover', {tipo:'som', arquivo:value.slice(4)});
+  renderInspector();
+ };
+ $('#sboard').onclick = () => {
+  if (!sounds.length) return toast('Adicione sons primeiro');
+  const free = keys().findIndex((k,n) => !k && n < total());
+  if (free<0) return toast('Não há tecla vazia para a pasta');
+  const dir = folder(); dir.title = 'Sons';
+  dir.keys[1] = mk('sb.parar', 'Parar');
+  sounds.slice(0, total()-2).forEach((x,n) => dir.keys[n+2] = mk('som', x.nome.slice(0,14), {value:'lib:'+x.arquivo}));
+  change(()=>{ keys()[free] = dir; });
+  toast(sounds.length > total()-2 ? `Couberam ${total()-2} sons na pasta` : `Pasta criada na tecla ${free+1}`);
+ };
+}
+// macro: "vezes|+KeyA 80 -KeyA"
+const macroParts = v => { const [a, b] = (v || '').includes('|') ? v.split('|') : ['1', v || '']; return [+a || 1, b]; };
+function macroText(v){
+ const names = macroParts(v)[1].split(' ').filter(x => x.startsWith('+')).map(x => x.slice(1).replace(/^(Key|Digit)/,'').replace(/(Left|Right)$/,''));
+ return names.length ? `${names.length} teclas: ${names.slice(0,12).join(' ')}${names.length>12 ? ' …' : ''}` : 'Nada gravado ainda.';
+}
+function bindMacro(i){
+ $('#mtimes').onchange = e => change(()=>{ keys()[i].value = Math.min(20, Math.max(1, +e.target.value || 1)) + '|' + macroParts(keys()[i].value)[1]; });
+ $('#mrec').onclick = () => {
+  const button = $('#mrec'), steps = [], held = new Set(), times = macroParts(keys()[i].value)[0];
+  let last = 0;
+  const add = (sign, code) => {
+   const now = performance.now();
+   if (last) steps.push(Math.min(5000, Math.round(now-last)));
+   last = now; steps.push(sign+code);
+  };
+  const listen = e => {
+   e.preventDefault(); e.stopPropagation();
+   if (!e.code || e.code.startsWith('Meta') || e.repeat || steps.length > 390) return;
+   if (e.type==='keydown') { held.add(e.code); add('+', e.code); }
+   else if (held.delete(e.code)) add('-', e.code);
+   $('#minfo').textContent = 'Gravando: ' + macroText(steps.join(' '));
+  };
+  const stop = () => {
+   removeEventListener('keydown', listen, true); removeEventListener('keyup', listen, true); removeEventListener('blur', stop);
+   held.forEach(code => add('-', code));
+   if (!button.isConnected) return;
+   if (steps.length) change(()=>{ keys()[i].value = times + '|' + steps.join(' '); });
+   else renderInspector();
+  };
+  addEventListener('keydown', listen, true); addEventListener('keyup', listen, true); addEventListener('blur', stop);
+  button.textContent = 'Parar gravação'; button.onclick = stop; button.blur();
+  $('#minfo').textContent = 'Gravando: digite agora e depois clique em "Parar gravação".';
+ };
 }
 async function showSound(i){
  const box = $('#snd'), list = await (await fetch('/som')).json();
@@ -954,7 +1093,7 @@ addEventListener('dragend', () => { drag=null; document.querySelectorAll('.over'
 addEventListener('keydown', e => {
  if (document.querySelector('dialog')) return;
  if (e.key==='Escape') $('#menu').hidden = true;
- if (e.target.matches('input[type=text],input[type=password],textarea')) return;
+ if (e.target.matches('input[type=text],input[type=password],input[type=number],textarea')) return;
  const c = (e.ctrlKey||e.metaKey) && e.key.toLowerCase();
  if (c==='z') { e.preventDefault(); travel(past,future); }
  else if (c==='y') { e.preventDefault(); travel(future,past); }

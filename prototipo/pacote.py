@@ -6,13 +6,16 @@ import time
 import uuid
 import zipfile
 
+import biblioteca
+
 CAMPOS = ("type", "title", "icon", "color", "value", "name", "image", "formato", "cor2", "borda",
-          "titPos", "titCor", "titTam", "icoTam", "iconColor", "keys")
+          "titPos", "titCor", "titTam", "icoTam", "iconColor", "volume", "keys")
 # ações que mexem no computador: quem importa vê a lista antes
 SENSIVEIS = {"open": "abre o programa", "path": "abre o arquivo ou pasta", "url": "abre o site",
              "hotkey": "envia o atalho", "text": "digita", "multi": "faz em sequência", "som": "toca o arquivo",
              "sp.link": "abre", "dc.canal": "abre", "jogo": "abre o jogo", "clipe": "envia o atalho",
-             "claude.abrir": "abre", "claude.perguntar": "pede à IA"}
+             "claude.abrir": "abre", "claude.perguntar": "pede à IA",
+             "macro": "repete sozinha as teclas"}
 TAMANHO = 4_000_000
 
 
@@ -40,10 +43,26 @@ def acoes(teclas):
             continue
         verbo = SENSIVEIS.get(t.get("type"))
         if verbo or (str(t.get("type", "")).startswith("dc.") and t.get("value")):
-            frases.append(f"{t.get('title') or t.get('name') or t['type']}: {verbo or 'envia o atalho'} "
-                          f"{str(t.get('value', ''))[:200]}".strip())
+            alvo = str(t.get("value", ""))
+            if alvo.startswith("lib:"):
+                alvo = "que veio no arquivo"
+            elif t.get("type") == "macro":  # mostra o que seria digitado
+                alvo = " ".join(re.sub(r"^\+(Key|Digit)?", "", p) for p in alvo.rpartition("|")[2].split() if p[:1] == "+")
+            frases.append(f"{t.get('title') or t.get('name') or t['type']}: {verbo or 'envia o atalho'} {alvo[:200]}".strip())
         frases += acoes(t.get("keys") or [])
     return frases
+
+
+def _usados(teclas):
+    """(tipo, arquivo) dos ícones e sons da biblioteca que as teclas usam."""
+    for t in teclas:
+        if not t:
+            continue
+        if str(t.get("icon", "")).startswith("meu:"):
+            yield "icone", f"{t['icon'][4:]}.png"
+        if t.get("type") == "som" and str(t.get("value", "")).startswith("lib:"):
+            yield "som", t["value"][4:]
+        yield from _usados(t.get("keys") or [])
 
 
 def exportar(pasta, dados, tipo, nome, teclas, tecla_pasta=None):
@@ -61,6 +80,16 @@ def exportar(pasta, dados, tipo, nome, teclas, tecla_pasta=None):
             caminho = dados / "imagens" / str(imagem)
             if caminho.is_file():
                 z.write(caminho, f"imagens/{caminho.name}")
+        # ícones e sons da biblioteca vão junto, até o arquivo ainda poder ser importado
+        nomes = {t: dict(biblioteca.lista(t)) for t in biblioteca.PASTAS}
+        sobra, levados = TAMANHO - 500_000, {}
+        for tipo, item in dict.fromkeys(_usados(limpas + ([conteudo.get("tecla")] if tecla_pasta else []))):
+            origem = biblioteca.caminho(tipo, item)
+            if origem and origem.stat().st_size <= sobra:
+                sobra -= origem.stat().st_size
+                z.write(origem, f"biblioteca/{tipo}/{item}")
+                levados[f"{tipo}/{item}"] = nomes[tipo].get(item, "sem nome")
+        z.writestr("biblioteca.json", json.dumps(levados, ensure_ascii=False))
     return str(arquivo)
 
 
@@ -85,6 +114,19 @@ def abrir(bruto, nome_de_imagem):
     except (zipfile.BadZipFile, KeyError, TypeError, AttributeError, RecursionError):
         raise ValueError("arquivo não reconhecido") from None
     return conteudo, arquivos
+
+
+def trazer_biblioteca(bruto):
+    """Grava os ícones e sons que vieram no arquivo, depois de a pessoa confirmar."""
+    with zipfile.ZipFile(io.BytesIO(bruto)) as z:
+        try:
+            levados = json.loads(z.read("biblioteca.json")).items()
+        except (KeyError, ValueError, AttributeError):
+            return
+        for chave, nome in levados:
+            tipo, _, item = str(chave).partition("/")
+            if tipo in biblioteca.NOME and biblioteca.NOME[tipo].fullmatch(item) and f"biblioteca/{chave}" in z.namelist():
+                biblioteca.guardar(tipo, item, z.read(f"biblioteca/{chave}"), str(nome))
 
 
 def novo_id(existentes):

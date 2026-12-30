@@ -25,6 +25,7 @@ import acoes
 import ambiente
 import atualizacao
 import audio
+import biblioteca
 import discord_rpc
 import extras
 import ia
@@ -44,6 +45,7 @@ import d6  # noqa: E402
 import aparelhos  # noqa: E402  (usa o d6)
 
 DADOS = Path(os.environ.get("D6_DADOS") or icones.BASE / "dados")
+biblioteca.iniciar(DADOS)
 ARQUIVO = DADOS / "perfil.json"
 PORTA = int(os.environ.get("D6_PORTA") or 8737)
 SEM_APARELHO = os.environ.get("D6_SEM_APARELHO") == "1"
@@ -77,7 +79,7 @@ def validar_teclas(teclas, nivel=0):
                 raise ValueError(campo)
         if t.get("titPos", "") not in ("", "cima", "meio", "oculto"):
             raise ValueError("posição do título")
-        for campo, menor, maior in (("titTam", 10, 26), ("icoTam", 40, 140)):
+        for campo, menor, maior in (("titTam", 10, 26), ("icoTam", 40, 140), ("volume", 0, 100)):
             if campo in t and not (isinstance(t[campo], int) and menor <= t[campo] <= maior):
                 raise ValueError(campo)
         if t.get("image") and not NOME_IMAGEM.fullmatch(t["image"]):
@@ -169,6 +171,7 @@ def importar_parte(corpo):
     (DADOS / "imagens").mkdir(parents=True, exist_ok=True)
     for nome, bruto in imagens.items():
         (DADOS / "imagens" / nome).write_bytes(bruto)
+    pacote.trazer_biblioteca(base64.b64decode(corpo["dados"]))
     app["estado"] = novo
     app["versao"] += 1
     salvar()
@@ -674,7 +677,7 @@ class Pagina(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         if tipo == "image/svg+xml":
-            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+            self.send_header("Content-Security-Policy", "default-src 'none'; img-src data:; style-src 'unsafe-inline'")
         self.end_headers()
         self.wfile.write(corpo)
 
@@ -705,12 +708,23 @@ class Pagina(BaseHTTPRequestHandler):
                 return self.json({"url": host.endereco_da_tela(tecla) if host and tecla else ""})
         consulta = {k: v[0] for k, v in parse_qs(url.query).items()}
         if url.path == "/pacotes":
-            return self.json(icones.indice()["info"])
+            return self.json({"meu": biblioteca.info(), **icones.indice()["info"]})
         if url.path == "/buscar":
-            return self.json(icones.buscar(consulta.get("q", "")[:60], consulta.get("pacote", ""),
-                                            max(0, int(consulta.get("inicio", "0") or 0))))
+            texto, pacote_ = consulta.get("q", "")[:60], consulta.get("pacote", "")
+            inicio = max(0, int(consulta.get("inicio", "0") or 0))
+            meus = biblioteca.buscar(texto) if pacote_ in ("", "meu") else []
+            pagina = meus[inicio:inicio + 120]
+            if pacote_ == "meu":
+                return self.json({"total": len(meus), "icones": pagina})
+            resto = icones.buscar(texto, pacote_, max(0, inicio - len(meus)), 120 - len(pagina))
+            return self.json({"total": len(meus) + resto["total"], "icones": pagina + resto["icones"]})
+        if url.path == "/biblioteca":
+            return self.json({t: [{"arquivo": a, "nome": n} for a, n in biblioteca.lista(t)]
+                              for t in biblioteca.PASTAS})
         if url.path.startswith("/icone/"):
-            desenho = icones.svg(url.path[7:], consulta.get("cor", "ffffff"))
+            ident = url.path[7:]
+            desenho = (biblioteca.svg(ident[4:]) if ident.startswith("meu:")
+                       else icones.svg(ident, consulta.get("cor", "ffffff")))
             if not desenho:
                 return self.responder(404)
             return self.responder(200, "image/svg+xml", desenho.encode())
@@ -841,6 +855,18 @@ class Pagina(BaseHTTPRequestHandler):
                     return self.json({"erro": str(erro)})
                 self.json({})
                 return atualizar(instalador)
+            if self.path.startswith("/biblioteca/"):
+                try:
+                    if corpo.get("tipo") not in biblioteca.PASTAS:
+                        raise ValueError("tipo")
+                    if self.path == "/biblioteca/adicionar":
+                        return self.json({"arquivo": biblioteca.adicionar(corpo["tipo"], corpo["nome"], corpo["dados"])})
+                    if self.path == "/biblioteca/remover":
+                        biblioteca.remover(corpo["tipo"], corpo["arquivo"])
+                        return self.json({})
+                    return self.responder(404)
+                except (ValueError, KeyError, OSError) as erro:
+                    return self.json({"erro": str(erro)})
             if self.path == "/inicio":
                 if "ligado" in corpo:
                     extras.definir_inicio(corpo["ligado"] is True, corpo.get("escondido", True) is True)
