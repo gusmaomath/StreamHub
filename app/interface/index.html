@@ -1066,19 +1066,23 @@ async function send(url, data){
 let skipped = '', checking = false, programVersion = '';
 // `asked`: a pessoa clicou em procurar, então sempre responde alguma coisa
 async function checkUpdate(asked){
- if (checking || (!asked && document.querySelector('dialog'))) return;
+ if (!asked && (checking || document.querySelector('dialog'))) return;
  checking = true;
+ // pedida nos Ajustes, a resposta aparece lá dentro: o aviso flutuante ficaria atrás da janela
+ const say = t => { const e = asked && $('#upst'); if (e) e.textContent = t; else toast(t); };
+ if (asked) say('Verificando…');
  try {
   const u = await fetch('/atualizacao' + (asked?'?agora=1':'')).then(r => r.json());
-  if (!u.nova) { if (asked) toast(u.consultou ? `Você já tem a versão mais nova (${u.atual})` : 'Não consegui consultar o GitHub agora'); return; }
+  if (!u.nova) { if (asked) say(u.consultou ? `Você já tem a versão mais nova (${u.atual})` : 'Não consegui consultar o GitHub agora'); return; }
   if (!asked && u.nova===skipped) return;
   // ligada, quem instala é o próprio app, para não atrapalhar quem está editando
   if (!asked && state?.autoatualizar!==false) { skipped = u.nova; toast(`Versão ${u.nova}: será instalada sozinha ao abrir o programa ou com a janela fechada`); return; }
+  if (asked) say(`Versão ${u.nova} disponível`);
   if (!await ask(`Versão ${u.nova} disponível`, {text:`Você está na ${u.atual}. Atualizar agora? O StreamHub fecha e abre de novo sozinho.`, ok:'Atualizar'})) { skipped = u.nova; return; }
-  toast('Baixando a atualização…');
+  say('Baixando a atualização…');
   const r = await send('/atualizar', {});
-  if (r.erro) toast(r.erro);
- } catch { if (asked) toast('Não consegui procurar atualizações'); }
+  if (r.erro) say(r.erro);
+ } catch { if (asked) say('Não consegui procurar atualizações'); }
  finally { checking = false; }
 }
 // o app fica dias aberto perto do relógio: checa ao abrir, de hora em hora e ao voltar para a janela
@@ -1169,7 +1173,8 @@ async function openSettings(tab){
  versao: `<p style="margin-top:8px">Versão instalada: <b>${esc2(programVersion||'?')}</b></p>
   ${check('sauto', state.autoatualizar!==false, 'Atualizar automaticamente')}
   <p class="mut">Ligada, a versão nova é baixada e instalada ao abrir o programa ou com a janela fechada. Desligada, você só é avisado.</p>
-  <div class="row" style="justify-content:flex-start"><button type="button" id="supd">Procurar atualizações</button></div>`,
+  <div class="row" style="justify-content:flex-start"><button type="button" id="supd">Procurar atualizações</button></div>
+  <p class="mut" id="upst" role="status"></p>`,
  som: `<div id="virt"><p class="mut">Opcional. Com o VB-Cable, os amigos ouvem os sons junto com a sua voz. Estas opções valem na hora.</p>
    <p class="mut" id="vstatus">Verificando…</p>
    <div id="vinstall" hidden><button type="button" id="vinst">Instalar VB-Cable</button>
@@ -1221,7 +1226,7 @@ async function openSettings(tab){
  $('#pico').oninput = e => { pad.icoTam = +e.target.value; $('#picov').textContent = pad.icoTam+'%'; turnOn(); };
  $('#pcor').oninput = e => { pad.color = e.target.value; delete pad.cor2; turnOn(); };
  $('#ptint').oninput = e => { pad.iconColor = e.target.value; turnOn(); };
- $('#supd').onclick = () => { document.querySelector('dialog').close('no'); checkUpdate(true); };
+ $('#supd').onclick = () => checkUpdate(true);
  $('#pexp').onclick = () => exportPart(null);
  $('#pimp').onclick = () => $('#pfile').click();
  $('#pfile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importPart(f).catch(() => toast('Não consegui importar')); };
